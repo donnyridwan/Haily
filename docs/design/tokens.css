@@ -149,6 +149,9 @@
   --radius-card: 12px;
   --radius-dialog: 16px;
 
+  /* Effect on buttons and inputs (Figma drop shadow #0000000d, y 1, blur 1) */
+  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.05);
+
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Numbers, times, amounts, codes */
   --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;

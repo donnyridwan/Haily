@@ -1,0 +1,14 @@
+{
+	"appId": "id.haily.app",
+	"appName": "HAILY",
+	"webDir": "../web/build",
+	"android": {
+		"allowMixedContent": false
+	},
+	"plugins": {
+		"CapacitorUpdater": {
+			"autoUpdate": false,
+			"appReadyTimeout": 10000
+		}
+	}
+}

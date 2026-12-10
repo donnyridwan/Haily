@@ -1,0 +1,107 @@
+{
+	"app": {
+		"name": "HAILY",
+		"tagline": "Lightweight HRIS for small businesses"
+	},
+	"nav": {
+		"home": "Home",
+		"employees": "Employees",
+		"attendance": "Attendance",
+		"requests": "Requests",
+		"payroll": "Payroll",
+		"announcements": "Announcements",
+		"settings": "Settings",
+		"payslip": "Payslip",
+		"profile": "Profile",
+		"more": "More",
+		"main": "Main menu"
+	},
+	"sidebar": {
+		"search_placeholder": "Search employees",
+		"setup_title": "Business setup",
+		"setup_continue": "Continue",
+		"setup_progress": "{done} of {total} steps done",
+		"account_menu": "Account menu",
+		"manage_business": "Manage business",
+		"my_account": "My account"
+	},
+	"theme": {
+		"label": "Theme",
+		"light": "Light",
+		"dark": "Dark",
+		"system": "Follow system"
+	},
+	"language": {
+		"label": "Language",
+		"id": "Bahasa Indonesia",
+		"en": "English"
+	},
+	"status": {
+		"present": "Present",
+		"late": "Late",
+		"absent": "Absent",
+		"unexcused": "Unexcused",
+		"leave": "Leave",
+		"personal_leave": "Time off",
+		"sick": "Sick",
+		"day_off": "Day off",
+		"not_clocked_in": "Not clocked in",
+		"not_clocked_out": "Not clocked out",
+		"pending": "Pending",
+		"approved": "Approved",
+		"rejected": "Rejected",
+		"cancelled": "Cancelled",
+		"draft": "Draft",
+		"published": "Published"
+	},
+	"common": {
+		"button": "Button",
+		"save": "Save",
+		"cancel": "Cancel",
+		"continue": "Continue",
+		"back": "Back",
+		"delete": "Delete",
+		"loading": "Loading…"
+	},
+	"errors": {
+		"unknown": "Something went wrong. Please try again.",
+		"network": "Can't reach the server. Check your internet connection.",
+		"common": {
+			"not_found": "Not found.",
+			"internal": "Something went wrong on the server. Try again in a moment."
+		}
+	},
+	"home": {
+		"title": "HAILY foundation",
+		"lead": "The server and the web app are connected. Accounts and business setup arrive in the next milestone.",
+		"server": "Server",
+		"server_ok": "Connected · version {version}",
+		"server_down": "Not connected",
+		"server_checking": "Checking…",
+		"open_components": "View base components"
+	},
+	"gallery": {
+		"title": "Base components",
+		"lead": "Components from the Trackly page in Figma. Switch theme and language to check them.",
+		"buttons": "Buttons",
+		"badges": "Badges",
+		"icons": "Icons",
+		"sidebar": "Sidebar",
+		"tabbar_employee": "Employee tab bar",
+		"tabbar_admin": "Admin tab bar",
+		"variant_primary": "Primary",
+		"variant_secondary": "Secondary",
+		"variant_gray": "Gray",
+		"variant_ghost": "Ghost",
+		"variant_danger": "Danger",
+		"size_sm": "Small",
+		"size_md": "Large",
+		"size_lg": "Phone",
+		"sample_business": "Toko Maju Jaya",
+		"sample_user": "Hendra Wijaya",
+		"sample_setup_next": "Work hours & leave quota",
+		"sample_amount": "Sample amount",
+		"sample_time": "Sample time",
+		"back_home": "Back to home"
+	}
+}

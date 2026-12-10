@@ -1,0 +1,107 @@
+{
+	"app": {
+		"name": "HAILY",
+		"tagline": "HRIS ringan untuk usaha kecil"
+	},
+	"nav": {
+		"home": "Beranda",
+		"employees": "Karyawan",
+		"attendance": "Kehadiran",
+		"requests": "Pengajuan",
+		"payroll": "Gaji",
+		"announcements": "Pengumuman",
+		"settings": "Pengaturan",
+		"payslip": "Slip",
+		"profile": "Profil",
+		"more": "Lainnya",
+		"main": "Menu utama"
+	},
+	"sidebar": {
+		"search_placeholder": "Cari karyawan",
+		"setup_title": "Setup usaha",
+		"setup_continue": "Lanjut",
+		"setup_progress": "{done} dari {total} langkah selesai",
+		"account_menu": "Menu akun",
+		"manage_business": "Kelola usaha",
+		"my_account": "Akun saya"
+	},
+	"theme": {
+		"label": "Tema",
+		"light": "Terang",
+		"dark": "Gelap",
+		"system": "Ikuti sistem"
+	},
+	"language": {
+		"label": "Bahasa",
+		"id": "Bahasa Indonesia",
+		"en": "English"
+	},
+	"status": {
+		"present": "Hadir",
+		"late": "Terlambat",
+		"absent": "Tidak hadir",
+		"unexcused": "Alfa",
+		"leave": "Cuti",
+		"personal_leave": "Izin",
+		"sick": "Sakit",
+		"day_off": "Libur",
+		"not_clocked_in": "Belum absen",
+		"not_clocked_out": "Belum absen pulang",
+		"pending": "Menunggu",
+		"approved": "Disetujui",
+		"rejected": "Ditolak",
+		"cancelled": "Dibatalkan",
+		"draft": "Draf",
+		"published": "Diterbitkan"
+	},
+	"common": {
+		"button": "Tombol",
+		"save": "Simpan",
+		"cancel": "Batal",
+		"continue": "Lanjut",
+		"back": "Kembali",
+		"delete": "Hapus",
+		"loading": "Memuat…"
+	},
+	"errors": {
+		"unknown": "Terjadi kesalahan. Coba lagi.",
+		"network": "Tidak bisa menghubungi server. Periksa koneksi internet.",
+		"common": {
+			"not_found": "Data tidak ditemukan.",
+			"internal": "Terjadi kesalahan di server. Coba lagi sebentar lagi."
+		}
+	},
+	"home": {
+		"title": "Fondasi HAILY",
+		"lead": "Server dan tampilan sudah tersambung. Fitur akun dan setup usaha datang di tahap berikutnya.",
+		"server": "Server",
+		"server_ok": "Tersambung · versi {version}",
+		"server_down": "Tidak tersambung",
+		"server_checking": "Memeriksa…",
+		"open_components": "Lihat komponen dasar"
+	},
+	"gallery": {
+		"title": "Komponen dasar",
+		"lead": "Komponen sesuai halaman Trackly di Figma. Ganti tema dan bahasa untuk memeriksa tampilan.",
+		"buttons": "Tombol",
+		"badges": "Lencana",
+		"icons": "Ikon",
+		"sidebar": "Sidebar",
+		"tabbar_employee": "Tab bar karyawan",
+		"tabbar_admin": "Tab bar admin",
+		"variant_primary": "Primer",
+		"variant_secondary": "Sekunder",
+		"variant_gray": "Abu",
+		"variant_ghost": "Hantu",
+		"variant_danger": "Bahaya",
+		"size_sm": "Kecil",
+		"size_md": "Besar",
+		"size_lg": "HP",
+		"sample_business": "Toko Maju Jaya",
+		"sample_user": "Hendra Wijaya",
+		"sample_setup_next": "Jam kerja & jatah cuti",
+		"sample_amount": "Contoh nominal",
+		"sample_time": "Contoh jam",
+		"back_home": "Kembali ke beranda"
+	}
+}

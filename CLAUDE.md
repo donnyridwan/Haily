@@ -31,6 +31,14 @@ The project owner writes in Indonesian. Reply to them in Indonesian. Code, ident
 ## Design fidelity
 Build screens to match the Trackly page in Figma (`docs/design/README.md`). If the Figma MCP server is available, fetch the screen by node ID before building it. Laptop reference width is 1280, phone 390. Tables on laptop become cards on phone.
 
+## Conventions (from M0)
+- Web imports use SvelteKit 3 subpath imports with explicit extensions: `#lib/i18n/index.svelte.js`, `#lib/components/index.js` (no `$lib`).
+- Component tests run in Chromium (vitest browser mode). In a cloud session set `CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- `web/src/lib/theme/tokens.css` must stay identical to `docs/design/tokens.css` (tested). Change both together.
+- A test fails if a component or route contains a raw color (`#hex`, `rgb()`...). Add a token instead.
+- The server adds the sha256 of the SPA's inline bootstrap script to the CSP at startup; restart the server after rebuilding the web app in debug.
+- Base components live in `web/src/lib/components/`; the gallery is at `/dev/components`.
+
 ## How to work
 - Follow the build order (M0 → M9) in the technical design. Each milestone should leave the app runnable and testable by a real user.
 - Write tests for business rules (lateness/grace period, overnight shifts, leave balance, take-home calculation, permissions) before or alongside the code.

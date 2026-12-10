@@ -17,3 +17,33 @@ mobile/   Capacitor (Android)
 deploy/   Docker, docker-compose, install.sh
 docs/     PRD, desain, rancangan teknis
 ```
+
+## Pemasangan
+
+Lihat [`deploy/README.md`](deploy/README.md).
+
+## Pengembangan
+
+Butuh Rust (stable) dan Node.js 22.
+
+```bash
+# Tampilan
+cd web && npm install && npm run build
+
+# Server (menyajikan web/build, data di ./data)
+cd server && cargo run
+# buka http://localhost:8080 — galeri komponen di /dev/components
+```
+
+Saat mengubah tampilan, jalankan `npm run dev` di `web/` (http://localhost:5173, API
+diteruskan ke server di port 8080).
+
+Pemeriksaan sebelum merge (juga dijalankan CI):
+
+```bash
+cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cd web && npm run check && npm test && npm run build
+```
+
+Konfigurasi server lewat variabel lingkungan: `HAILY_DATA_DIR` (bawaan `./data`),
+`HAILY_HOST` (`0.0.0.0`), `HAILY_PORT` (`8080`), `HAILY_LOG` (`info`).
