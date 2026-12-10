@@ -90,3 +90,48 @@ async fn security_headers_are_set() {
             .contains("camera=(self)")
     );
 }
+
+#[tokio::test]
+async fn app_cors_preflight_allows_the_android_origin_only() {
+    let preflight = |origin: &'static str| {
+        Request::builder()
+            .method("OPTIONS")
+            .uri("/api/v1/me/today")
+            .header(header::ORIGIN, origin)
+            .header(header::ACCESS_CONTROL_REQUEST_METHOD, "POST")
+            .header(header::ACCESS_CONTROL_REQUEST_HEADERS, "authorization")
+            .body(Body::empty())
+            .unwrap()
+    };
+    let res = app()
+        .await
+        .oneshot(preflight("https://localhost"))
+        .await
+        .unwrap();
+    assert_eq!(
+        res.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
+        "https://localhost"
+    );
+    let res = app()
+        .await
+        .oneshot(preflight("https://evil.example"))
+        .await
+        .unwrap();
+    assert!(
+        res.headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .is_none()
+    );
+}
+
+#[tokio::test]
+async fn qr_code_is_svg_and_apk_is_missing_without_a_file() {
+    let (status, headers, body) = get("/api/v1/qr.svg?text=https%3A%2F%2Fx.id%2Fi%2Fabc").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CONTENT_TYPE], "image/svg+xml");
+    assert!(String::from_utf8_lossy(&body).contains("<svg"));
+    let (status, _, _) = get("/api/v1/qr.svg?text=").await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _, _) = get("/download/haily.apk").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

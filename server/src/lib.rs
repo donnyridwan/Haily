@@ -78,6 +78,26 @@ pub fn content_security_policy(script_hashes: &[String]) -> String {
     )
 }
 
+/// The Android app runs the web bundle from `https://localhost` and calls the
+/// business server with a Bearer token, so the API answers that origin only.
+fn app_cors() -> tower_http::cors::CorsLayer {
+    use tower_http::cors::{AllowOrigin, Any, CorsLayer};
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list([
+            HeaderValue::from_static("https://localhost"),
+            HeaderValue::from_static("http://localhost"),
+            HeaderValue::from_static("capacitor://localhost"),
+        ]))
+        .allow_methods(Any)
+        .allow_headers([
+            header::AUTHORIZATION,
+            header::CONTENT_TYPE,
+            header::ACCEPT,
+            HeaderName::from_static(auth::CSRF_HEADER),
+        ])
+        .max_age(std::time::Duration::from_secs(3600))
+}
+
 /// Build the full HTTP application: API under `/api/v1`, SPA for everything else.
 pub fn app(state: AppState) -> Router {
     let csp = content_security_policy(&spa::inline_script_hashes());
@@ -102,7 +122,8 @@ pub fn app(state: AppState) -> Router {
     ];
 
     let mut router = Router::new()
-        .nest("/api/v1", routes::router())
+        .nest("/api/v1", routes::router().layer(app_cors()))
+        .route("/download/haily.apk", axum::routing::get(routes::app::apk))
         .route("/api", axum::routing::any(routes::not_found))
         .route("/api/{*rest}", axum::routing::any(routes::not_found))
         .fallback(spa::serve)

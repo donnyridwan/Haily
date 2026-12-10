@@ -15,6 +15,7 @@ getrandom = "0.3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 mime_guess = { version = "2", default-features = false }
 pdf-writer = "0.15.0"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 rust-embed = { version = "8", features = ["include-exclude"] }
 rust_xlsxwriter = { version = "0.105", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -23,7 +24,7 @@ sha2 = "0.10"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros", "json"] }
 time = { version = "0.3", features = ["macros", "formatting", "parsing", "serde"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util"] }
-tower-http = { version = "0.7", features = ["set-header", "trace"] }
+tower-http = { version = "0.7", features = ["cors", "set-header", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }

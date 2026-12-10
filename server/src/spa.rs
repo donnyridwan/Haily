@@ -99,6 +99,17 @@ pub fn script_hashes(html: &str) -> Vec<String> {
     hashes
 }
 
+/// Every embedded web file as (path, bytes), sorted by path. Used to build the
+/// live-update bundle for the Android app.
+pub fn embedded_files() -> Vec<(String, Vec<u8>)> {
+    let mut names: Vec<String> = Assets::iter().map(|n| n.into_owned()).collect();
+    names.sort();
+    names
+        .into_iter()
+        .filter_map(|n| Assets::get(&n).map(|f| (n, f.data.into_owned())))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::script_hashes;

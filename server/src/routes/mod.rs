@@ -1,6 +1,7 @@
 //! JSON API mounted at `/api/v1`.
 
 pub mod account;
+pub mod app;
 pub mod attendance;
 pub mod employees;
 pub mod info;
@@ -35,6 +36,7 @@ pub fn router() -> Router<AppState> {
         .merge(payroll::router())
         .merge(info::router())
         .merge(system::router())
+        .merge(app::router())
         .fallback(not_found)
 }
 
