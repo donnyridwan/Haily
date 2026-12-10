@@ -48,9 +48,10 @@ pub struct Auth {
 
 impl TestApp {
     pub async fn new() -> Self {
-        let pool = db::connect_memory().await.unwrap();
-        db::MIGRATOR.run(&pool).await.unwrap();
+        // A real file: VACUUM INTO (backups) does not work with sqlx's in-memory URI.
         let dir = tempfile::tempdir().unwrap();
+        let pool = db::connect(&dir.path().join("haily.db")).await.unwrap();
+        db::MIGRATOR.run(&pool).await.unwrap();
         let clock = Clock::manual(START);
         let state = AppState::new(pool, dir.path().to_path_buf(), clock.clone());
         Self {

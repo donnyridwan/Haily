@@ -592,14 +592,14 @@ async fn employee_month(
 // ---- Admin: daily and monthly recap -----------------------------------------
 
 #[derive(sqlx::FromRow)]
-struct EmpLite {
-    id: i64,
-    name: String,
-    position: String,
-    location_id: i64,
-    location_name: String,
-    has_photo: bool,
-    join_date: String,
+pub struct EmpLite {
+    pub id: i64,
+    pub name: String,
+    pub position: String,
+    pub location_id: i64,
+    pub location_name: String,
+    pub has_photo: bool,
+    pub join_date: String,
 }
 
 async fn active_employees(db: &SqlitePool, location_id: Option<i64>) -> ApiResult<Vec<EmpLite>> {
@@ -701,7 +701,7 @@ async fn daily(
     })))
 }
 
-async fn monthly_rows(
+pub async fn monthly_rows(
     state: &AppState,
     month: Option<&str>,
     location_id: Option<i64>,

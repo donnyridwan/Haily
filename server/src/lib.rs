@@ -8,6 +8,7 @@ pub mod db;
 pub mod error;
 pub mod extract;
 pub mod files;
+pub mod pdf;
 pub mod routes;
 pub mod rules;
 pub mod spa;
@@ -61,7 +62,7 @@ impl AppState {
 
 /// Content Security Policy for the SPA. Everything is served from this origin;
 /// `blob:`/`data:` images are needed for the selfie preview; OpenStreetMap tiles
-/// show location points on a map. Inline scripts are
+/// show location points on a map; the update check reads GitHub releases. Inline scripts are
 /// allowed only by hash (SvelteKit's bootstrap in `index.html`).
 pub fn content_security_policy(script_hashes: &[String]) -> String {
     let mut script_src = String::from("'self'");
@@ -71,7 +72,7 @@ pub fn content_security_policy(script_hashes: &[String]) -> String {
     }
     format!(
         "default-src 'self'; img-src 'self' blob: data: https://tile.openstreetmap.org; media-src 'self' blob:; \
-         style-src 'self' 'unsafe-inline'; script-src {script_src}; connect-src 'self'; \
+         style-src 'self' 'unsafe-inline'; script-src {script_src}; connect-src 'self' https://api.github.com; \
          font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; \
          form-action 'self'"
     )

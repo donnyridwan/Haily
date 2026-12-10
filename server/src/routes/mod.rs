@@ -3,11 +3,14 @@
 pub mod account;
 pub mod attendance;
 pub mod employees;
+pub mod info;
+pub mod payroll;
 pub mod public;
 pub mod requests;
 pub mod schedule;
 pub mod settings;
 pub mod setup;
+pub mod system;
 
 use axum::extract::State;
 use axum::routing::get;
@@ -29,6 +32,9 @@ pub fn router() -> Router<AppState> {
         .merge(schedule::router())
         .merge(attendance::router())
         .merge(requests::router())
+        .merge(payroll::router())
+        .merge(info::router())
+        .merge(system::router())
         .fallback(not_found)
 }
 
