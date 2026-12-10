@@ -1,0 +1,20 @@
+name: Usulan fitur
+description: Ide untuk membuat HAILY lebih berguna.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah apa yang ingin diselesaikan?
+      description: Ceritakan situasi di usaha Anda, bukan hanya fiturnya.
+      placeholder: "Karyawan shift malam kami sering ..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Usulan Anda
+  - type: textarea
+    id: now
+    attributes:
+      label: Bagaimana Anda mengatasinya sekarang?

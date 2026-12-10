@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Panduan pemasangan
+    url: https://github.com/donnyridwan/haily/blob/main/docs/install-guide.md
+    about: Langkah pasang, setup usaha, dan masalah umum.

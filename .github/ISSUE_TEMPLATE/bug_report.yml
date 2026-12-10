@@ -1,0 +1,49 @@
+name: Laporkan masalah
+description: Ada yang tidak berjalan semestinya.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melapor. Jangan tempel token tunnel, kata sandi, atau data karyawan di sini.
+  - type: textarea
+    id: what
+    attributes:
+      label: Apa yang terjadi?
+      description: Langkah yang Anda lakukan, apa yang Anda harapkan, dan apa yang terjadi.
+      placeholder: |
+        1. Buka Kehadiran → ...
+        2. Tekan ...
+        Harapan: ...
+        Yang terjadi: ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versi HAILY
+      description: Lihat di Pengaturan → Cadangan & pembaruan.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Dibuka dari mana?
+      multiple: true
+      options:
+        - Browser laptop
+        - Browser HP
+        - Aplikasi Android
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: Jenis komputer dan sistem operasinya.
+      placeholder: "VPS Ubuntu 24.04, 1 GB RAM / Raspberry Pi 5 / Windows + Docker Desktop"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (opsional)
+      description: "Hasil `cd ~/haily && docker compose logs --tail 100 haily`."
+      render: text
