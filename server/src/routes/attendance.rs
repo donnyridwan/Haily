@@ -300,6 +300,7 @@ async fn today(State(state): State<AppState>, emp: EmployeeUser) -> ApiResult<Js
             "validate_location": s.biz.validate_location,
             "gps_accuracy_m": s.biz.gps_accuracy_m,
             "grace_minutes": s.biz.grace_minutes,
+            "photo_retention_days": s.biz.photo_retention_days,
         },
         "yesterday_missing_out": s.rec_yesterday.as_ref().is_some_and(|r| r.in_at.is_some() && r.out_at.is_none()) && !open_overnight(&s.rec_yesterday),
     })))

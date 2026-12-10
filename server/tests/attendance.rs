@@ -41,6 +41,7 @@ async fn on_time_then_late_then_out() {
     assert_eq!(today["next_action"], "in");
     assert_eq!(today["status"], "not_yet");
     assert_eq!(today["plan"]["schedule"]["start_min"], 480);
+    assert_eq!(today["rules"]["photo_retention_days"], 90);
 
     let r = clock(&app, &sari, "in", "-6.2002", "106.8").await;
     assert_eq!(

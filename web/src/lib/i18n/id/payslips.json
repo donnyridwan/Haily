@@ -1,0 +1,11 @@
+{
+	"title": "Slip gaji",
+	"published_on": "Terbit {date}",
+	"published_corrected": "Terbit {date} · dikoreksi",
+	"new": "Baru",
+	"footnote": "Slip {month} terbit setelah Admin menerbitkan periode gaji.",
+	"empty_title": "Belum ada slip gaji",
+	"empty_text": "Slip muncul di sini setelah Admin menerbitkan gaji. Kamu akan mendapat pemberitahuan.",
+	"detail_title": "Slip {period}",
+	"not_found": "Slip ini belum tersedia."
+}

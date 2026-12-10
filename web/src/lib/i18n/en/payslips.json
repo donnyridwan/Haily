@@ -1,0 +1,11 @@
+{
+	"title": "Payslips",
+	"published_on": "Published {date}",
+	"published_corrected": "Published {date} · corrected",
+	"new": "New",
+	"footnote": "{month}'s payslip appears once your Admin publishes the pay period.",
+	"empty_title": "No payslips yet",
+	"empty_text": "Payslips appear here once your Admin publishes payroll. You'll be notified.",
+	"detail_title": "{period} payslip",
+	"not_found": "This payslip isn't available yet."
+}

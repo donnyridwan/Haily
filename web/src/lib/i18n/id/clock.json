@@ -1,3 +1,71 @@
 {
-	"take_photo": "Ambil foto"
+	"take_photo": "Ambil foto",
+	"title_in": "Absen masuk",
+	"title_out": "Absen pulang",
+	"close": "Batal absen",
+	"explain": {
+		"title": "Izinkan kamera dan lokasi",
+		"lead": "Dibutuhkan sekali di absen pertama. Setelah itu absen cukup dua langkah.",
+		"camera_title": "Kamera depan",
+		"camera_text": "Selfie sebagai bukti untuk Admin. Tidak ada pencocokan wajah otomatis.",
+		"location_title": "Lokasi",
+		"location_text": "Dicek hanya saat kamu menekan tombol absen, bukan sepanjang hari.",
+		"storage_title": "Penyimpanan foto",
+		"storage_text": "Foto absen disimpan di server {business} dan dihapus otomatis setelah {n} hari.",
+		"allow": "Lanjut, izinkan"
+	},
+	"denied": {
+		"title": "Kamera tidak diizinkan",
+		"text": "{business} mewajibkan selfie, jadi absen belum bisa dikirim. Nyalakan izin kamera lalu coba lagi.",
+		"step1": "Ketuk ikon gembok di sebelah alamat aplikasi",
+		"step2": "Pilih Izin situs › Kamera",
+		"step3": "Ubah ke Izinkan, lalu kembali ke sini",
+		"unavailable_title": "Kamera tidak bisa dibuka",
+		"skip_photo": "Absen tanpa foto"
+	},
+	"camera": {
+		"server_time": "{time} · jam server",
+		"hint": "Posisikan wajah di dalam garis"
+	},
+	"loc": {
+		"locating": "Mencari lokasi…",
+		"locating_sub": "Pastikan GPS menyala",
+		"inside": "{place} · dalam radius",
+		"outside": "{place} · di luar radius",
+		"detail": "{distance} dari titik · akurasi {accuracy}",
+		"found": "Lokasi didapat",
+		"accuracy": "Akurasi {accuracy}",
+		"denied": "Lokasi tidak diizinkan",
+		"unavailable": "Lokasi tidak ditemukan",
+		"none_text": "Absen tetap bisa dikirim, tapi ditandai tanpa lokasi."
+	},
+	"sending": "Mengirim absen…",
+	"failed": "Absen belum terkirim",
+	"retake": "Foto ulang",
+	"send_again": "Kirim lagi",
+	"result": {
+		"in": "Absen masuk tercatat",
+		"out": "Absen pulang tercatat",
+		"on_time": "Tepat waktu. Selamat bekerja, {name}.",
+		"late": "Terlambat {n} menit. Selamat bekerja, {name}.",
+		"out_text": "Terima kasih, {name}. Sampai besok.",
+		"early": "Pulang {n} menit lebih awal dari jadwal. Terima kasih, {name}.",
+		"date_line": "{date} · jam server",
+		"location": "Lokasi",
+		"distance": "Jarak",
+		"inside": "{distance} · dalam radius",
+		"outside": "{distance} · di luar radius",
+		"shift": "Shift",
+		"photo": "Foto",
+		"photo_saved": "Tersimpan",
+		"photo_none": "Tanpa foto",
+		"photo_alt": "Selfie absen",
+		"back_home": "Kembali ke beranda",
+		"outside_title": "Absen tercatat, di luar lokasi",
+		"outside_text": "Kamu absen {distance} dari {place}. Admin akan melihat tanda ini.",
+		"flag_title": "Absen tercatat dengan tanda",
+		"flag_text": "Tanda: {flags}. Admin akan melihat tanda ini.",
+		"out_outside_title": "Absen pulang tercatat, di luar lokasi",
+		"out_flag_title": "Absen pulang tercatat dengan tanda"
+	}
 }

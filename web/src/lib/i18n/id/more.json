@@ -1,0 +1,9 @@
+{
+	"title": "Lainnya",
+	"role_line": "Admin · {business}",
+	"payroll_meta": "{month} · {status}",
+	"announcements_meta": "{n} terbit",
+	"view": "Tampilan",
+	"mine_help": "Akun saya: absen, cuti, dan slip milikmu sendiri.",
+	"sign_out": "Keluar"
+}

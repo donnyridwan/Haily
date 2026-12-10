@@ -1,0 +1,9 @@
+{
+	"title": "More",
+	"role_line": "Admin · {business}",
+	"payroll_meta": "{month} · {status}",
+	"announcements_meta": "{n} published",
+	"view": "View",
+	"mine_help": "My account: your own attendance, leave and payslips.",
+	"sign_out": "Sign out"
+}

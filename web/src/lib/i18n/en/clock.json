@@ -1,3 +1,71 @@
 {
-	"take_photo": "Take photo"
+	"take_photo": "Take photo",
+	"title_in": "Clock in",
+	"title_out": "Clock out",
+	"close": "Cancel clock-in",
+	"explain": {
+		"title": "Allow camera and location",
+		"lead": "Needed once on your first clock-in. After that it's just two taps.",
+		"camera_title": "Front camera",
+		"camera_text": "A selfie as proof for your Admin. No automatic face matching.",
+		"location_title": "Location",
+		"location_text": "Checked only when you tap clock in, not all day.",
+		"storage_title": "Photo storage",
+		"storage_text": "Clock-in photos are stored on {business}'s server and deleted automatically after {n} days.",
+		"allow": "Continue & allow"
+	},
+	"denied": {
+		"title": "Camera not allowed",
+		"text": "{business} requires a selfie, so your clock-in can't be sent yet. Turn on camera permission and try again.",
+		"step1": "Tap the lock icon next to the app address",
+		"step2": "Choose Site permissions › Camera",
+		"step3": "Change to Allow, then come back here",
+		"unavailable_title": "Camera can't be opened",
+		"skip_photo": "Clock in without a photo"
+	},
+	"camera": {
+		"server_time": "{time} · server time",
+		"hint": "Keep your face inside the outline"
+	},
+	"loc": {
+		"locating": "Finding your location…",
+		"locating_sub": "Make sure GPS is on",
+		"inside": "{place} · within radius",
+		"outside": "{place} · outside radius",
+		"detail": "{distance} from point · {accuracy} accuracy",
+		"found": "Location found",
+		"accuracy": "{accuracy} accuracy",
+		"denied": "Location not allowed",
+		"unavailable": "Location not found",
+		"none_text": "You can still clock in, but it's flagged as no location."
+	},
+	"sending": "Sending…",
+	"failed": "Clock-in not sent",
+	"retake": "Retake photo",
+	"send_again": "Send again",
+	"result": {
+		"in": "Clock-in recorded",
+		"out": "Clock-out recorded",
+		"on_time": "On time. Have a good day, {name}.",
+		"late": "{n} min late. Have a good day, {name}.",
+		"out_text": "Thanks, {name}. See you tomorrow.",
+		"early": "{n} min before your scheduled end. Thanks, {name}.",
+		"date_line": "{date} · server time",
+		"location": "Location",
+		"distance": "Distance",
+		"inside": "{distance} · within radius",
+		"outside": "{distance} · outside radius",
+		"shift": "Shift",
+		"photo": "Photo",
+		"photo_saved": "Saved",
+		"photo_none": "No photo",
+		"photo_alt": "Clock-in selfie",
+		"back_home": "Back to home",
+		"outside_title": "Clock-in recorded, off-site",
+		"outside_text": "You clocked in {distance} from {place}. Your Admin will see this flag.",
+		"flag_title": "Clock-in recorded with a flag",
+		"flag_text": "Flag: {flags}. Your Admin will see this flag.",
+		"out_outside_title": "Clock-out recorded, off-site",
+		"out_flag_title": "Clock-out recorded with a flag"
+	}
 }

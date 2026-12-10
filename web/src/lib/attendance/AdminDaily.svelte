@@ -1,0 +1,516 @@
+<!-- 04.1 Daily recap (10.5 on phone): counters, filters, needs-attention group first, detail panel, dialogs. -->
+<script lang="ts">
+	import { ApiError, get, qs } from '#lib/api/client.js';
+	import { Avatar, Badge, Button, Empty, Icon, dayStatus } from '#lib/components/index.js';
+	import type { BadgeTone } from '#lib/components/Badge.svelte';
+	import { addDays, formatClock, formatDate } from '#lib/format.js';
+	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
+	import AlfaDialog, { type AlfaTarget } from './AlfaDialog.svelte';
+	import CorrectDialog, { type CorrectTarget } from './CorrectDialog.svelte';
+	import LocationChip from './LocationChip.svelte';
+	import RecordPanel, { type PanelEntry } from './RecordPanel.svelte';
+	import StepNav from './StepNav.svelte';
+	import ViewSwitch from './ViewSwitch.svelte';
+	import { formatMeters, placeState } from './clock.js';
+	import { groupRows, shiftKey, type Filters, type TileFilter } from './daily.js';
+	import type { Daily, DailyRow, Location } from './types.js';
+
+	let {
+		date,
+		location,
+		locations,
+		tz,
+		onnav,
+		onlocation
+	}: { date: string | null; location: string; locations: Location[]; tz: string; onnav: (date: string) => void; onlocation: (v: string) => void } = $props();
+
+	let data = $state<Daily | null>(null);
+	let error = $state<string | null>(null);
+	let filters = $state<Filters>({ tile: null, status: '', shift: '', corrected: false });
+	let menuFor = $state<number | null>(null);
+
+	let panelOpen = $state(false);
+	let panel = $state<PanelEntry | null>(null);
+	let correctOpen = $state(false);
+	let correctTarget = $state<CorrectTarget | null>(null);
+	let alfaOpen = $state(false);
+	let alfaTarget = $state<AlfaTarget | null>(null);
+
+	async function load() {
+		error = null;
+		try {
+			data = await get<Daily>(`/attendance/daily${qs({ date, location_id: location })}`);
+			if (panel) {
+				const row = data.rows.find((r) => r.employee_id === panel?.row.employee_id);
+				panel = row ? entryOf(row) : null;
+			}
+		} catch (e) {
+			error = e instanceof ApiError ? e.code : 'unknown';
+		}
+	}
+	$effect(() => {
+		void date;
+		void location;
+		data = null;
+		load();
+	});
+
+	const current = $derived(data?.date ?? date ?? '');
+	const groups = $derived(data ? groupRows(data.rows, filters) : null);
+	const statuses = $derived([...new Set((data?.rows ?? []).map((r) => r.status))]);
+	const shifts = $derived.by(() => {
+		const m = new Map<string, string>();
+		for (const r of data?.rows ?? []) m.set(shiftKey(r), shiftName(r.plan));
+		return [...m.entries()];
+	});
+
+	/** A row shows yesterday's open record when the employee hasn't clocked in today. */
+	function entryOf(row: DailyRow): PanelEntry {
+		const prev = !!row.previous && !row.record?.in_at;
+		return {
+			row,
+			date: prev ? addDays(current, -1) : current,
+			record: prev ? row.previous!.record : row.record,
+			plan: prev ? row.previous!.plan : row.plan,
+			status: row.status,
+			previous: prev
+		};
+	}
+
+	function shiftName(plan: DailyRow['plan']): string {
+		if (plan.kind === 'off') return t('attendance.shift.off');
+		return plan.kind === 'shift' ? (plan.shift_name ?? '') : t('attendance.shift.default');
+	}
+
+	function statusOf(e: PanelEntry): { tone: BadgeTone; label: string } {
+		let s: { tone: BadgeTone; label: string };
+		if (e.previous) s = { tone: 'blue', label: t('attendance.not_out_yet') };
+		else if (e.row.missing_out) s = { tone: 'blue', label: t('status.not_clocked_out') };
+		else if (e.status === 'not_yet' || e.status === 'absent') s = { tone: 'red', label: t('attendance.tile.not_in') };
+		else {
+			const d = dayStatus(e.status);
+			s = { tone: d.tone, label: t(d.key) };
+		}
+		if (e.record?.corrected) s.label = t('attendance.status_corrected', { status: s.label });
+		return s;
+	}
+
+	function openPanel(row: DailyRow) {
+		menuFor = null;
+		panel = entryOf(row);
+		panelOpen = true;
+	}
+	function openCorrect(e: PanelEntry) {
+		menuFor = null;
+		correctTarget = { employee_id: e.row.employee_id, name: e.row.name, date: e.date, plan: e.plan, record: e.record };
+		correctOpen = true;
+	}
+	function openAlfa(e: PanelEntry, unmark: boolean) {
+		menuFor = null;
+		alfaTarget = { employee_id: e.row.employee_id, name: e.row.name, date: e.date, unmark };
+		alfaOpen = true;
+	}
+	const canMark = (e: PanelEntry) => !e.previous && !e.record?.in_at && !e.record?.unexcused && (e.status === 'absent' || e.status === 'not_yet');
+
+	function toggleTile(tile: TileFilter) {
+		filters.tile = filters.tile === tile ? null : tile;
+	}
+</script>
+
+<svelte:window onclick={(e) => menuFor !== null && !(e.target as HTMLElement).closest('.menu-wrap') && (menuFor = null)} />
+
+<ViewSwitch current="daily">
+	<StepNav
+		label={current ? formatDate(current, { weekday: true }) : '…'}
+		prevLabel={t('attendance.nav.prev_day')}
+		nextLabel={t('attendance.nav.next_day')}
+		onprev={() => current && onnav(addDays(current, -1))}
+		onnext={() => current && onnav(addDays(current, 1))}
+		nextDisabled={!!data && current >= data.today}
+		pick="date"
+		value={current}
+		onpick={onnav}
+	/>
+	<LocationChip {locations} value={location} onchange={onlocation} />
+</ViewSwitch>
+
+{#if error}
+	<div class="content">
+		<div class="note" data-tone="red" role="alert">
+			<Icon name="alert" size={16} /><span class="spacer">{tError(error)}</span><Button variant="secondary" onclick={load}>{t('common.retry')}</Button>
+		</div>
+	</div>
+{:else if !data || !groups}
+	<p class="content hint">{t('common.loading')}</p>
+{:else}
+	{@const s = data.summary}
+	<div class="counters">
+		<button type="button" class="tile" aria-pressed={filters.tile === 'clocked_in'} onclick={() => toggleTile('clocked_in')}>
+			<span class="t-label"><i data-tone="green"></i><span class="hide-phone">{t('attendance.tile.clocked_in')}</span><span class="hide-laptop">{t('attendance.tile.short_in')}</span></span>
+			<span class="t-value">{s.clocked_in}<small class="hide-phone">{t('attendance.tile.total', { n: s.total })}</small></span>
+		</button>
+		<button type="button" class="tile" aria-pressed={filters.tile === 'late'} onclick={() => toggleTile('late')}>
+			<span class="t-label"><i data-tone="yellow"></i><span class="hide-phone">{t('attendance.tile.late')}</span><span class="hide-laptop">{t('attendance.tile.short_late')}</span></span>
+			<span class="t-value">{s.late}</span>
+		</button>
+		<button type="button" class="tile" aria-pressed={filters.tile === 'not_in'} onclick={() => toggleTile('not_in')}>
+			<span class="t-label"><i data-tone="red"></i><span class="hide-phone">{t('attendance.tile.not_in')}</span><span class="hide-laptop">{t('attendance.tile.short_not_in')}</span></span>
+			<span class="t-value">{s.not_in}</span>
+		</button>
+		<button type="button" class="tile hide-phone" aria-pressed={filters.tile === 'missing_out'} onclick={() => toggleTile('missing_out')}>
+			<span class="t-label"><i data-tone="blue"></i>{t('attendance.tile.missing_out')}</span>
+			<span class="t-value">{s.missing_out_yesterday}<small>{t('attendance.tile.yesterday')}</small></span>
+		</button>
+		<button type="button" class="tile" aria-pressed={filters.tile === 'flagged'} onclick={() => toggleTile('flagged')}>
+			<span class="t-label"><i data-tone="gray"></i><span class="hide-phone">{t('attendance.tile.attention')}</span><span class="hide-laptop">{t('attendance.tile.short_flagged')}</span></span>
+			<span class="t-value">{s.flagged}<small class="hide-phone">{t('attendance.tile.flagged')}</small></span>
+		</button>
+	</div>
+
+	<div class="filters">
+		<label class="chip">
+			<Icon name="circleDash" size={14} /><span class="sr">{t('attendance.filter.status')}</span>
+			<select bind:value={filters.status} aria-label={t('attendance.filter.status')}>
+				<option value="">{t('attendance.filter.status')}</option>
+				{#each statuses as st (st)}<option value={st}>{t(dayStatus(st).key)}</option>{/each}
+			</select>
+		</label>
+		<label class="chip">
+			<Icon name="layers" size={14} />
+			<select bind:value={filters.shift} aria-label={t('attendance.filter.shift')}>
+				<option value="">{t('attendance.filter.shift')}</option>
+				{#each shifts as [key, name] (key)}<option value={key}>{name}</option>{/each}
+			</select>
+		</label>
+		<button type="button" class="chip" aria-pressed={filters.corrected} onclick={() => (filters.corrected = !filters.corrected)}>
+			<Icon name="edit" size={14} />{t('attendance.filter.corrected')}
+		</button>
+		<span class="spacer"></span>
+		<span class="hint hide-phone">{t('attendance.filter.sort_hint')}</span>
+	</div>
+
+	{#if !data.rows.length}
+		<Empty icon="users" title={t('attendance.empty.daily')} />
+	{:else if !groups.attention.length && !groups.clockedIn.length && !groups.other.length}
+		<Empty icon="filter" title={t('attendance.empty.filter')} />
+	{:else}
+		<table class="table daily">
+			<thead>
+				<tr>
+					<th>{t('attendance.col.name')}</th>
+					<th class="w-shift">{t('attendance.col.shift')}</th>
+					<th class="w-time">{t('attendance.col.in')}</th>
+					<th class="w-time">{t('attendance.col.out')}</th>
+					<th class="w-place">{t('attendance.col.place')}</th>
+					<th class="w-status">{t('attendance.col.status')}</th>
+					<th class="w-act"><span class="sr">{t('attendance.col.actions')}</span></th>
+				</tr>
+			</thead>
+			{#each [['attention', 'flag', groups.attention], ['clocked_in', 'circleCheck', groups.clockedIn], ['other', 'calendar', groups.other]] as const as [key, icon, rows] (key)}
+				{#if rows.length}
+					<tbody>
+						<tr class="group-row">
+							<td colspan="7"><span class="row"><Icon name={icon} size={15} />{t(`attendance.group.${key}`)}<span class="count">{rows.length}</span></span></td>
+						</tr>
+						{#each rows as row (row.employee_id)}
+							{@const e = entryOf(row)}
+							{@const rec = e.record}
+							{@const st = statusOf(e)}
+							{@const ps = placeState(rec?.in_at ?? null, rec?.in_flags ?? '', rec?.in_lat ?? null)}
+							<tr class="clickable" onclick={() => openPanel(row)}>
+								<td class="who">
+									<span class="row">
+										<Avatar name={row.name} src={row.has_photo ? `/api/v1/employees/${row.employee_id}/photo` : null} size={24} />
+										<button type="button" class="name-btn ellipsis" onclick={(ev) => (ev.stopPropagation(), openPanel(row))}>{row.name}</button>
+									</span>
+								</td>
+								<td data-label={t('attendance.col.shift')} class="body-text">
+									{e.previous ? t('attendance.shift.prev', { name: shiftName(e.plan), date: formatDate(e.date, { year: false }) }) : shiftName(e.plan)}
+								</td>
+								<td data-label={t('attendance.col.in')}><span class:mono={!!rec?.in_at} class:tertiary={!rec?.in_at}>{rec?.in_at ? formatClock(rec.in_at, tz) : '–'}</span></td>
+								<td data-label={t('attendance.col.out')}><span class:mono={!!rec?.out_at} class:tertiary={!rec?.out_at}>{rec?.out_at ? formatClock(rec.out_at, tz) : '–'}</span></td>
+								<td data-label={t('attendance.col.place')}>
+									<span class="place" data-state={ps}>
+										{#if e.previous}
+											<Icon name="clock" size={14} />{t('attendance.place.missing_out_prev')}
+										{:else if ps === 'ok'}
+											<Icon name="mapPin" size={14} />{t('attendance.place.ok', { place: row.location_name, distance: formatMeters(rec?.in_distance_m, i18n.locale) })}
+										{:else if ps === 'outside'}
+											<Icon name="mapPin" size={14} />{t('attendance.place.outside', { distance: formatMeters(rec?.in_distance_m, i18n.locale) })}
+										{:else if ps === 'none'}
+											<Icon name="mapPinOff" size={14} />{t('attendance.place.none')}
+										{:else if row.status === 'not_yet' || row.status === 'absent'}
+											<span class="tertiary">{t('attendance.place.not_clocked')}</span>
+										{:else}
+											<span class="tertiary">–</span>
+										{/if}
+									</span>
+								</td>
+								<td data-label={t('attendance.col.status')}><Badge tone={st.tone} label={st.label} /></td>
+								<td class="act">
+									<span class="menu-wrap">
+										<button
+											type="button"
+											class="more"
+											aria-label={t('attendance.menu.label', { name: row.name })}
+											aria-expanded={menuFor === row.employee_id}
+											onclick={(ev) => (ev.stopPropagation(), (menuFor = menuFor === row.employee_id ? null : row.employee_id))}
+										>
+											<Icon name="more" size={16} />
+										</button>
+										{#if menuFor === row.employee_id}
+											<span class="menu" role="menu">
+												<button type="button" role="menuitem" onclick={(ev) => (ev.stopPropagation(), openPanel(row))}><Icon name="eye" size={14} />{t('attendance.menu.detail')}</button>
+												<button type="button" role="menuitem" onclick={(ev) => (ev.stopPropagation(), openCorrect(e))}><Icon name="edit" size={14} />{t('attendance.menu.correct')}</button>
+												{#if canMark(e)}
+													<button type="button" role="menuitem" class="danger" onclick={(ev) => (ev.stopPropagation(), openAlfa(e, false))}><Icon name="flag" size={14} />{t('attendance.menu.mark_alfa')}</button>
+												{:else if rec?.unexcused}
+													<button type="button" role="menuitem" onclick={(ev) => (ev.stopPropagation(), openAlfa(e, true))}><Icon name="flag" size={14} />{t('attendance.menu.unmark_alfa')}</button>
+												{/if}
+											</span>
+										{/if}
+									</span>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				{/if}
+			{/each}
+		</table>
+	{/if}
+{/if}
+
+<RecordPanel
+	bind:open={panelOpen}
+	entry={panel}
+	{tz}
+	today={data?.today ?? ''}
+	{locations}
+	oncorrect={() => panel && openCorrect(panel)}
+	onalfa={(unmark) => panel && openAlfa(panel, unmark)}
+/>
+<CorrectDialog bind:open={correctOpen} target={correctTarget} {tz} onsaved={load} />
+<AlfaDialog bind:open={alfaOpen} target={alfaTarget} onsaved={load} />
+
+<style>
+	.counters {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 12px;
+		padding: 16px 20px;
+		border-bottom: 1px solid var(--border-default);
+	}
+	.tile {
+		cursor: pointer;
+		font: inherit;
+	}
+	.tile[aria-pressed='true'] {
+		border-color: var(--icon-primary);
+	}
+	.t-label {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: var(--text-13);
+		color: var(--text-secondary);
+	}
+	.t-label i {
+		width: 7px;
+		height: 7px;
+		border-radius: 2px;
+		flex: none;
+		background: var(--icon-secondary);
+	}
+	.t-label i[data-tone='green'] {
+		background: var(--status-green-text);
+	}
+	.t-label i[data-tone='yellow'] {
+		background: var(--status-yellow-text);
+	}
+	.t-label i[data-tone='red'] {
+		background: var(--status-red-text);
+	}
+	.t-label i[data-tone='blue'] {
+		background: var(--status-blue-text);
+	}
+	.t-value {
+		display: flex;
+		align-items: baseline;
+		gap: 5px;
+		font-size: 20px;
+		font-weight: var(--weight-medium);
+	}
+	.t-value small {
+		font-size: var(--text-12);
+		font-weight: var(--weight-regular);
+		color: var(--text-secondary);
+	}
+	.filters {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+		min-height: 52px;
+		padding: 8px 20px;
+		border-bottom: 1px solid var(--border-default);
+	}
+	.w-shift {
+		width: 130px;
+	}
+	.w-time {
+		width: 70px;
+	}
+	.w-place {
+		width: 220px;
+	}
+	.w-status {
+		width: 190px;
+	}
+	.w-act {
+		width: 40px;
+	}
+	.who {
+		max-width: 0;
+		width: 100%;
+	}
+	.name-btn {
+		border: 0;
+		background: none;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		text-align: left;
+		min-width: 0;
+	}
+	.body-text {
+		color: var(--text-body);
+	}
+	.daily td:not(.who) {
+		white-space: nowrap;
+	}
+	.mono {
+		font-family: var(--font-mono);
+		font-size: var(--text-13);
+	}
+	.place {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-body);
+	}
+	.place :global(svg) {
+		flex: none;
+		color: var(--icon-secondary);
+	}
+	.place[data-state='outside'] :global(svg) {
+		color: var(--status-yellow-text);
+	}
+	.place[data-state='none'] :global(svg) {
+		color: var(--status-red-text);
+	}
+	.act {
+		position: relative;
+	}
+	.menu-wrap {
+		position: relative;
+		display: inline-flex;
+	}
+	.more {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--icon-secondary);
+		cursor: pointer;
+	}
+	.more:hover {
+		background: var(--bg-muted);
+	}
+	.menu {
+		position: absolute;
+		right: 0;
+		top: 30px;
+		z-index: 10;
+		display: flex;
+		flex-direction: column;
+		min-width: 180px;
+		padding: 4px;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-xs);
+	}
+	.menu button {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--text-primary);
+		text-align: left;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.menu button:hover {
+		background: var(--bg-muted);
+	}
+	.menu .danger {
+		color: var(--text-negative);
+	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+	@media (max-width: 760px) {
+		.counters {
+			grid-template-columns: repeat(4, 1fr);
+			gap: 6px;
+			padding: 12px 16px;
+		}
+		.tile {
+			padding: 8px;
+			gap: 4px;
+		}
+		.t-label {
+			font-size: var(--text-12);
+		}
+		.t-value {
+			font-size: 18px;
+		}
+		.filters {
+			padding: 8px 16px;
+		}
+		.daily :global(tr.group-row) {
+			border: 0;
+			background: none;
+			margin-bottom: 0;
+		}
+		.daily :global(tr.group-row td) {
+			background: none;
+			color: var(--text-secondary);
+			font-size: var(--text-13);
+		}
+		.who {
+			max-width: none;
+		}
+		.act {
+			position: absolute;
+			right: 0;
+			top: 4px;
+			width: auto !important;
+		}
+		.daily tr {
+			position: relative;
+		}
+	}
+</style>
