@@ -1,8 +1,11 @@
 //! JSON API mounted at `/api/v1`.
 
 pub mod account;
+pub mod attendance;
 pub mod employees;
 pub mod public;
+pub mod requests;
+pub mod schedule;
 pub mod settings;
 pub mod setup;
 
@@ -23,6 +26,9 @@ pub fn router() -> Router<AppState> {
         .merge(account::router())
         .merge(employees::router())
         .merge(settings::router())
+        .merge(schedule::router())
+        .merge(attendance::router())
+        .merge(requests::router())
         .fallback(not_found)
 }
 
@@ -64,13 +70,23 @@ pub struct Business {
     pub step_hours: i64,
     pub step_leave: i64,
     pub step_employees: i64,
+    #[serde(skip)]
+    pub created_at: String,
+}
+
+impl Business {
+    /// First day attendance is tracked (the day setup ran): earlier days are never "absent".
+    pub fn since(&self) -> Option<time::Date> {
+        crate::timeutil::parse_ts(&self.created_at)
+            .map(|t| crate::timeutil::local_date(t, &self.timezone))
+    }
 }
 
 pub async fn business(db: &SqlitePool) -> ApiResult<Business> {
     sqlx::query_as::<_, Business>(
         "SELECT name, logo_path, timezone, locale, grace_minutes, gps_accuracy_m, require_selfie,
                 validate_location, photo_retention_days, default_leave_days, update_check,
-                step_location, step_hours, step_leave, step_employees
+                step_location, step_hours, step_leave, step_employees, created_at
          FROM business WHERE id = 1",
     )
     .fetch_optional(db)

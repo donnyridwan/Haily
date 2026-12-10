@@ -21,5 +21,9 @@ pub async fn hourly(state: &AppState) -> crate::error::ApiResult<()> {
         .bind(&now)
         .execute(&state.db)
         .await?;
+    let removed = crate::routes::attendance::purge_photos(state).await?;
+    if removed > 0 {
+        tracing::info!(removed, "old attendance photos deleted");
+    }
     Ok(())
 }

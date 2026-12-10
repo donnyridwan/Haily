@@ -13,6 +13,7 @@ pub mod rules;
 pub mod spa;
 pub mod tasks;
 pub mod timeutil;
+pub mod xlsx;
 
 use std::path::PathBuf;
 use std::sync::Arc;
