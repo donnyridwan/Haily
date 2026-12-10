@@ -75,7 +75,7 @@
 		<span class="badge" aria-hidden="true"><Icon name="check" size={26} /></span>
 		<div class="titles">
 			<h1>{t('setup.done_title', { name: session.info?.business.name ?? '' })}</h1>
-			<p>{t('setup.done_text', { done: setup?.done ?? 0, total: setup?.total ?? 6 })}</p>
+			<p>{setup?.complete ? t('setup.done_text_all') : t('setup.done_text', { done: setup?.done ?? 0, total: setup?.total ?? 6 })}</p>
 		</div>
 		<ul class="summary">
 			{#each rows as r (r.key)}

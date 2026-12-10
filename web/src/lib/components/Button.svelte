@@ -39,7 +39,7 @@
 
 {#snippet content()}
 	{#if icon}<Icon name={icon} size={iconSize} />{/if}
-	{#if children}<span class="label">{@render children()}</span>{/if}
+	{#if children}<span class="btn-label">{@render children()}</span>{/if}
 	{#if iconEnd}<Icon name={iconEnd} size={iconSize} />{/if}
 {/snippet}
 

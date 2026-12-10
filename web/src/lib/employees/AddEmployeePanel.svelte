@@ -82,6 +82,7 @@
 					{#each locations as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
 				</select>
 				{#if fieldError('location_id')}<span class="field-error">{fieldError('location_id')}</span>{/if}
+				{#if !locations.length}<a class="help" href="/settings/locations">{t('employees.form.no_location')}</a>{/if}
 			</label>
 			<label class="field">
 				<span class="label">{t('employees.form.join_date')}</span>

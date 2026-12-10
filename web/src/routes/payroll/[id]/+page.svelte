@@ -68,7 +68,7 @@
 		if (!p?.published_at) return '';
 		return t('payroll.published_hint', {
 			date: formatDate(isoDate(new Date(p.published_at), session.tz)),
-			name: p.published_by_name ?? '–',
+			name: (p.published_by_name ?? '–').split(' ')[0],
 			n: data?.rows.length ?? 0
 		});
 	});

@@ -50,6 +50,7 @@
 	load();
 
 	// New draft whenever the kind (or the request to copy) changes.
+	let draftSeq = 0;
 	$effect(() => {
 		const k = kind;
 		const from = fromId;
@@ -59,11 +60,12 @@
 			return;
 		}
 		const d = emptyDraft(k, isoDate(new Date(), session.tz));
+		const n = ++draftSeq;
 		draft = d;
 		if (from) {
 			get<RequestRow>(`/requests/${from}`)
 				.then((r) => {
-					if (draft !== d || r.kind !== k) return;
+					if (n !== draftSeq || r.kind !== k) return;
 					draft = { ...d, leave_type_id: r.leave_type_id, category_id: r.category_id, amount: r.amount ?? 0, reason: r.reason };
 				})
 				.catch(() => {});

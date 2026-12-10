@@ -44,11 +44,16 @@
 		return todo >= 0 ? todo + 1 : FINISH;
 	});
 
-	// Signed-in employees and finished setups don't belong here.
+	// Signed-in employees and already finished setups don't belong here (checked on arrival only,
+	// so finishing the last step inside the wizard still shows the summary).
+	let arrived = false;
 	$effect(() => {
-		if (needsSetup || !session.user) return;
-		if (!session.user.is_admin) goto('/me', { replaceState: true });
-		else if (session.info?.setup.complete && raw !== 'done') goto('/', { replaceState: true });
+		if (arrived || !session.loaded) return;
+		arrived = true;
+		const user = session.user;
+		if (needsSetup || !user) return;
+		if (!user.is_admin) goto('/me', { replace: true });
+		else if (session.info?.setup.complete && raw !== 'done') goto('/', { replace: true });
 	});
 
 	function go(n: number) {

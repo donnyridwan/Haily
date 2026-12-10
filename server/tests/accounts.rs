@@ -394,6 +394,24 @@ async fn owner_can_also_be_an_employee() {
     assert!(r.json()["invite"].is_null());
     let me = app.get(&admin, "/session").await.json();
     assert!(me["user"]["employee_id"].is_i64());
+    // The owner's own record does not finish setup step 6 (inviting employees).
+    let employees = me["setup"]["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["key"] == "employees")
+        .unwrap()
+        .clone();
+    assert_eq!(employees["state"], "todo");
+    app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let me = app.get(&admin, "/session").await.json();
+    assert!(
+        me["setup"]["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["key"] == "employees" && s["state"] == "done")
+    );
 }
 
 #[tokio::test]

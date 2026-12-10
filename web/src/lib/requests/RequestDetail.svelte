@@ -7,7 +7,7 @@
 	import { formatDate, formatDuration } from '#lib/format.js';
 	import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
-	import { categoryLabel, dayTime, isImageName, kindLabel, longRange, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from './logic.js';
+	import { categoryLabel, dayTime, isImageName, longRange, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from './logic.js';
 	import type { LeaveType, RequestDetail } from './types.js';
 
 	let {

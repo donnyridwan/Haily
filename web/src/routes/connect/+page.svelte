@@ -33,7 +33,7 @@
 			await app.save(target.server, null);
 			session.loaded = false;
 			await session.load();
-			await goto(target.invite ?? '/login', { replaceState: true });
+			await goto(target.invite ?? '/login', { replace: true });
 		} catch {
 			error = 'connect.unreachable';
 		} finally {

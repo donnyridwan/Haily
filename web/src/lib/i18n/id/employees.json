@@ -73,7 +73,8 @@
 		"bank_holder": "Atas nama",
 		"leave_quota": "Jatah cuti per tahun",
 		"leave_quota_help": "Bawaan usaha: {n} hari per tahun.",
-		"login_help": "Isi minimal salah satu: Nomor HP atau email. Dipakai untuk masuk."
+		"login_help": "Isi minimal salah satu: Nomor HP atau email. Dipakai untuk masuk.",
+		"no_location": "Belum ada lokasi. Tambah lokasi dulu di Pengaturan."
 	},
 	"link": {
 		"invite_title": "Undangan untuk {name}",

@@ -18,7 +18,7 @@
 		try {
 			const info = await post<SessionInfo>('/auth/login', { login, password, ...clientField() });
 			await session.signedIn(info);
-			goto(info.user.is_admin && !session.isPersonal ? '/' : '/me', { replaceState: true });
+			goto(info.user.is_admin && !session.isPersonal ? '/' : '/me', { replace: true });
 		} catch (err) {
 			error = err instanceof ApiError ? err.code : 'unknown';
 		} finally {

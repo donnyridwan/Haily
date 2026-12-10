@@ -6,7 +6,7 @@
 	import { settingsSections } from '#lib/settings/sections.js';
 
 	$effect(() => {
-		if (window.matchMedia('(min-width: 761px)').matches) goto('/settings/business', { replaceState: true });
+		if (window.matchMedia('(min-width: 761px)').matches) goto('/settings/business', { replace: true });
 	});
 </script>
 

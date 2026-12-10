@@ -108,7 +108,7 @@
 				{#if a.leave || a.permit || a.sick}
 					<p>{t('payroll.ref_leave', { leave: a.leave, permit: a.permit, sick: a.sick })}</p>
 				{/if}
-				<p>{t('payroll.ref_overtime', { d: formatDuration(row.notes.overtime_minutes) })}</p>
+				<p>{t('payroll.ref_overtime', { d: row.notes.overtime_minutes ? formatDuration(row.notes.overtime_minutes) : t('time.hours', { h: 0 }) })}</p>
 				<p>
 					{t('payroll.ref_reimburse', {
 						amount: row.notes.unpaid_reimbursement ? formatRupiah(row.notes.unpaid_reimbursement) : '–'
@@ -199,6 +199,11 @@
 	.mono {
 		font-family: var(--font-mono);
 		font-size: 15px;
+	}
+	@media (max-width: 520px) {
+		.name {
+			flex: 1;
+		}
 	}
 	.ref {
 		display: flex;

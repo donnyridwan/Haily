@@ -289,7 +289,10 @@ async fn create(
         sqlx::Error::Database(d) if d.is_unique_violation() => ApiError::conflict("employee.already_exists"),
         _ => e.into(),
     })?;
-    complete_step(&mut tx, "employees").await?;
+    // Setup step 6 is about inviting people; the owner's own record doesn't count.
+    if invite.is_some() {
+        complete_step(&mut tx, "employees").await?;
+    }
     activity::log(
         &mut tx,
         now,

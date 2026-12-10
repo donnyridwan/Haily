@@ -45,10 +45,12 @@ struct Announcement {
 }
 
 /// Visible to a user: everyone's, or their location's. Admins see all.
+/// `read_count` counts only the audience (the author's own read is not counted).
 const SELECT: &str = "SELECT a.id, a.title, a.body, a.location_id, l.name AS location_name, a.attachment_name,
     u.name AS author_name, a.created_at,
     EXISTS (SELECT 1 FROM announcement_reads r WHERE r.announcement_id = a.id AND r.user_id = ?1) AS read,
-    (SELECT count(*) FROM announcement_reads r WHERE r.announcement_id = a.id) AS read_count,
+    (SELECT count(*) FROM announcement_reads r JOIN employees e ON e.user_id = r.user_id AND e.active = 1
+        AND (a.location_id IS NULL OR e.location_id = a.location_id) WHERE r.announcement_id = a.id) AS read_count,
     (SELECT count(*) FROM employees e WHERE e.active = 1 AND (a.location_id IS NULL OR e.location_id = a.location_id)) AS audience
     FROM announcements a LEFT JOIN locations l ON l.id = a.location_id LEFT JOIN users u ON u.id = a.author_id
     WHERE (?2 OR a.location_id IS NULL OR a.location_id = (SELECT location_id FROM employees WHERE user_id = ?1 AND active = 1))";

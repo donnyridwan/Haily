@@ -45,7 +45,7 @@
 	});
 
 	$effect(() => {
-		if (redirect && redirect !== path) goto(redirect, { replaceState: true });
+		if (redirect && redirect !== path) goto(redirect, { replace: true });
 	});
 	$effect(() => {
 		if (session.user) notifications.start();

@@ -43,7 +43,7 @@
 		try {
 			const s = await post<SessionInfo>(`/links/${encodeURIComponent(token)}`, { password, ...clientField() });
 			await session.signedIn(s);
-			goto(s.user.is_admin ? '/' : '/me', { replaceState: true });
+			goto(s.user.is_admin ? '/' : '/me', { replace: true });
 		} catch (err) {
 			error = err instanceof ApiError ? err.code : 'unknown';
 		} finally {

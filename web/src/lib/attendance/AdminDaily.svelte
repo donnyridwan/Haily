@@ -3,7 +3,7 @@
 	import { ApiError, get, qs } from '#lib/api/client.js';
 	import { Avatar, Badge, Button, Empty, Icon, dayStatus } from '#lib/components/index.js';
 	import type { BadgeTone } from '#lib/components/Badge.svelte';
-	import { addDays, formatClock, formatDate } from '#lib/format.js';
+	import { addDays, formatClock, formatDate, formatHM } from '#lib/format.js';
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import AlfaDialog, { type AlfaTarget } from './AlfaDialog.svelte';
 	import CorrectDialog, { type CorrectTarget } from './CorrectDialog.svelte';
@@ -93,6 +93,26 @@
 		}
 		if (e.record?.corrected) s.label = t('attendance.status_corrected', { status: s.label });
 		return s;
+	}
+
+	/** One-line summary for the phone list (10.5). */
+	function subText(e: PanelEntry): string {
+		if (e.previous) return t('attendance.place.missing_out_prev');
+		const rec = e.record;
+		if (rec?.in_at) {
+			const ps = placeState(rec.in_at, rec.in_flags, rec.in_lat);
+			const dist = formatMeters(rec.in_distance_m, i18n.locale);
+			const where =
+				ps === 'none'
+					? t('attendance.place.none')
+					: ps === 'outside'
+						? t('attendance.place.outside', { distance: dist })
+						: t('attendance.place.ok', { place: e.row.location_name, distance: dist });
+			return `${formatClock(rec.in_at, tz)} · ${where}`;
+		}
+		const start = e.plan.schedule ? ` ${formatHM(e.plan.schedule.start_min)}` : '';
+		if (e.status === 'not_yet' || e.status === 'absent') return `${t('attendance.place.not_clocked')} · ${shiftName(e.plan)}${start}`;
+		return shiftName(e.plan);
 	}
 
 	function openPanel(row: DailyRow) {
@@ -194,7 +214,31 @@
 	{:else if !groups.attention.length && !groups.clockedIn.length && !groups.other.length}
 		<Empty icon="filter" title={t('attendance.empty.filter')} />
 	{:else}
-		<table class="table daily">
+		<div class="hide-laptop phone-list">
+			{#each [['attention', groups.attention], ['clocked_in', groups.clockedIn], ['other', groups.other]] as const as [key, rows] (key)}
+				{#if rows.length}
+					<p class="group-label">{t(`attendance.group.${key}`)} <span class="count">{rows.length}</span></p>
+					<ul class="card list">
+						{#each rows as row (row.employee_id)}
+							{@const e = entryOf(row)}
+							{@const st = statusOf(e)}
+							<li>
+								<button type="button" class="person" onclick={() => openPanel(row)}>
+									<Avatar name={row.name} src={row.has_photo ? `/api/v1/employees/${row.employee_id}/photo` : null} size={30} />
+									<span class="list-main">
+										<span class="ellipsis">{row.name}</span>
+										<span class="small muted ellipsis">{subText(e)}</span>
+									</span>
+									<Badge tone={st.tone} label={st.label} />
+									<Icon name="chevronRight" size={14} />
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/each}
+		</div>
+		<table class="table daily hide-phone">
 			<thead>
 				<tr>
 					<th>{t('attendance.col.name')}</th>
@@ -471,6 +515,38 @@
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 	}
+	.phone-list {
+		padding: 4px 16px 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.group-label {
+		margin: 8px 0 0;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: var(--text-13);
+		font-weight: var(--weight-medium);
+		color: var(--text-secondary);
+	}
+	.person {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 56px;
+		padding: 8px 12px;
+		border: 0;
+		background: none;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.person :global(svg) {
+		flex: none;
+		color: var(--icon-secondary);
+	}
 	@media (max-width: 760px) {
 		.counters {
 			grid-template-columns: repeat(4, 1fr);
@@ -489,28 +565,6 @@
 		}
 		.filters {
 			padding: 8px 16px;
-		}
-		.daily :global(tr.group-row) {
-			border: 0;
-			background: none;
-			margin-bottom: 0;
-		}
-		.daily :global(tr.group-row td) {
-			background: none;
-			color: var(--text-secondary);
-			font-size: var(--text-13);
-		}
-		.who {
-			max-width: none;
-		}
-		.act {
-			position: absolute;
-			right: 0;
-			top: 4px;
-			width: auto !important;
-		}
-		.daily tr {
-			position: relative;
 		}
 	}
 </style>

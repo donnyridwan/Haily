@@ -65,8 +65,6 @@
 	$effect(() => {
 		const ready = previewReady(draft) && (!forEmployee || !!employeeId);
 		const fields = draftFields(draft, { employee_id: employeeId, withFile: !!type?.needs_attachment });
-		const key = JSON.stringify({ ...fields, file: !!fields.file });
-		void key;
 		clearTimeout(timer);
 		if (!ready) {
 			preview = null;
@@ -223,7 +221,7 @@
 {/if}
 
 {#if draft.kind !== 'overtime'}
-	<div class="field" class:last={draft.kind === 'reimbursement'}>
+	<div class="field">
 		<span class="label">
 			{fileLabel}
 			{#if fileOptional}<span class="muted opt">{t('common.optional')}</span>{/if}

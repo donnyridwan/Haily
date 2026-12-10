@@ -52,6 +52,20 @@ async fn announcements_reach_the_right_people() {
     )
     .await;
 
+    // The author's own read does not count towards "read by n of total".
+    let list = app.get(&admin, "/announcements").await.json();
+    let row = |id: i64| {
+        list["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(row(all)["read_count"], 0);
+    assert_eq!(row(all)["audience"], 2);
+
     let s = app.get(&sari, "/announcements").await.json();
     assert_eq!(s["rows"].as_array().unwrap().len(), 1);
     assert_eq!(s["unread"], 1);
@@ -64,6 +78,15 @@ async fn announcements_reach_the_right_people() {
         .json();
     assert_eq!(a["read"], true);
     assert_eq!(app.get(&sari, "/announcements").await.json()["unread"], 0);
+    let list = app.get(&admin, "/announcements").await.json();
+    let read_count = list["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == all)
+        .unwrap()["read_count"]
+        .clone();
+    assert_eq!(read_count, 1);
     let reads = app
         .get(&admin, &format!("/announcements/{all}/reads"))
         .await

@@ -58,7 +58,7 @@
 		<Button size="md" icon="edit" onclick={() => (writeOpen = true)}>{t('announcements.write')}</Button>
 	</div>
 {:else}
-	<table class="table ann">
+	<table class="table ann hide-phone">
 		<thead>
 			<tr>
 				<th>{t('announcements.col_title')}</th>
@@ -97,6 +97,20 @@
 			{/each}
 		</tbody>
 	</table>
+	<ul class="phone-list card hide-laptop">
+		{#each rows as a (a.id)}
+			<li>
+				<button type="button" class="item" onclick={() => openDetail(a)}>
+					<span class="top"><span class="t ellipsis">{a.title}</span><span class="small muted">{listWhen(a.created_at, session.tz)}</span></span>
+					<span class="preview ellipsis">{a.body}</span>
+					<span class="aud-cell small">
+						<Icon name={a.location_id ? 'building' : 'users'} size={12} />
+						{a.location_name ?? t('announcements.all_employees')} · {t('announcements.reads_title', { n: a.read_count, total: a.audience })}
+					</span>
+				</button>
+			</li>
+		{/each}
+	</ul>
 {/if}
 
 <WritePanel bind:open={writeOpen} {locations} onpublished={load} />
@@ -113,7 +127,7 @@
 		height: 60px;
 	}
 	.aud {
-		width: 150px;
+		width: 170px;
 	}
 	.reads {
 		width: 160px;
@@ -198,15 +212,50 @@
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
 	}
-	@media (max-width: 760px) {
-		.ann {
-			table-layout: auto;
-		}
-		.main {
-			max-width: none;
-		}
-		.act {
-			display: none !important;
-		}
+	.aud-cell {
+		white-space: nowrap;
+	}
+	.phone-list {
+		list-style: none;
+		margin: 16px;
+		padding: 0;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+	}
+	.phone-list li + li {
+		border-top: 1px solid var(--border-subtle);
+	}
+	.item {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		width: 100%;
+		padding: 12px 14px;
+		border: 0;
+		background: none;
+		text-align: left;
+		color: inherit;
+		cursor: pointer;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: 100%;
+	}
+	.top .t {
+		flex: 1;
+		min-width: 0;
+		font-weight: var(--weight-medium);
+	}
+	.item .preview {
+		width: 100%;
+		font-size: var(--text-13);
+		line-height: 18px;
+		color: var(--text-body);
+	}
+	.item .aud-cell {
+		gap: 5px;
+		color: var(--text-secondary);
 	}
 </style>

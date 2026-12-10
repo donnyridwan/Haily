@@ -91,3 +91,12 @@
 		flex-wrap: wrap;
 	}
 }
+
+/* MapView tiles share the `.tile` class with the stat tiles in ui.css; undo that padding/border here
+   until MapView renames it (reported to the lead). */
+.map > img.tile {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
