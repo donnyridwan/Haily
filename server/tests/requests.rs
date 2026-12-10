@@ -404,3 +404,44 @@ async fn null_leave_quota_resets_to_business_default() {
     assert_eq!(e["leave_quota"], serde_json::Value::Null);
     assert_eq!(e["leave_quota_effective"], default);
 }
+
+#[tokio::test]
+async fn admin_cancels_an_approved_leave_and_the_balance_comes_back() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let id = leave(&app, &sari, "2026-12-14", "2026-12-15").await.json()["id"]
+        .as_i64()
+        .unwrap();
+    let url = format!("/requests/{id}/cancel");
+    // Only approved requests can be cancelled by an admin, and a reason is required.
+    assert_eq!(
+        app.post(&admin, &url, json!({ "note": "x" })).await.code(),
+        "request.not_approved"
+    );
+    app.post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    let left = |b: serde_json::Value| b["balance"]["remaining"].as_i64().unwrap();
+    let before = left(app.get(&sari, "/me/leave-balance").await.json());
+    assert_eq!(
+        app.post(&admin, &url, json!({})).await.status,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        app.post(&sari, &url, json!({ "note": "x" })).await.status,
+        StatusCode::FORBIDDEN
+    );
+    let r = app
+        .post(&admin, &url, json!({ "note": "Toko tutup renovasi" }))
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    let d = app.get(&sari, &format!("/requests/{id}")).await.json();
+    assert_eq!(d["status"], "cancelled");
+    assert_eq!(d["decision_note"], "Toko tutup renovasi");
+    assert_eq!(
+        left(app.get(&sari, "/me/leave-balance").await.json()),
+        before + 2
+    );
+    let n = app.get(&sari, "/notifications").await.json();
+    assert_eq!(n["rows"][0]["kind"], "request_cancelled");
+}

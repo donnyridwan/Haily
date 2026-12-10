@@ -74,7 +74,8 @@
 		"leave_quota": "Leave days per year",
 		"leave_quota_help": "Business default: {n} days per year.",
 		"login_help": "Fill in at least one: phone number or email. Used to sign in.",
-		"no_location": "No locations yet. Add a location in Settings first."
+		"no_location": "No locations yet. Add a location in Settings first.",
+		"leave_quota_default": "Use the business default"
 	},
 	"link": {
 		"invite_title": "Invite for {name}",

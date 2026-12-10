@@ -15,7 +15,7 @@ use crate::AppState;
 use crate::activity;
 use crate::auth::{AdminUser, CurrentUser, EmployeeUser};
 use crate::error::{ApiError, ApiResult};
-use crate::extract::{JsonBody, optional_text};
+use crate::extract::{JsonBody, optional_text, required_text};
 use crate::files;
 use crate::routes::employees::can_view;
 use crate::routes::schedule::Planner;
@@ -34,6 +34,7 @@ pub fn router() -> Router<AppState> {
         .route("/requests/{id}", get(detail))
         .route("/requests/{id}/approve", post(approve))
         .route("/requests/{id}/reject", post(reject))
+        .route("/requests/{id}/cancel", post(cancel_approved))
         .route("/requests/{id}/paid", post(mark_paid))
         .route("/requests/{id}/attachment", get(attachment))
         .route("/employees/{id}/leave-balance", get(employee_balance))
@@ -682,6 +683,51 @@ async fn reject(
     JsonBody(body): JsonBody<DecisionBody>,
 ) -> ApiResult<Json<Value>> {
     decide(&state, &admin, id, false, body.note).await
+}
+
+/// Admin undoes an approved request (05.3). Leave balance follows, since it is
+/// computed from approved requests.
+async fn cancel_approved(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<i64>,
+    JsonBody(body): JsonBody<DecisionBody>,
+) -> ApiResult<Json<Value>> {
+    let note = required_text(body.note.as_deref().unwrap_or(""), "note", 500)?;
+    let row = row_by_id(&state.db, id).await?;
+    if row.status != "approved" {
+        return Err(ApiError::conflict("request.not_approved"));
+    }
+    if row.paid_at.is_some() {
+        return Err(ApiError::conflict("request.paid"));
+    }
+    let user_id: i64 = sqlx::query_scalar("SELECT user_id FROM employees WHERE id = ?")
+        .bind(row.employee_id)
+        .fetch_one(&state.db)
+        .await?;
+    let now = state.clock.now();
+    let mut tx = state.db.begin().await?;
+    sqlx::query("UPDATE requests SET status = 'cancelled', decided_by = ?, decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ? AND status = 'approved'")
+        .bind(admin.id)
+        .bind(fmt_ts(now))
+        .bind(&note)
+        .bind(fmt_ts(now))
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    activity::log(&mut tx, now, Some(admin.id), "request.cancelled", Some(("request", id)),
+        json!({ "employee_id": row.employee_id, "kind": row.kind, "note": note, "approval_note": row.decision_note })).await?;
+    activity::notify(
+        &mut tx,
+        now,
+        user_id,
+        "request_cancelled",
+        json!({ "kind": row.kind, "start_date": row.start_date }),
+        Some(&format!("/me/requests/{id}")),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(ok())
 }
 
 #[derive(Deserialize, Default)]

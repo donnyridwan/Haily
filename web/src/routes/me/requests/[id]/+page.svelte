@@ -72,9 +72,9 @@
 			</span>
 		</div>
 
-		{#if d.status === 'rejected' && d.decision_note}
+		{#if (d.status === 'rejected' || d.status === 'cancelled') && d.decision_note}
 			<div class="reason-box">
-				<span class="label-red">{t('requests.rejection_from', { name: d.decided_by_name ?? '' })}</span>
+				<span class="label-red">{t(d.status === 'rejected' ? 'requests.rejection_from' : 'requests.cancelled_by', { name: d.decided_by_name ?? '' })}</span>
 				<span>{d.decision_note}</span>
 			</div>
 		{:else if d.decision_note}

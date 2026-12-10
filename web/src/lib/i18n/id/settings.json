@@ -179,7 +179,8 @@
 			"backup": "Cadangan",
 			"photos": "Foto absen",
 			"setup": "Setup"
-		}
+		},
+		"filter_date": "Tanggal"
 	},
 	"setting_key": {
 		"name": "Nama usaha",
@@ -223,6 +224,8 @@
 		"update_how": "Cara memperbarui",
 		"update_text": "Jalankan perintah ini di server tempat HAILY dipasang (di folder docker-compose.yml), lalu muat ulang halaman. Data tidak hilang dan dicadangkan otomatis sebelum pembaruan.",
 		"auto_check": "Periksa pembaruan otomatis",
-		"auto_check_text": "Halaman ini membaca rilis terbaru dari GitHub saat dibuka."
+		"auto_check_text": "Halaman ini membaca rilis terbaru dari GitHub saat dibuka.",
+		"download_one": "Unduh {name}",
+		"photos_usage": "Tersimpan {n} foto · {size}"
 	}
 }

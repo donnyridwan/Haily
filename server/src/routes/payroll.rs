@@ -201,15 +201,7 @@ async fn notes(state: &AppState, p: &Period) -> ApiResult<HashMap<i64, Notes>> {
         })
         .collect();
     let (start, end) = month_bounds(p.year as i32, p.month as u8).ok_or_else(ApiError::internal)?;
-    let ot: Vec<(i64, i64)> = sqlx::query_as(
-        "SELECT employee_id, sum(((end_min - start_min) % 1440 + 1440) % 1440) FROM requests
-         WHERE kind = 'overtime' AND status = 'approved' AND start_date BETWEEN ? AND ? GROUP BY employee_id",
-    )
-    .bind(crate::timeutil::fmt_date(start))
-    .bind(crate::timeutil::fmt_date(end))
-    .fetch_all(&state.db)
-    .await?;
-    for (e, m) in ot {
+    for (e, m) in crate::routes::attendance::overtime_minutes(&state.db, start, end).await? {
         map.entry(e).or_default().overtime_minutes = m;
     }
     let unpaid: Vec<(i64, i64)> = sqlx::query_as(
@@ -416,10 +408,18 @@ async fn copy_previous(
     Ok(Json(json!({ "copied": r.rows_affected() })))
 }
 
+#[derive(Deserialize, Default)]
+struct PublishBody {
+    /// Send the in-app notification (06.4 checkbox); on unless turned off.
+    #[serde(default)]
+    notify: Option<bool>,
+}
+
 async fn publish(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
     Path(id): Path<i64>,
+    JsonBody(body): JsonBody<PublishBody>,
 ) -> ApiResult<Json<Value>> {
     let p = period(&state.db, id).await?;
     if p.status != "draft" {
@@ -447,7 +447,7 @@ async fn publish(
     } else {
         "payslip_published"
     };
-    for u in &users {
+    for u in users.iter().filter(|_| body.notify.unwrap_or(true)) {
         activity::notify(
             &mut tx,
             now,
@@ -464,7 +464,7 @@ async fn publish(
         Some(admin.id),
         "payroll.published",
         Some(("payroll_period", id)),
-        json!({ "slips": users.len() }),
+        json!({ "slips": users.len(), "notify": body.notify.unwrap_or(true) }),
     )
     .await?;
     tx.commit().await?;

@@ -18,6 +18,7 @@
 		back,
 		onapprove,
 		onreject,
+		oncancel,
 		onpaid
 	}: {
 		detail: RequestDetail;
@@ -28,6 +29,7 @@
 		back?: string;
 		onapprove: () => void;
 		onreject: () => void;
+		oncancel: () => void;
 		onpaid: (paid: boolean) => void;
 	} = $props();
 
@@ -100,6 +102,9 @@
 					<Button size="md" icon="banknote" disabled={busy} onclick={() => onpaid(true)}>{t('requests.mark_paid')}</Button>
 				{/if}
 			{/if}
+			{#if d.status === 'approved' && !d.paid_at}
+				<Button variant="danger" size="md" icon="x" disabled={busy} onclick={oncancel}>{t('requests.cancel_approved')}</Button>
+			{/if}
 		{/if}
 	</div>
 </header>
@@ -114,9 +119,9 @@
 		</div>
 	{/if}
 
-	{#if d.status === 'rejected' && d.decision_note}
+	{#if (d.status === 'rejected' || d.status === 'cancelled') && d.decision_note}
 		<div class="reason-box">
-			<span class="label-red">{t('requests.rejection_from', { name: d.decided_by_name ?? '' })}</span>
+			<span class="label-red">{t(d.status === 'rejected' ? 'requests.rejection_from' : 'requests.cancelled_by', { name: d.decided_by_name ?? '' })}</span>
 			<span>{d.decision_note}</span>
 		</div>
 	{:else if d.decision_note}

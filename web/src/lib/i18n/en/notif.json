@@ -53,5 +53,9 @@
 	},
 	"admin_granted": {
 		"title": "You're now an Admin"
+	},
+	"request_cancelled": {
+		"title": "Request cancelled by Admin",
+		"sub": "{kind} · {start_date}"
 	}
 }

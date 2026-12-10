@@ -17,6 +17,7 @@
 	const UPDATE_CMD = 'docker compose pull && docker compose up -d';
 
 	let backups = $state<Backup[] | null>(null);
+	let photos = $state<{ files: number; bytes: number } | null>(null);
 	let loadError = $state<string | null>(null);
 	let creating = $state(false);
 	let withPhotos = $state(false);
@@ -31,8 +32,9 @@
 	async function load() {
 		loadError = null;
 		try {
-			const [list, biz] = await Promise.all([get<{ rows: Backup[] }>('/settings/backups'), get<BusinessSettings>('/settings/business')]);
+			const [list, biz] = await Promise.all([get<{ rows: Backup[]; photos: { files: number; bytes: number } }>('/settings/backups'), get<BusinessSettings>('/settings/business')]);
 			backups = list.rows;
+			photos = list.photos;
 			autoCheck = biz.update_check;
 		} catch (err) {
 			loadError = err instanceof ApiError ? err.code : 'unknown';
@@ -147,7 +149,7 @@
 				<summary>{t('settings.backup.list_title', { n: backups.length })}</summary>
 				<ul>
 					{#each backups as b (b.name)}
-						<li><span class="spacer">{kind(b.name)}</span><span class="mono">{when(b.created_at)}</span><span class="mono size">{formatBytes(b.size, i18n.locale)}</span></li>
+						<li><span class="spacer">{kind(b.name)}</span><span class="mono">{when(b.created_at)}</span><span class="mono size">{formatBytes(b.size, i18n.locale)}</span><Button variant="ghost" size="sm" icon="download" href="/api/v1/settings/backups/download?name={encodeURIComponent(b.name)}" aria-label={t('settings.backup.download_one', { name: kind(b.name) })} /></li>
 					{/each}
 				</ul>
 			</details>
@@ -157,7 +159,7 @@
 	<section class="s-card">
 		<div class="s-card-head"><Icon name="camera" size={16} /><h2>{t('settings.backup.photos_title')}</h2></div>
 		<div class="s-row wrap btn-row">
-			<span class="s-row-text"><span class="s-row-desc">{t('settings.backup.photos_text')}</span></span>
+			<span class="s-row-text"><span class="s-row-desc">{t('settings.backup.photos_text')}</span>{#if photos}<span class="s-row-desc">{t('settings.backup.photos_usage', { n: photos.files, size: formatBytes(photos.bytes, i18n.locale) })}</span>{/if}</span>
 			<PurgePhotos />
 		</div>
 	</section>

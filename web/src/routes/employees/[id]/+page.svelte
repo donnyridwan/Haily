@@ -128,11 +128,12 @@
 		if (photoInput) photoInput.value = '';
 	}
 
-	async function saveLeave(e: SubmitEvent) {
-		e.preventDefault();
+	/** `null` drops the override so the business default applies again. */
+	async function saveLeave(e: SubmitEvent | null, quota: number | null = Number(leaveQuota)) {
+		e?.preventDefault();
 		leaveError = null;
 		try {
-			await patch(`/employees/${id}`, { leave_quota: Number(leaveQuota) });
+			await patch(`/employees/${id}`, { leave_quota: quota });
 			leaveOpen = false;
 			toast.show(t('employees.detail.saved'));
 			loadEmployee();
@@ -408,7 +409,8 @@
 			<label class="field">
 				<span class="label">{t('employees.form.leave_quota')}</span>
 				<input class="input" type="number" min="0" max="365" required bind:value={leaveQuota} aria-invalid={!!leaveError} />
-				{#if emp.leave_quota === null}<span class="help">{t('employees.form.leave_quota_help', { n: emp.leave_quota_effective })}</span>{/if}
+				{#if emp.leave_quota === null}<span class="help">{t('employees.form.leave_quota_help', { n: emp.leave_quota_effective })}</span>
+				{:else}<button type="button" class="link-btn" onclick={() => saveLeave(null, null)}>{t('employees.form.leave_quota_default')}</button>{/if}
 				{#if leaveError}<span class="field-error" role="alert">{tError(leaveError)}</span>{/if}
 			</label>
 		</form>

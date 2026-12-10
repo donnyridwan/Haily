@@ -1,4 +1,4 @@
-<!-- Reject with a required reason (05.4 dialog on laptop, 10.4 bottom sheet on phone). -->
+<!-- Reject a pending request, or cancel an approved one (05.3), with a required reason (05.4 dialog on laptop, 10.4 bottom sheet on phone). -->
 <script lang="ts">
 	import { post, ApiError } from '#lib/api/client.js';
 	import { Button } from '#lib/components/index.js';
@@ -8,7 +8,13 @@
 	import { kindLabel, requestTitle, typeName } from './logic.js';
 	import type { RequestRow } from './types.js';
 
-	let { open = $bindable(false), row, ondone }: { open?: boolean; row: RequestRow | null; ondone: () => void } = $props();
+	let {
+		open = $bindable(false),
+		row,
+		cancel = false,
+		ondone
+	}: { open?: boolean; row: RequestRow | null; cancel?: boolean; ondone: () => void } = $props();
+	const k = $derived(cancel ? 'cancel_approved' : 'reject');
 
 	let note = $state('');
 	let busy = $state(false);
@@ -31,7 +37,7 @@
 		busy = true;
 		error = '';
 		try {
-			await post(`/requests/${row.id}/reject`, { note: note.trim() });
+			await post(`/requests/${row.id}/${cancel ? 'cancel' : 'reject'}`, { note: note.trim() });
 			open = false;
 			ondone();
 		} catch (err) {
@@ -46,22 +52,22 @@
 	<Sheet
 		bind:open
 		dialogOnLaptop
-		title={t('requests.reject_title', { kind: kindLabel(row).toLocaleLowerCase(), name: row.employee_name })}
+		title={t(`requests.${k}_title`, { kind: kindLabel(row).toLocaleLowerCase(), name: row.employee_name })}
 		{subtitle}
 	>
 		<form class="form" onsubmit={submit}>
 			<div class="field">
-				<label class="label" for="reject-note">{t('requests.reject_reason')}</label>
+				<label class="label" for="reject-note">{t(`requests.${k}_reason`)}</label>
 				<textarea id="reject-note" class="textarea" maxlength="500" required bind:value={note}></textarea>
-				<span class="help">{t('requests.reject_help', { name: first })}</span>
+				<span class="help">{t(`requests.${k}_help`, { name: first })}</span>
 				{#if error}<span class="field-error" role="alert">{error}</span>{/if}
 			</div>
 			<div class="actions hide-phone">
 				<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-				<Button variant="danger" size="md" icon="x" type="submit" disabled={busy || !note.trim()}>{t('requests.reject_submit')}</Button>
+				<Button variant="danger" size="md" icon="x" type="submit" disabled={busy || !note.trim()}>{t(`requests.${k}_submit`)}</Button>
 			</div>
 			<div class="stack-actions hide-laptop">
-				<Button size="lg" full type="submit" disabled={busy || !note.trim()}>{t('requests.reject_submit')}</Button>
+				<Button size="lg" full type="submit" disabled={busy || !note.trim()}>{t(`requests.${k}_submit`)}</Button>
 				<Button variant="secondary" size="lg" full onclick={() => (open = false)}>{t('common.cancel')}</Button>
 			</div>
 		</form>

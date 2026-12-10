@@ -13,8 +13,8 @@ use crate::auth::{AdminUser, CurrentUser};
 use crate::error::{ApiError, ApiResult};
 use crate::extract::{JsonBody, required_text};
 use crate::files;
-use crate::routes::ok;
-use crate::timeutil::fmt_ts;
+use crate::routes::{business, ok};
+use crate::timeutil::{at_local, fmt_ts, parse_date};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -325,6 +325,8 @@ struct LogQuery {
     actor_id: Option<i64>,
     /// Prefix such as `payroll` or `attendance.corrected`.
     action: Option<String>,
+    /// Business-local day (`YYYY-MM-DD`): only entries from that day.
+    date: Option<String>,
     limit: Option<i64>,
 }
 
@@ -346,6 +348,19 @@ async fn activity_log(
     AdminUser(_): AdminUser,
     Query(q): Query<LogQuery>,
 ) -> ApiResult<Json<Vec<LogRow>>> {
+    // The day runs from local midnight to local midnight; `at` is stored in UTC.
+    let (from, to) = match q.date.as_deref().filter(|d| !d.is_empty()) {
+        Some(d) => {
+            let day = parse_date(d).ok_or(ApiError::invalid("date"))?;
+            let tz = business(&state.db).await?.timezone;
+            let start = at_local(day, 0, &tz);
+            (
+                Some(fmt_ts(start)),
+                Some(fmt_ts(start + time::Duration::days(1))),
+            )
+        }
+        None => (None, None),
+    };
     Ok(Json(
         sqlx::query_as(
             "SELECT a.id, a.at, a.actor_id, u.name AS actor_name, a.action, a.target_type, a.target_id,
@@ -357,12 +372,15 @@ async fn activity_log(
                 a.details
              FROM activity_log a LEFT JOIN users u ON u.id = a.actor_id
              WHERE (?1 IS NULL OR a.id < ?1) AND (?2 IS NULL OR a.actor_id = ?2) AND (?3 IS NULL OR a.action LIKE ?3 || '%')
+               AND (?5 IS NULL OR a.at >= ?5) AND (?6 IS NULL OR a.at < ?6)
              ORDER BY a.id DESC LIMIT ?4",
         )
         .bind(q.before_id)
         .bind(q.actor_id)
         .bind(q.action.as_deref())
         .bind(q.limit.unwrap_or(50).clamp(1, 200))
+        .bind(from)
+        .bind(to)
         .fetch_all(&state.db)
         .await?,
     ))

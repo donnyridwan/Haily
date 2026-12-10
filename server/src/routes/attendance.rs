@@ -535,6 +535,8 @@ pub struct Counts {
     pub missing_out: i64,
     pub late_minutes: i64,
     pub scheduled: i64,
+    /// Approved overtime that starts in the period.
+    pub overtime_minutes: i64,
 }
 
 impl Counts {
@@ -737,6 +739,23 @@ async fn daily(
     })))
 }
 
+/// Approved overtime minutes per employee for requests starting between `start` and `end`.
+pub async fn overtime_minutes(
+    db: &SqlitePool,
+    start: Date,
+    end: Date,
+) -> ApiResult<HashMap<i64, i64>> {
+    let rows: Vec<(i64, i64)> = sqlx::query_as(
+        "SELECT employee_id, sum(((end_min - start_min) % 1440 + 1440) % 1440) FROM requests
+         WHERE kind = 'overtime' AND status = 'approved' AND start_date BETWEEN ? AND ? GROUP BY employee_id",
+    )
+    .bind(fmt_date(start))
+    .bind(fmt_date(end))
+    .fetch_all(db)
+    .await?;
+    Ok(rows.into_iter().collect())
+}
+
 pub async fn monthly_rows(
     state: &AppState,
     month: Option<&str>,
@@ -749,12 +768,16 @@ pub async fn monthly_rows(
     let planner = Planner::load(&state.db, start, end).await?;
     let recs = records_between(&state.db, start, end, None).await?;
     let leave = approved_leave(&state.db, start, end).await?;
+    let overtime = overtime_minutes(&state.db, start, end).await?;
     let mut out = Vec::new();
     for e in active_employees(&state.db, location_id).await? {
         let join = parse_date(&e.join_date)
             .unwrap_or(start)
             .max(biz.since().unwrap_or(start));
-        let mut c = Counts::default();
+        let mut c = Counts {
+            overtime_minutes: overtime.get(&e.id).copied().unwrap_or(0),
+            ..Default::default()
+        };
         let mut d = start.max(join);
         while d <= end.min(today) {
             let plan = planner.day(e.id, d);
@@ -795,7 +818,7 @@ async fn export(
 ) -> ApiResult<Response> {
     let (y, m, rows) = monthly_rows(&state, q.month.as_deref(), q.location_id).await?;
     let en = q.lang.as_deref() == Some("en");
-    let headers: [&str; 12] = if en {
+    let headers: [&str; 13] = if en {
         [
             "Name",
             "Position",
@@ -809,6 +832,7 @@ async fn export(
             "Leave",
             "Permit",
             "Sick",
+            "Overtime (min)",
         ]
     } else {
         [
@@ -824,6 +848,7 @@ async fn export(
             "Cuti",
             "Izin",
             "Sakit",
+            "Lembur (menit)",
         ]
     };
     let data: Vec<Vec<crate::xlsx::Cell>> = rows
@@ -843,6 +868,7 @@ async fn export(
                 N(c.leave),
                 N(c.permit),
                 N(c.sick),
+                N(c.overtime_minutes),
             ]
         })
         .collect();

@@ -168,7 +168,9 @@
 			"not_pending": "Pengajuan ini sudah diproses.",
 			"overlap": "Sudah ada pengajuan di tanggal yang sama.",
 			"same_time": "Jam selesai harus setelah jam mulai.",
-			"too_long": "Rentang tanggal terlalu panjang."
+			"too_long": "Rentang tanggal terlalu panjang.",
+			"not_approved": "Hanya pengajuan yang sudah disetujui yang bisa dibatalkan.",
+			"paid": "Reimbursement ini sudah dibayar. Tandai belum dibayar dulu."
 		},
 		"setup": {
 			"already_done": "Setup sudah selesai. Silakan masuk.",

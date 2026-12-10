@@ -63,7 +63,7 @@
 	"publish_title": "Publish {period} payslips?",
 	"publish_text": "Employees can view and download their payslips right away.",
 	"publish_unfilled": "Pay for {names} isn't filled in. Their payslips won't be published until it is.",
-	"publish_notify": "Employees get an in-app notification.",
+	"publish_notify": "Notify employees in the app",
 	"publish_confirm": "Publish {n} payslips",
 	"published_toast": "{n} payslips published",
 	"published_hint": "Published {date} by {name} · {n} payslips sent",

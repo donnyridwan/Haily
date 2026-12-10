@@ -8,6 +8,7 @@
 	import { session } from '#lib/session.svelte.js';
 	import { daysSummary, tzShort } from '#lib/settings/logic.js';
 	import type { BusinessSettings, Location, WorkDay } from '#lib/settings/types.js';
+	import type { Manifest } from '#lib/app/native.svelte.js';
 
 	let { sent = 0 }: { sent?: number } = $props();
 
@@ -16,12 +17,14 @@
 	let days = $state<WorkDay[]>([]);
 	let employees = $state(0);
 	let installOpen = $state(false);
+	let apkUrl = $state<string | null>(null);
 
 	onMount(() => {
 		get<BusinessSettings>('/settings/business').then((b) => (biz = b)).catch(() => {});
 		get<Location[]>('/locations').then((l) => (locations = l)).catch(() => {});
 		get<WorkDay[]>('/work-hours').then((d) => (days = d)).catch(() => {});
 		get<unknown[]>('/employees').then((e) => (employees = e.length)).catch(() => {});
+		get<Manifest>('/app/manifest').then((m) => (apkUrl = m.apk_url)).catch(() => {});
 	});
 
 	const setup = $derived(session.info?.setup);
@@ -100,6 +103,10 @@
 		<code>{location.origin}</code>
 		<Button variant="secondary" icon="copy" onclick={copyAddress}>{t('common.copy')}</Button>
 	</div>
+	{#if apkUrl}
+		<p class="install-text">{t('setup.install_apk')}</p>
+		<Button href={apkUrl} variant="secondary" full icon="download">{t('auth.app_download')}</Button>
+	{/if}
 </Dialog>
 
 <style>

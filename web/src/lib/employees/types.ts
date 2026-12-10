@@ -24,10 +24,12 @@ export type EmployeeRow = {
 	has_password: boolean;
 	is_admin: boolean;
 	contract_end: string | null;
+	invite_pending: boolean;
+	active_warning: number | null;
 };
 
 /** `GET /employees/{id}`. */
-export type EmployeeDetail = Omit<EmployeeRow, 'contract_end'> & {
+export type EmployeeDetail = Omit<EmployeeRow, 'contract_end' | 'active_warning'> & {
 	birth_date: string | null;
 	address: string | null;
 	emergency_name: string | null;

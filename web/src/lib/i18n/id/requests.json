@@ -175,5 +175,12 @@
 		"cancel_no": "Tidak jadi",
 		"cancelled_toast": "Pengajuan dibatalkan.",
 		"again": "Ajukan lagi dengan tanggal lain"
-	}
+	},
+	"cancel_approved": "Batalkan",
+	"cancel_approved_title": "Batalkan {kind} {name}?",
+	"cancel_approved_reason": "Alasan pembatalan",
+	"cancel_approved_help": "Wajib diisi. {name} melihat alasan ini di aplikasinya. Saldo cuti kembali otomatis.",
+	"cancel_approved_submit": "Batalkan pengajuan",
+	"cancelled_toast": "Pengajuan dibatalkan.",
+	"cancelled_by": "Dibatalkan oleh {name}"
 }

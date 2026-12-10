@@ -77,6 +77,7 @@ export type Counts = {
 	missing_out: number;
 	late_minutes: number;
 	scheduled: number;
+	overtime_minutes: number;
 };
 
 export type MonthDay = {

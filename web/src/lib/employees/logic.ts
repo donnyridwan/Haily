@@ -15,12 +15,12 @@ export function contractState(end: string | null | undefined, today: string): { 
 	return { days, soon: days >= 0 && days <= 30, ended: days < 0 };
 }
 
-export type AccountState = 'inactive' | 'admin' | 'active' | 'invited';
+export type AccountState = 'inactive' | 'admin' | 'active' | 'invited' | 'not_invited';
 
-/** Account column: no password yet means an invite link was made but not used. */
-export function accountState(e: Pick<EmployeeRow, 'active' | 'has_password' | 'is_admin'>): AccountState {
+/** Account column: no password yet means invited (a live link exists) or not invited (none, or it expired). */
+export function accountState(e: Pick<EmployeeRow, 'active' | 'has_password' | 'is_admin' | 'invite_pending'>): AccountState {
 	if (!e.active) return 'inactive';
-	if (!e.has_password) return 'invited';
+	if (!e.has_password) return e.invite_pending ? 'invited' : 'not_invited';
 	return e.is_admin ? 'admin' : 'active';
 }
 

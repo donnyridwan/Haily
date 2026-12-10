@@ -91,5 +91,6 @@
 	"install": "Install on phone",
 	"go_home": "Go to Home",
 	"install_text": "Open this address in the phone's browser, then choose “Add to Home screen”. Employees use the same address.",
-	"done_text_all": "All steps done. You can change anything later in Settings."
+	"done_text_all": "All steps done. You can change anything later in Settings.",
+	"install_apk": "On Android, install the app and enter the address above. Employees can use the same app."
 }

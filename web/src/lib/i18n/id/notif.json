@@ -53,5 +53,9 @@
 	},
 	"admin_granted": {
 		"title": "Kamu sekarang Admin"
+	},
+	"request_cancelled": {
+		"title": "Pengajuan dibatalkan Admin",
+		"sub": "{kind} · {start_date}"
 	}
 }

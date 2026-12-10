@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { ApiError, get, qs } from '#lib/api/client.js';
 	import { Avatar, Button, Empty, Icon } from '#lib/components/index.js';
-	import { formatMonth, isoDate } from '#lib/format.js';
+	import { formatDuration, formatMonth, isoDate } from '#lib/format.js';
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import LocationChip from './LocationChip.svelte';
 	import StepNav from './StepNav.svelte';
@@ -41,14 +41,15 @@
 	const current = $derived(data ? `${data.year}-${String(data.month).padStart(2, '0')}` : (month ?? ''));
 	const thisMonth = $derived(isoDate(new Date(), tz).slice(0, 7));
 	const rows = $derived((data?.rows ?? []).filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase())));
-	const cols: { key: string; value: (c: Counts) => number }[] = [
+	const cols: { key: string; value: (c: Counts) => number; fmt?: (n: number) => string }[] = [
 		{ key: 'present', value: (c) => c.present + c.late },
 		{ key: 'late', value: (c) => c.late },
 		{ key: 'absent', value: (c) => c.absent },
 		{ key: 'alfa', value: (c) => c.alfa },
 		{ key: 'leave', value: (c) => c.leave },
 		{ key: 'permit', value: (c) => c.permit },
-		{ key: 'sick', value: (c) => c.sick }
+		{ key: 'sick', value: (c) => c.sick },
+		{ key: 'overtime', value: (c) => c.overtime_minutes, fmt: formatDuration }
 	];
 	const totals = $derived(cols.map((c) => rows.reduce((sum, r) => sum + c.value(r.counts), 0)));
 	const period = $derived.by(() => {
@@ -117,7 +118,7 @@
 					</td>
 					{#each cols as c (c.key)}
 						{@const v = c.value(r.counts)}
-						<td class="c" data-label={t(`attendance.monthly.${c.key}`)}><span class="mono" class:zero={v === 0}>{v}</span></td>
+						<td class="c" data-label={t(`attendance.monthly.${c.key}`)}><span class="mono" class:zero={v === 0}>{c.fmt && v ? c.fmt(v) : v}</span></td>
 					{/each}
 				</tr>
 			{/each}
@@ -125,7 +126,7 @@
 		<tfoot>
 			<tr>
 				<td class="muted">{t('attendance.monthly.total', { n: rows.length })}</td>
-				{#each cols as c, i (c.key)}<td class="c" data-label={t(`attendance.monthly.${c.key}`)}><span class="mono">{totals[i]}</span></td>{/each}
+				{#each cols as c, i (c.key)}<td class="c" data-label={t(`attendance.monthly.${c.key}`)}><span class="mono">{c.fmt && totals[i] ? c.fmt(totals[i]) : totals[i]}</span></td>{/each}
 			</tr>
 		</tfoot>
 	</table>

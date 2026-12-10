@@ -14,6 +14,7 @@
 		request_on_behalf: 'inbox',
 		request_approved: 'circleCheck',
 		request_rejected: 'circleX',
+		request_cancelled: 'circleX',
 		attendance_flagged: 'flag',
 		attendance_corrected: 'clock',
 		attendance_alfa: 'clock',

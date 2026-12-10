@@ -37,6 +37,7 @@
 	let detailError = $state('');
 	let busy = $state(false);
 	let rejectOpen = $state(false);
+	let cancelMode = $state(false);
 	let rejectRow = $state<RequestRow | null>(null);
 	let createOpen = $state(false);
 
@@ -143,8 +144,9 @@
 		}
 	}
 
-	function reject(row: RequestRow) {
+	function reject(row: RequestRow, cancel = false) {
 		rejectRow = row;
+		cancelMode = cancel;
 		rejectOpen = true;
 	}
 
@@ -293,6 +295,7 @@
 						back={laptop ? undefined : '/requests'}
 						onapprove={() => detail && approve(detail)}
 						onreject={() => detail && reject(detail)}
+						oncancel={() => detail && reject(detail, true)}
 						onpaid={setPaid}
 					/>
 				{:else if detailError}
@@ -305,7 +308,7 @@
 	</div>
 {/if}
 
-<RejectDialog bind:open={rejectOpen} row={rejectRow} ondone={() => { toast.show(t('requests.rejected_toast')); refresh(); }} />
+<RejectDialog bind:open={rejectOpen} row={rejectRow} cancel={cancelMode} ondone={() => { toast.show(t(cancelMode ? 'requests.cancelled_toast' : 'requests.rejected_toast')); refresh(); }} />
 <CreateDialog bind:open={createOpen} {employees} {leaveTypes} {categories} onsaved={(id) => { refresh(); open(id); }} />
 
 <style>

@@ -19,9 +19,9 @@ export function docTypeLabel(type: string): string {
 	return t(`employees.doc_type.${type}`);
 }
 
-export function accountBadge(e: Pick<EmployeeRow, 'active' | 'has_password' | 'is_admin'>): { tone: BadgeTone; label: string } {
+export function accountBadge(e: Pick<EmployeeRow, 'active' | 'has_password' | 'is_admin' | 'invite_pending'>): { tone: BadgeTone; label: string } {
 	const s = accountState(e);
-	const tone: BadgeTone = s === 'invited' ? 'yellow' : s === 'inactive' ? 'gray' : 'green';
+	const tone: BadgeTone = s === 'invited' ? 'yellow' : s === 'inactive' || s === 'not_invited' ? 'gray' : 'green';
 	return { tone, label: t(`employees.account.${s}`) };
 }
 

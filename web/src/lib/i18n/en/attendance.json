@@ -144,7 +144,8 @@
 		"permit": "Time off",
 		"sick": "Sick",
 		"total": "Total {n} employees",
-		"empty": "No active employees yet."
+		"empty": "No active employees yet.",
+		"overtime": "Overtime"
 	},
 	"schedule": {
 		"employees": "Employees",

@@ -31,6 +31,8 @@ const row = (o: Partial<EmployeeRow>): EmployeeRow => ({
 	active: true,
 	has_photo: false,
 	has_password: true,
+	invite_pending: false,
+	active_warning: null,
 	is_admin: false,
 	contract_end: null,
 	...o
@@ -59,10 +61,11 @@ describe('dates', () => {
 
 describe('employees', () => {
 	it('derives the account state', () => {
-		expect(accountState({ active: true, has_password: false, is_admin: false })).toBe('invited');
-		expect(accountState({ active: true, has_password: true, is_admin: true })).toBe('admin');
-		expect(accountState({ active: true, has_password: true, is_admin: false })).toBe('active');
-		expect(accountState({ active: false, has_password: true, is_admin: false })).toBe('inactive');
+		expect(accountState({ active: true, has_password: false, is_admin: false, invite_pending: true })).toBe('invited');
+		expect(accountState({ active: true, has_password: false, is_admin: false, invite_pending: false })).toBe('not_invited');
+		expect(accountState({ active: true, has_password: true, is_admin: true, invite_pending: false })).toBe('admin');
+		expect(accountState({ active: true, has_password: true, is_admin: false, invite_pending: false })).toBe('active');
+		expect(accountState({ active: false, has_password: true, is_admin: false, invite_pending: false })).toBe('inactive');
 	});
 	it('filters, searches and sorts', () => {
 		const rows = [

@@ -144,7 +144,8 @@
 		"permit": "Izin",
 		"sick": "Sakit",
 		"total": "Total {n} karyawan",
-		"empty": "Belum ada karyawan aktif."
+		"empty": "Belum ada karyawan aktif.",
+		"overtime": "Lembur"
 	},
 	"schedule": {
 		"employees": "Karyawan",

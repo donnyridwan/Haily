@@ -78,12 +78,37 @@ pub async fn daily_backup(state: &AppState) -> ApiResult<Option<PathBuf>> {
     Ok(Some(path))
 }
 
+/// Number and total size of stored selfies.
+fn dir_usage(root: &FsPath) -> (u64, u64) {
+    let (mut files, mut bytes) = (0, 0);
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            match entry.metadata() {
+                Ok(m) if m.is_dir() => stack.push(entry.path()),
+                Ok(m) => {
+                    files += 1;
+                    bytes += m.len();
+                }
+                Err(_) => {}
+            }
+        }
+    }
+    (files, bytes)
+}
+
 async fn list(State(state): State<AppState>, AdminUser(_): AdminUser) -> ApiResult<Json<Value>> {
     let rows: Vec<Value> = backups(&state.backups_dir())
         .into_iter()
         .map(|(name, size, at)| json!({ "name": name, "size": size, "created_at": at }))
         .collect();
-    Ok(Json(json!({ "rows": rows })))
+    let photos_dir = state.photos_dir();
+    let (files, bytes) = tokio::task::spawn_blocking(move || dir_usage(&photos_dir))
+        .await
+        .map_err(|_| ApiError::internal())?;
+    Ok(Json(
+        json!({ "rows": rows, "photos": { "files": files, "bytes": bytes } }),
+    ))
 }
 
 async fn create_now(
@@ -110,6 +135,8 @@ async fn create_now(
 struct DownloadQuery {
     /// Include attendance selfies (can be large).
     photos: Option<bool>,
+    /// A stored backup from the list instead of a fresh copy of the database.
+    name: Option<String>,
 }
 
 fn add_dir(
@@ -143,7 +170,16 @@ async fn download(
 ) -> ApiResult<Response> {
     let dir = state.data_dir.join("tmp");
     std::fs::create_dir_all(&dir)?;
-    let db_copy = crate::db::backup_to(&state.db, &dir, "haily").await?;
+    // Only names from the backups listing are accepted, so no path can escape the folder.
+    let (db_copy, temporary) = match q.name.as_deref() {
+        Some(n) => {
+            if !backups(&state.backups_dir()).iter().any(|b| b.0 == n) {
+                return Err(ApiError::not_found());
+            }
+            (state.backups_dir().join(n), false)
+        }
+        None => (crate::db::backup_to(&state.db, &dir, "haily").await?, true),
+    };
     let zip_path = dir.join(format!("{}.zip", crate::auth::new_token()));
     let (files_dir, photos_dir, zp, dbp) = (
         state.files_dir(),
@@ -171,7 +207,9 @@ async fn download(
     })
     .await
     .map_err(|_| ApiError::internal())??;
-    let _ = std::fs::remove_file(&db_copy);
+    if temporary {
+        let _ = std::fs::remove_file(&db_copy);
+    }
     let file = tokio::fs::File::open(&zip_path).await?;
     let len = file.metadata().await?.len();
     // Unlinked while open: the data stays readable until the stream ends.
@@ -195,7 +233,7 @@ async fn download(
         Some(admin.id),
         "backup.downloaded",
         None,
-        json!({ "photos": with_photos }),
+        json!({ "photos": with_photos, "name": q.name }),
     )
     .await?;
     let biz = business(&state.db).await?;

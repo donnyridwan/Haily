@@ -80,12 +80,20 @@ pub struct EmployeeRow {
     pub has_password: bool,
     pub is_admin: bool,
     pub contract_end: Option<String>,
+    /// An unused, unexpired invite link exists ("Undangan terkirim" vs "Belum diundang").
+    pub invite_pending: bool,
+    /// Highest SP level still valid today, if any.
+    pub active_warning: Option<i64>,
 }
 
+/// Binds, in order: now (RFC 3339) and today (business date).
 const ROW_SELECT: &str = "SELECT e.id, e.user_id, u.name, u.phone, u.email, e.employee_no, e.position,
         e.location_id, l.name AS location_name, e.employment_type, e.join_date, e.active,
         e.photo_path IS NOT NULL AS has_photo, u.password_hash IS NOT NULL AS has_password, u.is_admin,
-        (SELECT max(d.contract_end) FROM documents d WHERE d.employee_id = e.id AND d.doc_type = 'contract') AS contract_end
+        (SELECT max(d.contract_end) FROM documents d WHERE d.employee_id = e.id AND d.doc_type = 'contract') AS contract_end,
+        EXISTS (SELECT 1 FROM account_links a WHERE a.user_id = e.user_id AND a.kind = 'invite'
+                AND a.used_at IS NULL AND a.expires_at > ?) AS invite_pending,
+        (SELECT max(w.level) FROM warnings w WHERE w.employee_id = e.id AND w.valid_until >= ?) AS active_warning
     FROM employees e JOIN users u ON u.id = e.user_id JOIN locations l ON l.id = e.location_id";
 
 async fn list(
@@ -126,7 +134,11 @@ async fn list(
     sql.push_str(" ORDER BY e.active DESC, u.name COLLATE NOCASE");
     // Positional placeholders: replace the marker with plain `?` repeated per use.
     let sql = sql.replace("?1x", "?");
-    let mut query = sqlx::query_as::<_, EmployeeRow>(sqlx::AssertSqlSafe(sql));
+    let biz = business(&state.db).await?;
+    let now = state.clock.now();
+    let mut query = sqlx::query_as::<_, EmployeeRow>(sqlx::AssertSqlSafe(sql))
+        .bind(fmt_ts(now))
+        .bind(fmt_date(local_date(now, &biz.timezone)));
     if let Some(l) = q.location_id {
         query = query.bind(l);
     }
@@ -388,6 +400,14 @@ async fn detail(
     let biz = business(&state.db).await?;
     let mut v = serde_json::to_value(&e).map_err(|_| ApiError::internal())?;
     v["leave_quota_effective"] = json!(e.leave_quota.unwrap_or(biz.default_leave_days));
+    let invite_pending: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM account_links WHERE user_id = ? AND kind = 'invite' AND used_at IS NULL AND expires_at > ?)",
+    )
+    .bind(e.user_id)
+    .bind(fmt_ts(state.clock.now()))
+    .fetch_one(&state.db)
+    .await?;
+    v["invite_pending"] = json!(invite_pending);
     Ok(Json(v))
 }
 

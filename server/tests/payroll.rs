@@ -257,6 +257,11 @@ async fn reference_notes_do_not_change_amounts() {
         "overnight overtime counts across midnight"
     );
     assert_eq!(d["rows"][0]["item"]["take_home"], 3_000_000);
+    let m = app
+        .get(&admin, "/attendance/monthly?month=2026-12")
+        .await
+        .json();
+    assert_eq!(m["rows"][0]["counts"]["overtime_minutes"], 180);
     assert_eq!(
         app.post(
             &admin,
@@ -266,5 +271,41 @@ async fn reference_notes_do_not_change_amounts() {
         .await
         .code(),
         "payroll.no_previous"
+    );
+}
+
+#[tokio::test]
+async fn publishing_can_skip_the_notification() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (sari_id, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let id = app
+        .post(
+            &admin,
+            "/payroll/periods",
+            json!({ "year": 2026, "month": 12 }),
+        )
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.put(
+        &admin,
+        &format!("/payroll/periods/{id}/items/{sari_id}"),
+        json!({ "base_salary": 3_000_000 }),
+    )
+    .await;
+    let r = app
+        .post(
+            &admin,
+            &format!("/payroll/periods/{id}/publish"),
+            json!({ "notify": false }),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(app.get(&sari, "/notifications").await.json()["unread"], 0);
+    assert_eq!(
+        app.get(&sari, "/me/payslips").await.json()[0]["take_home"],
+        3_000_000
     );
 }

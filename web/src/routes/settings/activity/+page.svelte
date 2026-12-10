@@ -1,4 +1,4 @@
-<!-- 08.8 Activity log: read-only, newest first, filter by action type and actor, paged by id. -->
+<!-- 08.8 Activity log: read-only, newest first, filter by action type, actor and day, paged by id. -->
 <script lang="ts">
 	import { ApiError, get, qs } from '#lib/api/client.js';
 	import { Avatar, Button, Empty, Icon, type IconName } from '#lib/components/index.js';
@@ -36,13 +36,14 @@
 	let loadError = $state<string | null>(null);
 	let action = $state('');
 	let actor = $state<number | ''>('');
+	let date = $state('');
 	let people = $state<AdminRow[]>([]);
 
 	async function fetchPage(before?: number) {
 		loading = true;
 		loadError = null;
 		try {
-			const page = await get<LogRow[]>(`/activity${qs({ limit: PAGE, before_id: before, action, actor_id: actor })}`);
+			const page = await get<LogRow[]>(`/activity${qs({ limit: PAGE, before_id: before, action, actor_id: actor, date })}`);
 			rows = before ? [...(rows ?? []), ...page] : page;
 			more = page.length === PAGE;
 		} catch (err) {
@@ -52,7 +53,7 @@
 		}
 	}
 	$effect(() => {
-		void [action, actor];
+		void [action, actor, date];
 		fetchPage();
 	});
 	$effect(() => {
@@ -109,6 +110,11 @@
 			<option value="">{t('settings.activity.filter_actor')}: {t('common.all')}</option>
 			{#each people as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
 		</select>
+	</label>
+	<label class="chip">
+		<Icon name="calendar" size={14} />
+		<span class="sr-only">{t('settings.activity.filter_date')}</span>
+		<input type="date" bind:value={date} />
 	</label>
 	<span class="spacer"></span>
 	{#if rows && !more}<span class="hint">{t('settings.activity.count', { n: rows.length })}</span>{/if}
@@ -173,6 +179,12 @@
 	}
 	.chip {
 		border-radius: 7px;
+	}
+	.chip input {
+		border: 0;
+		background: transparent;
+		color: var(--text-body);
+		font: inherit;
 	}
 	.chip select {
 		font: inherit;

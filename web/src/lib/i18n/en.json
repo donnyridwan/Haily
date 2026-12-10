@@ -168,7 +168,9 @@
 			"not_pending": "This request has already been handled.",
 			"overlap": "There's already a request on these dates.",
 			"same_time": "The end time must be after the start time.",
-			"too_long": "The date range is too long."
+			"too_long": "The date range is too long.",
+			"not_approved": "Only approved requests can be cancelled.",
+			"paid": "This reimbursement is already paid. Mark it unpaid first."
 		},
 		"setup": {
 			"already_done": "Setup is already done. Please sign in.",

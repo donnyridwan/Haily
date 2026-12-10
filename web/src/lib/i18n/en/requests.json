@@ -175,5 +175,12 @@
 		"cancel_no": "Keep it",
 		"cancelled_toast": "Request cancelled.",
 		"again": "Request again with another date"
-	}
+	},
+	"cancel_approved": "Cancel",
+	"cancel_approved_title": "Cancel {name}'s {kind}?",
+	"cancel_approved_reason": "Reason for cancelling",
+	"cancel_approved_help": "Required. {name} sees this reason in the app. Leave balance is restored automatically.",
+	"cancel_approved_submit": "Cancel request",
+	"cancelled_toast": "Request cancelled.",
+	"cancelled_by": "Cancelled by {name}"
 }

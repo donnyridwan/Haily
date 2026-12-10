@@ -179,7 +179,8 @@
 			"backup": "Backups",
 			"photos": "Clock-in photos",
 			"setup": "Setup"
-		}
+		},
+		"filter_date": "Date"
 	},
 	"setting_key": {
 		"name": "Business name",
@@ -223,6 +224,8 @@
 		"update_how": "How to update",
 		"update_text": "Run this command on the server where HAILY is installed (in the docker-compose.yml folder), then reload the page. Data is kept and backed up automatically before updating.",
 		"auto_check": "Check for updates automatically",
-		"auto_check_text": "This page reads the latest release from GitHub when opened."
+		"auto_check_text": "This page reads the latest release from GitHub when opened.",
+		"download_one": "Download {name}",
+		"photos_usage": "{n} photos stored · {size}"
 	}
 }

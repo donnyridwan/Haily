@@ -86,11 +86,12 @@
 		return items;
 	}
 
-	/** Phone badge: contract ending first, then a pending invite, then the job type. */
+	/** Phone badge: contract ending first, then an active SP, then the account state, then the job type. */
 	function phoneBadge(r: EmployeeRow): { tone: 'red' | 'yellow' | 'gray' | 'blue' | 'green'; label: string } {
 		const c = contractState(r.contract_end, now);
 		if (r.active && c?.ended) return { tone: 'red', label: t('employees.contract_over') };
 		if (r.active && c?.soon) return { tone: 'red', label: t('employees.contract_short', { n: c.days }) };
+		if (r.active && r.active_warning) return { tone: 'yellow', label: t('employees.warnings.active_badge', { n: r.active_warning }) };
 		if (!r.active || !r.has_password) return accountBadge(r);
 		return { tone: typeTone(r.employment_type), label: typeLabel(r.employment_type) };
 	}

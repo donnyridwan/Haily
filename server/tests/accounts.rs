@@ -208,9 +208,18 @@ async fn invite_link_expires_after_seven_days() {
         .unwrap()
         .trim_start_matches("/i/")
         .to_string();
+    assert_eq!(
+        app.get(&admin, "/employees").await.json()[0]["invite_pending"],
+        true
+    );
     app.clock.set(common::START + Duration::days(8));
     let r = app.get(&Auth::default(), &format!("/links/{token}")).await;
     assert_eq!(r.code(), "link.expired");
+    // An expired invite shows as "not invited" until the admin makes a new link.
+    assert_eq!(
+        app.get(&admin, "/employees").await.json()[0]["invite_pending"],
+        false
+    );
 }
 
 #[tokio::test]
@@ -490,6 +499,14 @@ async fn documents_and_warnings() {
         .json();
     assert_eq!(w[0]["valid_until"], "2027-06-07");
     assert_eq!(w[0]["active"], true);
+    let list = app.get(&admin, "/employees").await.json();
+    let row = list
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == emp_id)
+        .unwrap();
+    assert_eq!(row["active_warning"], 1);
     let r = app
         .upload(
             &admin,

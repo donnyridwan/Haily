@@ -142,6 +142,15 @@ async fn activity_log_lists_newest_first_with_names() {
             .iter()
             .all(|r| r["action"].as_str().unwrap().starts_with("location"))
     );
+    // Day filter uses the business time zone (START is 7 Dec 2026, 08:00 in Asia/Jakarta).
+    let today = app.get(&admin, "/activity?date=2026-12-07").await.json();
+    assert_eq!(today.as_array().unwrap().len(), rows.len());
+    let other = app.get(&admin, "/activity?date=2026-12-06").await.json();
+    assert!(other.as_array().unwrap().is_empty());
+    assert_eq!(
+        app.get(&admin, "/activity?date=kemarin").await.json()["error"]["field"],
+        "date"
+    );
 }
 
 #[tokio::test]
@@ -175,6 +184,18 @@ async fn backups_daily_and_download() {
         .filter(|r| r["name"].as_str().unwrap().starts_with("daily-"))
         .count();
     assert_eq!(daily, 7);
+    assert_eq!(list["photos"]["files"], 0);
+
+    // A stored backup by name; anything not in the list is refused.
+    let name = list["rows"][0]["name"].as_str().unwrap();
+    let z = app
+        .get(&admin, &format!("/settings/backups/download?name={name}"))
+        .await;
+    assert_eq!(&z.body[..2], b"PK");
+    let z = app
+        .get(&admin, "/settings/backups/download?name=../haily.db")
+        .await;
+    assert_eq!(z.status, StatusCode::NOT_FOUND);
 
     let z = app.get(&admin, "/settings/backups/download").await;
     assert_eq!(z.status, StatusCode::OK);

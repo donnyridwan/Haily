@@ -83,10 +83,10 @@
 		}
 	}
 
-	async function act(path: string, done: (r: Record<string, number>) => void) {
+	async function act(path: string, done: (r: Record<string, number>) => void, body?: unknown) {
 		busy = true;
 		try {
-			done(await post<Record<string, number>>(`/payroll/periods/${id}/${path}`));
+			done(await post<Record<string, number>>(`/payroll/periods/${id}/${path}`, body));
 			await load();
 		} catch (e) {
 			toast.show(tError(e instanceof ApiError ? e.code : null), 'error');
@@ -95,11 +95,15 @@
 		}
 	}
 	const copyPrevious = () => act('copy-previous', (r) => toast.show(t('payroll.copied', { n: r.copied ?? 0 }), 'ok'));
-	const publish = () =>
-		act('publish', (r) => {
-			publishOpen = false;
-			toast.show(t('payroll.published_toast', { n: r.slips ?? 0 }), 'ok');
-		});
+	const publish = (notify: boolean) =>
+		act(
+			'publish',
+			(r) => {
+				publishOpen = false;
+				toast.show(t('payroll.published_toast', { n: r.slips ?? 0 }), 'ok');
+			},
+			{ notify }
+		);
 	const reopen = () =>
 		act('reopen', () => {
 			reopenOpen = false;

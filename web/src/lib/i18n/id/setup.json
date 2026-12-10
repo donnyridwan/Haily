@@ -91,5 +91,6 @@
 	"install": "Pasang di HP",
 	"go_home": "Ke Beranda",
 	"install_text": "Buka alamat ini di browser HP, lalu pilih “Tambahkan ke layar utama”. Karyawan memakai alamat yang sama.",
-	"done_text_all": "Semua langkah selesai. Pengaturan bisa diubah kapan saja di Pengaturan."
+	"done_text_all": "Semua langkah selesai. Pengaturan bisa diubah kapan saja di Pengaturan.",
+	"install_apk": "Untuk Android, pasang aplikasinya lalu masukkan alamat di atas. Karyawan bisa memakai aplikasi yang sama."
 }

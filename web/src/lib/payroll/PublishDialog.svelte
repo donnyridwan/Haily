@@ -18,8 +18,9 @@
 		total: number;
 		unfilled: string[];
 		busy?: boolean;
-		onconfirm: () => void;
+		onconfirm: (notify: boolean) => void;
 	} = $props();
+	let notify = $state(true);
 </script>
 
 <Dialog bind:open width={480} title={t('payroll.publish_title', { period })}>
@@ -40,10 +41,10 @@
 			<span>{t('payroll.publish_unfilled', { names: unfilled.join(', ') })}</span>
 		</div>
 	{/if}
-	<p class="hint row"><Icon name="bell" size={14} />{t('payroll.publish_notify')}</p>
+	<label class="check small"><input type="checkbox" bind:checked={notify} />{t('payroll.publish_notify')}</label>
 	{#snippet footer()}
 		<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-		<Button size="md" icon="send" disabled={busy || filled === 0} onclick={onconfirm}>{t('payroll.publish_confirm', { n: filled })}</Button>
+		<Button size="md" icon="send" disabled={busy || filled === 0} onclick={() => onconfirm(notify)}>{t('payroll.publish_confirm', { n: filled })}</Button>
 	{/snippet}
 </Dialog>
 
@@ -75,8 +76,5 @@
 	.val {
 		font-family: var(--font-mono);
 		font-size: 16px;
-	}
-	.hint {
-		margin: 0;
 	}
 </style>
