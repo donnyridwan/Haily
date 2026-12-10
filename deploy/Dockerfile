@@ -46,6 +46,8 @@ LABEL org.opencontainers.image.title="HAILY" \
       org.opencontainers.image.source="https://github.com/donnyridwan/haily"
 COPY --from=server --chown=65532:65532 /rootfs/data /data
 COPY --from=server /haily /usr/local/bin/haily
+# Android app for employees (CI puts haily.apk here; empty for local builds).
+COPY deploy/apk/ /usr/local/share/haily/
 ENV HAILY_DATA_DIR=/data \
     HAILY_PORT=8080
 VOLUME /data

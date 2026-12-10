@@ -52,9 +52,67 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  apk:
+    name: Android APK
+    needs: [web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Build web app
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Sync Capacitor
+        working-directory: mobile
+        run: npm ci && npx cap sync android
+      - name: Build signed release APK
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: mobile/android
+        env:
+          HAILY_KEYSTORE: ${{ runner.temp }}/haily.jks
+          HAILY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          HAILY_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          HAILY_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$HAILY_KEYSTORE"
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../../haily.apk
+      # Without a keystore (forks, first setup) the debug-signed APK is shipped instead.
+      - name: Build debug APK
+        if: env.HAS_KEYSTORE != 'true'
+        working-directory: mobile/android
+        run: |
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../haily.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haily-apk
+          path: haily.apk
+          retention-days: 30
+      - name: Attach APK to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: haily.apk
+
   image:
     name: Docker image (amd64 + arm64)
-    needs: [server, web]
+    needs: [server, web, apk]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
@@ -62,6 +120,11 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      # The image hands the APK out at /download/haily.apk.
+      - uses: actions/download-artifact@v4
+        with:
+          name: haily-apk
+          path: deploy/apk
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:

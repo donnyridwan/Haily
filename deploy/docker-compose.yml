@@ -1,7 +1,6 @@
 # HAILY: aplikasi + Cloudflare Tunnel.
 #
-#   cp .env.example .env     # isi TUNNEL_TOKEN
-#   docker compose up -d
+#   ./install.sh             # atau: cp .env.example .env, isi, lalu docker compose up -d
 #
 # Update: docker compose pull && docker compose up -d
 # (database dicadangkan otomatis sebelum migrasi).
@@ -19,12 +18,14 @@ services:
       # Akses dari jaringan lokal (LAN). Dari internet lewat tunnel di bawah.
       - "${HAILY_PORT:-8080}:8080"
 
+  # Aktif bila COMPOSE_PROFILES=tunnel di .env (install.sh mengaturnya saat token diisi).
   cloudflared:
     image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Isi TUNNEL_TOKEN di file .env (lihat .env.example)}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     depends_on:
       haily:
         condition: service_healthy
