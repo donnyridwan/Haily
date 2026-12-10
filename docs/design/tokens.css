@@ -1,0 +1,168 @@
+/*
+ * HAILY design tokens — exported from Figma (file JNdFjAreICfOeiLakvgKcE,
+ * collection "HRIS Tema", modes "Trackly" = light and "Trackly Dark" = dark).
+ * Components must use these variables only, never raw colors.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --text-primary: #171717;
+  --text-body: #404040;
+  --text-secondary: #737373;
+  --text-tertiary: #a3a3a3;
+  --text-inverse: #ffffff;
+  --text-positive: #16a34a;
+  --text-negative: #dc2626;
+
+  --bg-surface: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-muted: #f4f4f5;
+  --bg-active: #f0f0f0;
+  --bg-inverse: #171717;
+
+  --border-default: #e5e5e5;
+  --border-subtle: #efefef;
+
+  --icon-primary: #262626;
+  --icon-secondary: #737373;
+  --icon-inverse: #ffffff;
+
+  --status-green-bg: #f0fdf4;
+  --status-green-text: #16a34a;
+  --status-red-bg: #fef2f2;
+  --status-red-text: #dc2626;
+  --status-yellow-bg: #fff7ed;
+  --status-yellow-text: #ea580c;
+  --status-blue-bg: #eff6ff;
+  --status-blue-text: #2563eb;
+  --status-gray-bg: #f4f4f5;
+  --status-gray-text: #525252;
+
+  --accent-blue: #2563eb;
+  --accent-purple: #6d4aff;
+  --accent-purple-soft: #e9e4ff;
+  --accent-green: #16a34a;
+  --accent-red: #ef4444;
+  --accent-yellow: #f59e0b;
+  --accent-brand: #5b3df5;
+
+  --tint-green: #f0fdf4;
+  --tint-blue: #eff6ff;
+  --tint-purple: #f3f0ff;
+  --tint-red: #fef2f2;
+
+  --action-primary-bg: #1c1c1c;
+  --action-primary-text: #ffffff;
+  --action-secondary-bg: #ffffff;
+  --action-secondary-text: #171717;
+  --link-text: #171717;
+
+  --canvas-bg: #ffffff;
+  --sidebar-bg: #fbfbfb;
+  --sidebar-active: #f0f0f0;
+
+  --chart-line: #6d4aff;
+  --chart-fill: #f3f0ff;
+
+  /* Text that sits on --accent-brand (e.g. the business logo tile) stays white in both themes. */
+  --on-brand: #ffffff;
+
+  /* Dialog scrim */
+  --scrim: rgb(13 13 13 / 0.32);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --text-primary: #ededed;
+  --text-body: #c9c9c9;
+  --text-secondary: #9a9a9a;
+  --text-tertiary: #6b6b6b;
+  --text-inverse: #111111;
+  --text-positive: #4ade80;
+  --text-negative: #f87171;
+
+  --bg-surface: #161616;
+  --bg-subtle: #0e0e0e;
+  --bg-muted: #222222;
+  --bg-active: #2a2a2a;
+  --bg-inverse: #ededed;
+
+  --border-default: #2b2b2b;
+  --border-subtle: #212121;
+
+  --icon-primary: #e6e6e6;
+  --icon-secondary: #8c8c8c;
+  --icon-inverse: #111111;
+
+  --status-green-bg: #0f2619;
+  --status-green-text: #4ade80;
+  --status-red-bg: #2c1414;
+  --status-red-text: #f87171;
+  --status-yellow-bg: #2d1d0c;
+  --status-yellow-text: #fb923c;
+  --status-blue-bg: #0f1c31;
+  --status-blue-text: #60a5fa;
+  --status-gray-bg: #232323;
+  --status-gray-text: #a3a3a3;
+
+  --accent-blue: #3b82f6;
+  --accent-purple: #8b7bff;
+  --accent-purple-soft: #28224d;
+  --accent-green: #22c55e;
+  --accent-red: #f87171;
+  --accent-yellow: #fbbf24;
+  --accent-brand: #6d55ff;
+
+  --tint-green: #10241a;
+  --tint-blue: #121c2f;
+  --tint-purple: #1e1a35;
+  --tint-red: #291515;
+
+  --action-primary-bg: #f2f2f2;
+  --action-primary-text: #111111;
+  --action-secondary-bg: #1c1c1c;
+  --action-secondary-text: #ededed;
+  --link-text: #ededed;
+
+  --canvas-bg: #0b0b0b;
+  --sidebar-bg: #111111;
+  --sidebar-active: #232323;
+
+  --chart-line: #8b7bff;
+  --chart-fill: #1e1a35;
+
+  --on-brand: #ffffff;
+  --scrim: rgb(0 0 0 / 0.6);
+}
+
+/* Shape and type (same in both themes) */
+:root {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-button: 8px;
+  --radius-button-lg: 10px;
+  --radius-badge: 6px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Numbers, times, amounts, codes */
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Text styles from Figma: size / line-height / letter-spacing (percent of size) */
+  --text-11: 11px; --lh-11: 14px; --ls-11: -0.005em;
+  --text-12: 12px; --lh-12: 16px; --ls-12: -0.01em;
+  --text-13: 13px; --lh-13: 18px; --ls-13: -0.005em;
+  --text-14: 14px; --lh-14: 20px; --ls-14: -0.01em;
+  --text-18: 18px; --lh-18: 24px; --ls-18: -0.02em;
+  --text-24: 24px; --lh-24: 30px; --ls-24: -0.02em;
+  --text-28: 28px; --lh-28: 34px; --ls-28: -0.02em;
+  --text-40: 40px; --lh-40: 48px; --ls-40: -0.02em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+}

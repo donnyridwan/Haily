@@ -1,0 +1,39 @@
+# HAILY
+
+Self-hosted HRIS for Indonesian small businesses (UMKM, <100 employees, mostly <50). The owner installs it with Docker on their own machine or VPS; employees clock in with selfie + GPS, request leave, and read payslips from their phone (web or Android APK).
+
+The project owner writes in Indonesian. Reply to them in Indonesian. Code, identifiers, comments, commit messages, and API names are in English.
+
+## Read first
+- Product requirements (Indonesian): `docs/prd.md`
+- Technical design and build order: `docs/superpowers/specs/2026-12-10-haily-technical-design.md` — this is the source of truth for architecture decisions.
+- Design index (Figma file, node IDs per screen, components, ID↔EN terms): `docs/design/README.md`
+- Design tokens (light + dark): `docs/design/tokens.css`
+
+## Stack (decided — don't swap without asking)
+- `server/`: Rust, Axum, sqlx with SQLite (WAL), tokio. Single binary that also serves the built SPA, the mobile live-update bundle, and the APK file.
+- `web/`: SvelteKit with `adapter-static` (SPA), TypeScript. One codebase for laptop admin, mobile web, and the APK.
+- `mobile/`: Capacitor Android shell around the same web build, `@capgo/capacitor-updater` (manual mode, self-hosted: bundles come from each business's own server), small Kotlin plugin for mock-location detection.
+- `deploy/`: Dockerfile (multi-arch amd64/arm64), `docker-compose.yml` with `haily` + `cloudflared` (Cloudflare Tunnel), `install.sh`.
+
+## Non-negotiable rules
+- Attendance time is always server time. Never trust the phone clock.
+- Money is integer Rupiah (`i64`). Timestamps stored in UTC; day boundaries use the business time zone.
+- No dependency on email, SMS, push services, or other third parties for core features. Accounts are created by invite links and passwords reset by admin-generated links.
+- All UI text goes through i18n (`web/src/lib/i18n/id.json` default, `en.json`). The server returns error codes, not sentences.
+- Components use CSS variables from the tokens only — no raw colors. Support light, dark, and system themes.
+- Statuses are always shown with a word, never color alone.
+- Payroll is manual by design (no tax/BPJS calculation). "Reference notes" never change amounts.
+- Activity log is append-only.
+- Selfies come from the live front camera only (no gallery), are downscaled client-side, re-encoded and EXIF-stripped server-side, and auto-deleted after the configured retention (default 90 days).
+- Back up the database automatically before running migrations.
+
+## Design fidelity
+Build screens to match the Trackly page in Figma (`docs/design/README.md`). If the Figma MCP server is available, fetch the screen by node ID before building it. Laptop reference width is 1280, phone 390. Tables on laptop become cards on phone.
+
+## How to work
+- Follow the build order (M0 → M9) in the technical design. Each milestone should leave the app runnable and testable by a real user.
+- Write tests for business rules (lateness/grace period, overnight shifts, leave balance, take-home calculation, permissions) before or alongside the code.
+- Keep it light: prefer small, well-maintained, permissively licensed dependencies. Check the resulting Docker image size and idle RAM when adding heavy crates or npm packages.
+- Before calling a milestone done: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, web type check and tests all pass.
+- Work on a branch per milestone and open a PR into `main`.
