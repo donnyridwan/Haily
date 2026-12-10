@@ -18,6 +18,7 @@
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
+		"@capacitor/core": "^8.6.3",
 		"@fontsource/inter": "^5.3.1",
 		"@fontsource/space-mono": "^5.3.1",
 		"@lucide/svelte": "^1.89.0",

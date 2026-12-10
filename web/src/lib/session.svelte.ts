@@ -2,6 +2,7 @@
 import { get, post } from '#lib/api/client.js';
 import { i18n, isLocale } from '#lib/i18n/index.svelte.js';
 import { theme, isThemePreference } from '#lib/theme/theme.svelte.js';
+import { app, isApp } from '#lib/app/native.svelte.js';
 
 export type SetupStep = { key: string; state: 'todo' | 'done' | 'skipped' };
 export type SessionInfo = {
@@ -32,6 +33,11 @@ export type SessionInfo = {
 export type PublicInfo = { needs_setup: boolean; name: string | null; logo_url: string | null; locale: string; version: string };
 
 const MODE_KEY = 'haily.mode';
+
+/** Sign-in requests from the Android app ask for a Bearer token instead of a cookie. */
+export function clientField(): { client?: 'app' } {
+	return isApp() ? { client: 'app' } : {};
+}
 
 class Session {
 	info = $state<SessionInfo | null>(null);
@@ -64,6 +70,13 @@ class Session {
 	}
 
 	async load() {
+		if (isApp()) {
+			await app.boot().catch(() => {});
+			if (!app.server) {
+				this.loaded = true;
+				return;
+			}
+		}
 		try {
 			this.pub = await get<PublicInfo>('/public/info');
 			if (!this.pub.needs_setup) this.apply(await get<SessionInfo>('/session'));
@@ -86,8 +99,15 @@ class Session {
 		}
 	}
 
+	/** After sign-in, invite or setup: keep the app token and apply the session. */
+	async signedIn(info: SessionInfo) {
+		if (isApp() && info.token) await app.save(app.server, info.token);
+		this.apply(info);
+	}
+
 	async logout() {
 		await post('/auth/logout').catch(() => {});
+		if (isApp()) await app.save(app.server, null);
 		this.info = null;
 	}
 }

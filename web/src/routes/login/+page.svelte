@@ -4,7 +4,7 @@
 	import AuthLayout from '#lib/auth/AuthLayout.svelte';
 	import { Button, Icon, PasswordInput } from '#lib/components/index.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
-	import { session, type SessionInfo } from '#lib/session.svelte.js';
+	import { clientField, session, type SessionInfo } from '#lib/session.svelte.js';
 
 	let login = $state('');
 	let password = $state('');
@@ -16,8 +16,8 @@
 		busy = true;
 		error = null;
 		try {
-			const info = await post<SessionInfo>('/auth/login', { login, password });
-			session.apply(info);
+			const info = await post<SessionInfo>('/auth/login', { login, password, ...clientField() });
+			await session.signedIn(info);
 			goto(info.user.is_admin && !session.isPersonal ? '/' : '/me', { replaceState: true });
 		} catch (err) {
 			error = err instanceof ApiError ? err.code : 'unknown';

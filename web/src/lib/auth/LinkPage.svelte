@@ -5,7 +5,8 @@
 	import { Button, Icon, PasswordInput } from '#lib/components/index.js';
 	import { formatDate } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
-	import { session, type SessionInfo } from '#lib/session.svelte.js';
+	import { clientField, session, type SessionInfo } from '#lib/session.svelte.js';
+	import { isApp, type Manifest } from '#lib/app/native.svelte.js';
 	import AuthLayout from './AuthLayout.svelte';
 
 	type Info = { kind: 'invite' | 'reset'; name: string; login: string | null; business_name: string; expires_at: string };
@@ -17,6 +18,15 @@
 	let confirm = $state('');
 	let error = $state<string | null>(null);
 	let busy = $state(false);
+
+	/** In the browser: offer the Android app when this server has one. */
+	let apkUrl = $state<string | null>(null);
+	$effect(() => {
+		if (isApp()) return;
+		get<Manifest>('/app/manifest')
+			.then((m) => (apkUrl = m.apk_url))
+			.catch(() => {});
+	});
 
 	$effect(() => {
 		get<Info>(`/links/${encodeURIComponent(token)}`)
@@ -31,8 +41,8 @@
 		if (password !== confirm) return void (error = 'mismatch');
 		busy = true;
 		try {
-			const s = await post<SessionInfo>(`/links/${encodeURIComponent(token)}`, { password });
-			session.apply(s);
+			const s = await post<SessionInfo>(`/links/${encodeURIComponent(token)}`, { password, ...clientField() });
+			await session.signedIn(s);
 			goto(s.user.is_admin ? '/' : '/me', { replaceState: true });
 		} catch (err) {
 			error = err instanceof ApiError ? err.code : 'unknown';
@@ -71,6 +81,17 @@
 			<span class="grow"></span>
 			<Button type="submit" size="lg" full disabled={busy}>{t('auth.save_and_sign_in')}</Button>
 		</form>
+		{#if apkUrl && info.kind === 'invite'}
+			<div class="app-card">
+				<div class="row">
+					<Icon name="smartphone" size={16} />
+					<span class="medium">{t('auth.app_title')}</span>
+				</div>
+				<p class="hint">{t('auth.app_text')}</p>
+				<img class="qr hide-phone" src={`/api/v1/qr.svg?text=${encodeURIComponent(location.href)}`} alt={t('auth.app_qr')} />
+				<Button href={apkUrl} variant="secondary" full icon="download">{t('auth.app_download')}</Button>
+			</div>
+		{/if}
 		{#snippet footer()}<Icon name="clock" size={13} />{t('auth.link_valid_until', { date: formatDate(info!.expires_at.slice(0, 10)) })}{/snippet}
 	</AuthLayout>
 {/if}
@@ -85,6 +106,24 @@
 	}
 	.grow {
 		flex: 1;
+	}
+	.app-card {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 14px;
+		border-radius: var(--radius-lg);
+		border: 1px solid var(--border-default);
+	}
+	.app-card p {
+		margin: 0;
+	}
+	.qr {
+		align-self: center;
+		width: 160px;
+		height: 160px;
+		color: var(--text-primary);
 	}
 	.readonly {
 		display: flex;

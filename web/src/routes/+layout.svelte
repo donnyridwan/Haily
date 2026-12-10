@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { Toaster } from '#lib/components/index.js';
 	import { i18n, t } from '#lib/i18n/index.svelte.js';
+	import { app, isApp } from '#lib/app/native.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import AdminShell from '#lib/shell/AdminShell.svelte';
 	import EmployeeShell from '#lib/shell/EmployeeShell.svelte';
@@ -26,12 +27,13 @@
 
 	const path = $derived(page.url.pathname);
 	/** Pages that work without signing in and render without the app shell. */
-	const isPublic = $derived(/^\/(login|setup|i\/|r\/|dev\/)/.test(path));
+	const isPublic = $derived(/^\/(login|setup|connect|i\/|r\/|dev\/)/.test(path));
 	const isEmployeeArea = $derived(path === '/me' || path.startsWith('/me/'));
 
 	/** Where the user should be instead of `path`, or null when the page is fine. */
 	const redirect = $derived.by(() => {
 		if (!session.loaded) return null;
+		if (isApp() && !app.server) return path === '/connect' || path.startsWith('/i/') || path.startsWith('/r/') ? null : '/connect';
 		if (session.pub?.needs_setup) return path.startsWith('/setup') ? null : '/setup';
 		const user = session.user;
 		if (!user) return isPublic && !path.startsWith('/setup') ? null : `/login`;
@@ -62,9 +64,25 @@
 {:else}
 	<AdminShell>{@render children()}</AdminShell>
 {/if}
+{#if app.apkUpdate}
+	<a class="apk-update" href={app.apkUpdate}>{t('connect.apk_outdated')}</a>
+{/if}
 <Toaster />
 
 <style>
+	.apk-update {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 60;
+		padding: 10px 16px;
+		background: var(--status-yellow-bg);
+		color: var(--status-yellow-text);
+		font-size: var(--text-13);
+		font-weight: var(--weight-medium);
+		text-align: center;
+	}
 	.boot {
 		display: grid;
 		place-items: center;

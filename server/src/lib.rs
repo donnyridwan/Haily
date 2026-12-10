@@ -9,6 +9,7 @@ pub mod error;
 pub mod extract;
 pub mod files;
 pub mod pdf;
+pub mod restore;
 pub mod routes;
 pub mod rules;
 pub mod spa;

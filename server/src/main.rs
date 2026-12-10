@@ -13,13 +13,49 @@ async fn main() -> ExitCode {
     match command.as_str() {
         "serve" => serve().await,
         "healthcheck" => healthcheck().await,
+        "restore" => restore(),
         "version" | "--version" | "-V" => {
             println!("haily {}", haily::VERSION);
             ExitCode::SUCCESS
         }
         other => {
-            eprintln!("unknown command: {other}\nusage: haily [serve|healthcheck|version]");
+            eprintln!(
+                "unknown command: {other}\nusage: haily [serve|healthcheck|restore <backup.zip>|version]"
+            );
             ExitCode::from(2)
+        }
+    }
+}
+
+/// `haily restore <backup.zip>`: run with the server stopped.
+fn restore() -> ExitCode {
+    let Some(zip) = std::env::args().nth(2) else {
+        eprintln!("usage: haily restore <backup.zip>");
+        return ExitCode::from(2);
+    };
+    let config = match Config::from_env() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+    let stamp = time::OffsetDateTime::now_utc()
+        .format(time::macros::format_description!(
+            "[year][month][day]-[hour][minute][second]"
+        ))
+        .unwrap_or_default();
+    match haily::restore::restore(std::path::Path::new(&zip), &config.data_dir, &stamp) {
+        Ok(kept) => {
+            if let Some(k) = kept {
+                println!("previous database kept at {}", k.display());
+            }
+            println!("restore finished; start the server again");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("restore failed: {e}");
+            ExitCode::FAILURE
         }
     }
 }

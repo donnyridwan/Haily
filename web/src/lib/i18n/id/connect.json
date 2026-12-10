@@ -1,0 +1,15 @@
+{
+	"title": "Sambungkan ke usahamu",
+	"lead": "Pindai kode QR undangan, atau tempel tautan undangan dari Admin.",
+	"scan": "Pindai kode QR",
+	"paste": "Tempel tautan undangan",
+	"address": "Alamat server atau tautan undangan",
+	"address_help": "Contoh: hris.tokomajujaya.id",
+	"connect": "Sambungkan",
+	"bad_address": "Alamat tidak dikenali. Periksa lagi.",
+	"unreachable": "Server tidak bisa dihubungi. Periksa alamat dan koneksi internet.",
+	"paste_failed": "Tidak bisa membaca clipboard. Ketik alamatnya di bawah.",
+	"camera_failed": "Kamera tidak bisa dibuka. Tempel tautannya saja.",
+	"footer": "Data hanya dikirim ke server milik usahamu.",
+	"apk_outdated": "Versi aplikasi ini sudah lama. Ketuk untuk mengunduh versi terbaru."
+}

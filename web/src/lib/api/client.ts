@@ -20,6 +20,12 @@ export function setBearer(token: string | null) {
 	bearer = token;
 }
 
+/** Business server for the Android app; empty in the browser (same origin). */
+let base = '';
+export function setApiBase(url: string) {
+	base = url.replace(/\/+$/, '');
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 	const method = (init.method ?? 'GET').toUpperCase();
 	const headers: Record<string, string> = { Accept: 'application/json', ...(init.headers as Record<string, string>) };
@@ -27,7 +33,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 	if (bearer) headers.Authorization = `Bearer ${bearer}`;
 	let res: Response;
 	try {
-		res = await fetch(`/api/v1${path}`, { credentials: 'same-origin', ...init, method, headers });
+		res = await fetch(`${base}/api/v1${path}`, { credentials: base ? 'omit' : 'same-origin', ...init, method, headers });
 	} catch {
 		throw new ApiError(0, 'network');
 	}
