@@ -1,0 +1,4 @@
+{
+	"http_warning": "HAILY dibuka tanpa HTTPS. Kamera dan GPS di HP karyawan tidak akan bekerja, jadi absen dari HP belum bisa dipakai.",
+	"http_guide": "Pasang HTTPS dengan Cloudflare Tunnel"
+}

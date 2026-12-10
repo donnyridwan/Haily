@@ -186,9 +186,39 @@ pub async fn serve(
     Ok(res)
 }
 
+/// At most this many images are decoded at once (one per core, at least 2): a burst
+/// of clock-ins then queues briefly instead of holding 100 decoded photos in memory.
+fn image_slot() -> SlotGuard {
+    static SLOTS: std::sync::OnceLock<(std::sync::Mutex<usize>, std::sync::Condvar)> =
+        std::sync::OnceLock::new();
+    let (lock, cv) = SLOTS.get_or_init(|| {
+        let n = std::thread::available_parallelism().map_or(2, |n| n.get().max(2));
+        (std::sync::Mutex::new(n), std::sync::Condvar::new())
+    });
+    let mut free = lock.lock().unwrap_or_else(|e| e.into_inner());
+    while *free == 0 {
+        free = cv.wait(free).unwrap_or_else(|e| e.into_inner());
+    }
+    *free -= 1;
+    SlotGuard(lock, cv)
+}
+
+struct SlotGuard(
+    &'static std::sync::Mutex<usize>,
+    &'static std::sync::Condvar,
+);
+
+impl Drop for SlotGuard {
+    fn drop(&mut self) {
+        *self.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+        self.1.notify_one();
+    }
+}
+
 /// Decode an image, shrink it to fit `max_side`, and re-encode as JPEG.
-/// Re-encoding drops EXIF and any other metadata.
+/// Re-encoding drops EXIF and any other metadata. Blocking: call from `spawn_blocking`.
 pub fn reencode_jpeg(bytes: &[u8], max_side: u32, quality: u8) -> Result<Vec<u8>, ApiError> {
+    let _slot = image_slot();
     let img = image::load_from_memory(bytes)
         .map_err(|_| ApiError::validation("file", "upload.bad_image"))?;
     let img = if img.width() > max_side || img.height() > max_side {

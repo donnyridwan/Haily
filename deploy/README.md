@@ -1,27 +1,22 @@
 # Pemasangan HAILY
 
-Panduan lengkap bergambar dan `install.sh` satu perintah menyusul di tahap M9.
-Untuk sekarang:
+Panduan lengkap: [docs/install-guide.md](../docs/install-guide.md).
 
-1. Pasang Docker (Docker Desktop di Windows/Mac, atau Docker Engine di Linux).
-2. Buat tunnel di Cloudflare Zero Trust → Networks → Tunnels, salin tokennya, dan
-   arahkan Public Hostname ke `http://haily:8080`.
-3. Di folder ini:
-   ```bash
-   cp .env.example .env   # lalu isi TUNNEL_TOKEN
-   docker compose up -d
-   ```
-4. Buka domain Anda (HTTPS). Kamera dan GPS di HP hanya bekerja lewat HTTPS.
-
-Data (database, foto, dokumen, cadangan) disimpan di volume Docker `haily-data`.
-
-## Update
+Singkatnya:
 
 ```bash
-docker compose pull && docker compose up -d
+curl -fsSL https://raw.githubusercontent.com/donnyridwan/haily/main/deploy/install.sh -o install.sh
+sh install.sh            # pasang (menanyakan token Cloudflare Tunnel)
+sh install.sh update     # versi terbaru
+sh install.sh restore cadangan.zip
 ```
 
-Server membuat cadangan database otomatis sebelum menjalankan migrasi.
+Isi folder ini:
+
+- `docker-compose.yml` — `haily` + `cloudflared` (aktif bila `COMPOSE_PROFILES=tunnel`).
+- `.env.example` — pengaturan (token tunnel, versi image, port LAN).
+- `install.sh` — pasang, update, pulihkan cadangan, salin cadangan harian.
+- `Dockerfile` — image multi-arsitektur (amd64 + arm64). APK Android dari CI ditaruh di `apk/`.
 
 ## Membangun image sendiri
 

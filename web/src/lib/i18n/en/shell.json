@@ -1,0 +1,4 @@
+{
+	"http_warning": "HAILY is open without HTTPS. Cameras and GPS on employees' phones won't work, so clocking in from phones isn't possible yet.",
+	"http_guide": "Set up HTTPS with Cloudflare Tunnel"
+}

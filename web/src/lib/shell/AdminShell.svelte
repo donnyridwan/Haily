@@ -13,6 +13,8 @@
 
 	let { children }: { children: Snippet } = $props();
 	let menuOpen = $state(false);
+	/** Phones only allow the camera and GPS over HTTPS (localhost is exempt). */
+	const insecure = location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname);
 	let searchOpen = $state(false);
 
 	const info = $derived(session.info!);
@@ -46,6 +48,12 @@
 		<div class="menu-anchor"><AccountMenu bind:open={menuOpen} up /></div>
 	</div>
 	<main class="main">
+		{#if insecure}
+			<p class="note https-note" data-tone="yellow" role="status">
+				{t('shell.http_warning')}
+				<a href="https://github.com/donnyridwan/haily/blob/main/docs/install-guide.md#https" target="_blank" rel="noreferrer">{t('shell.http_guide')}</a>
+			</p>
+		{/if}
 		{@render children()}
 	</main>
 	<div class="tabs hide-laptop">
@@ -71,6 +79,9 @@
 		left: 12px;
 		right: 12px;
 		bottom: 58px;
+	}
+	.https-note {
+		margin: 12px 20px 0;
 	}
 	.main {
 		flex: 1;

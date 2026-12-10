@@ -48,8 +48,10 @@ COPY --from=server --chown=65532:65532 /rootfs/data /data
 COPY --from=server /haily /usr/local/bin/haily
 # Android app for employees (CI puts haily.apk here; empty for local builds).
 COPY deploy/apk/ /usr/local/share/haily/
+# MALLOC_ARENA_MAX keeps glibc from growing many arenas during selfie bursts.
 ENV HAILY_DATA_DIR=/data \
-    HAILY_PORT=8080
+    HAILY_PORT=8080 \
+    MALLOC_ARENA_MAX=2
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
