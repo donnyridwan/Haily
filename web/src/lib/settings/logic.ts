@@ -39,6 +39,15 @@ export function parseCoords(text: string): { lat: number; lng: number } | null {
 	return null;
 }
 
+/** Largest map zoom (10–18) at which a radius circle still fits `height` px of map. */
+export function zoomFor(radiusM: number, lat: number, height: number): number {
+	for (let z = 18; z > 10; z--) {
+		const metersPerPx = (156543.03 * Math.cos((lat * Math.PI) / 180)) / 2 ** z;
+		if (radiusM / metersPerPx <= height * 0.45) return z;
+	}
+	return 10;
+}
+
 /** Round a coordinate to 6 decimals (~10 cm). */
 export function roundCoord(v: number): number {
 	return Math.round(v * 1e6) / 1e6;

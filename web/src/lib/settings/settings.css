@@ -90,6 +90,9 @@
 	.s-row.wrap {
 		flex-wrap: wrap;
 	}
+	.s-row.btn-row > .s-row-text {
+		flex-basis: 100%;
+	}
 }
 
 /* MapView tiles share the `.tile` class with the stat tiles in ui.css; undo that padding/border here

@@ -24,8 +24,10 @@
 	<ol class="chart" aria-label={t('home.week_title')}>
 		{#each bars as b (b.date)}
 			<li class:today={b.today}>
-				<span class="pct">{b.pct === null ? '–' : `${b.pct}%`}</span>
-				<span class="track"><span class="bar" style:height="{b.pct ?? 0}%"></span></span>
+				<span class="track">
+					<span class="pct">{b.pct === null ? '–' : `${b.pct}%`}</span>
+					<span class="bar" style:height="{((b.pct ?? 0) * 110) / 100}px"></span>
+				</span>
 				<span class="day">{b.weekday}</span>
 			</li>
 		{/each}
@@ -99,9 +101,11 @@
 		color: var(--text-primary);
 	}
 	.track {
-		height: 120px;
+		height: 132px;
 		display: flex;
-		align-items: flex-end;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 4px;
 	}
 	.bar {
 		display: block;

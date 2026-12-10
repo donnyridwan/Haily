@@ -83,7 +83,9 @@
 				})
 				.join(', ');
 		}
-		for (const k of ['name', 'business', 'position', 'title']) if (typeof d[k] === 'string') return d[k] as string;
+		for (const k of ['name', 'business', 'position', 'title']) {
+			if (typeof d[k] === 'string' && d[k] !== r.target_name) return d[k] as string;
+		}
 		if (typeof d.files === 'number') return t('settings.activity.files', { n: d.files });
 		return '';
 	}

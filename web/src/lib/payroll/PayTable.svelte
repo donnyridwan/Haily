@@ -69,7 +69,7 @@
 	</tbody>
 	<tfoot>
 		<tr>
-			<td class="muted">
+			<td class="muted total-label">
 				{totals.unfilled && draft
 					? t('payroll.total_row', { n: rows.length, m: totals.unfilled })
 					: t('payroll.total_row_all', { n: rows.length })}
@@ -131,6 +131,9 @@
 	.pay td.action {
 		width: 70px;
 		text-align: right;
+	}
+	.total-label {
+		white-space: nowrap;
 	}
 	.who {
 		display: flex;

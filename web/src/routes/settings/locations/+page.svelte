@@ -7,6 +7,7 @@
 	import LoadError from '#lib/settings/LoadError.svelte';
 	import LocationForm from '#lib/settings/LocationForm.svelte';
 	import SettingsTitle from '#lib/settings/SettingsTitle.svelte';
+	import { zoomFor } from '#lib/settings/logic.js';
 	import type { Location, LocationInput } from '#lib/settings/types.js';
 
 	let rows = $state<Location[] | null>(null);
@@ -96,7 +97,7 @@
 		{#each rows as loc (loc.id)}
 			<article class="loc">
 				{#if loc.lat !== null && loc.lng !== null}
-					<MapView lat={loc.lat} lng={loc.lng} radius={loc.radius_m} height={170} zoom={loc.radius_m > 150 ? 16 : 17} />
+					<MapView lat={loc.lat} lng={loc.lng} radius={loc.radius_m} height={170} zoom={zoomFor(loc.radius_m, loc.lat, 170)} />
 				{:else}
 					<div class="no-map"><Icon name="mapPinOff" size={18} /><span class="hint">{t('settings.location.no_point')}</span></div>
 				{/if}

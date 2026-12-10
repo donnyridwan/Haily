@@ -7,7 +7,7 @@
 	import { untrack } from 'svelte';
 	import { Button, Icon, MapView } from '#lib/components/index.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
-	import { parseCoords, roundCoord } from './logic.js';
+	import { parseCoords, roundCoord, zoomFor } from './logic.js';
 	import NumberUnit from './NumberUnit.svelte';
 	import type { LocationInput } from './types.js';
 
@@ -33,14 +33,7 @@
 	const hasPoint = $derived(value.lat !== null && value.lng !== null);
 	const mapHeight = $derived(variant === 'wizard' ? 190 : 220);
 	/** Largest zoom at which the radius circle still fits the map. */
-	const zoom = $derived.by(() => {
-		const lat = value.lat ?? 0;
-		for (let z = 18; z > 10; z--) {
-			const mpp = (156543.03 * Math.cos((lat * Math.PI) / 180)) / 2 ** z;
-			if (value.radius_m / mpp <= mapHeight * 0.38) return z;
-		}
-		return 10;
-	});
+	const zoom = $derived(zoomFor(Number(value.radius_m) || 100, value.lat ?? 0, mapHeight));
 	const fieldError = (f: string) => (error?.field === f ? tError(error.code) : null);
 
 	function setPoint(lat: number, lng: number) {

@@ -86,7 +86,7 @@
 			</div>
 			<label class="field">
 				<span class="label">{t('attendance.correct.reason')}</span>
-				<textarea class="textarea" bind:value={reason} maxlength="300" aria-invalid={reasonMissing || error?.field === 'reason'} required></textarea>
+				<textarea class="textarea" bind:value={reason} maxlength="300" aria-invalid={reasonMissing || error?.field === 'reason'} aria-required="true"></textarea>
 				{#if reasonMissing}
 					<span class="field-error">{t('attendance.correct.reason_required')}</span>
 				{:else if error?.field === 'reason'}

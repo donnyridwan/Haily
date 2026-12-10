@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareVersions, daysSummary, filledRows, formatBytes, parseCoords, tzShort, waLink, waNumber, weekFrom } from './logic.js';
+import { compareVersions, daysSummary, filledRows, formatBytes, parseCoords, tzShort, waLink, waNumber, weekFrom, zoomFor } from './logic.js';
 
 describe('parseCoords', () => {
 	it('reads Google Maps links', () => {
@@ -91,5 +91,15 @@ describe('misc', () => {
 		]);
 		expect(r.rows).toEqual([{ name: 'Rina', phone: '0813', position: 'Kasir' }]);
 		expect(r.partial).toEqual([2]);
+	});
+});
+
+describe('zoomFor', () => {
+	it('zooms out for bigger radii so the circle fits', () => {
+		expect(zoomFor(50, -6.2, 190)).toBe(18);
+		expect(zoomFor(100, -6.2, 190)).toBe(17);
+		expect(zoomFor(150, -6.2, 190)).toBe(16);
+		expect(zoomFor(500, -6.2, 190)).toBeLessThan(zoomFor(100, -6.2, 190));
+		expect(zoomFor(100000, -6.2, 190)).toBe(10);
 	});
 });

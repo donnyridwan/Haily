@@ -110,13 +110,12 @@
 			{#each RETENTION as r (r.days)}
 				<label class="radio">
 					<input type="radio" name="retention" value={r.days} bind:group={rules.photo_retention_days} />
-					<span>{t(r.label)}</span>
-					<span class="s-row-desc">{t(r.hint)}</span>
+					<span class="radio-text"><span>{t(r.label)}</span><span class="s-row-desc">{t(r.hint)}</span></span>
 				</label>
 			{/each}
 		</fieldset>
 		<div class="photos-foot">
-			<span class="s-row-desc spacer">{t('settings.attendance.photos_note')}</span>
+			<span class="s-row-desc photos-note">{t('settings.attendance.photos_note')}</span>
 			<PurgePhotos />
 		</div>
 	</section>
@@ -137,9 +136,14 @@
 	.radio {
 		display: flex;
 		align-items: center;
-		flex-wrap: wrap;
 		gap: 10px;
 		cursor: pointer;
+	}
+	.radio-text {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 10px;
 	}
 	.radio input {
 		width: 16px;
@@ -155,6 +159,9 @@
 		margin: 0 16px;
 		padding: 10px 0 14px;
 		border-top: 1px solid var(--border-subtle);
+	}
+	.photos-note {
+		flex: 1 1 240px;
 	}
 	.sr-only {
 		position: absolute;

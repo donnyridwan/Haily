@@ -109,7 +109,7 @@
 						<td data-label={t('settings.admins.col_role')}>
 							<Badge tone="gray" label={r.is_owner ? t('settings.admins.role_owner') : t('settings.admins.role_admin')} />
 						</td>
-						<td class="right">
+						<td class="right" class:hide-phone={r.is_owner}>
 							{#if r.is_owner}
 								<span class="tertiary" aria-label={t('settings.admins.owner_locked')}>–</span>
 							{:else}

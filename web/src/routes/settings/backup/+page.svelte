@@ -127,14 +127,14 @@
 			</span>
 			<Badge tone="green" label={t('status.active')} />
 		</div>
-		<div class="s-row wrap">
+		<div class="s-row wrap btn-row">
 			<span class="s-row-text">
 				<span class="s-row-title">{t('settings.backup.now')}</span>
 				<span class="s-row-desc">{t('settings.backup.now_text')}</span>
 			</span>
 			<Button variant="secondary" size="md" icon="refresh" disabled={creating} onclick={backupNow}>{t('settings.backup.now')}</Button>
 		</div>
-		<div class="s-row wrap">
+		<div class="s-row wrap btn-row">
 			<span class="s-row-text">
 				<span class="s-row-title">{t('settings.backup.download')}</span>
 				<span class="s-row-desc">{t('settings.backup.download_text')}</span>
@@ -156,7 +156,7 @@
 
 	<section class="s-card">
 		<div class="s-card-head"><Icon name="camera" size={16} /><h2>{t('settings.backup.photos_title')}</h2></div>
-		<div class="s-row wrap">
+		<div class="s-row wrap btn-row">
 			<span class="s-row-text"><span class="s-row-desc">{t('settings.backup.photos_text')}</span></span>
 			<PurgePhotos />
 		</div>
