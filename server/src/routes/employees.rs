@@ -160,6 +160,7 @@ pub struct EmployeeBody {
     bank_name: Option<String>,
     bank_account: Option<String>,
     bank_holder: Option<String>,
+    #[serde(default, deserialize_with = "crate::extract::nullable")]
     leave_quota: Option<Option<i64>>,
     /// Make an employee record for an existing user (e.g. the owner).
     user_id: Option<i64>,

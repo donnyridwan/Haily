@@ -67,5 +67,11 @@
 		"flag_text": "Flag: {flags}. Your Admin will see this flag.",
 		"out_outside_title": "Clock-out recorded, off-site",
 		"out_flag_title": "Clock-out recorded with a flag"
+	},
+	"note": {
+		"label": "Note for your admin",
+		"placeholder": "Example: delivering goods to a customer",
+		"send": "Send note",
+		"saved": "Note sent"
 	}
 }

@@ -453,3 +453,35 @@ async fn monthly_export_is_xlsx() {
     );
     assert_eq!(&r.body[..2], b"PK");
 }
+
+#[tokio::test]
+async fn employee_can_explain_a_clock_in_and_admins_see_it() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let (_, budi) = app.add_employee(&admin, loc, "Budi", "081377778888").await;
+    let r = clock(&app, &sari, "in", "-6.3", "106.9").await;
+    let id = r.json()["record"]["id"].as_i64().unwrap();
+
+    let note = json!({ "record_id": id, "action": "in", "note": "Antar barang ke gudang" });
+    // Someone else's record looks like it doesn't exist; clock-out hasn't happened yet.
+    assert_eq!(
+        app.post(&budi, "/me/clock/note", note.clone()).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let out = json!({ "record_id": id, "action": "out", "note": "x" });
+    assert_eq!(
+        app.post(&sari, "/me/clock/note", out).await.code(),
+        "attendance.not_clocked_in"
+    );
+    let blank = json!({ "record_id": id, "action": "in", "note": " " });
+    assert_eq!(
+        app.post(&sari, "/me/clock/note", blank).await.code(),
+        "validation.required"
+    );
+
+    let r = app.post(&sari, "/me/clock/note", note).await;
+    assert_eq!(r.status, StatusCode::OK);
+    let r = app.get(&admin, &format!("/attendance/records/{id}")).await;
+    assert_eq!(r.json()["record"]["in_note"], "Antar barang ke gudang");
+}

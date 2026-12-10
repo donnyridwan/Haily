@@ -103,7 +103,9 @@
 		"correction_by": "{name} · {date}",
 		"sub": "{place} · {shift}",
 		"map_in": "Titik absen masuk",
-		"no_record": "Belum ada absen di tanggal ini."
+		"no_record": "Belum ada absen di tanggal ini.",
+		"note_in": "Catatan masuk",
+		"note_out": "Catatan pulang"
 	},
 	"correct": {
 		"title": "Koreksi absen {name}",

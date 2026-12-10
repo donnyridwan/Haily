@@ -2,6 +2,7 @@
  * Pure helpers for clocking in: the server clock (attendance time is always
  * server time, never the phone clock), distances and position flags.
  */
+import { app, isApp } from '#lib/app/native.svelte.js';
 import type { Locale } from '#lib/i18n/index.svelte.js';
 
 /**
@@ -75,18 +76,25 @@ export function tsMinutes(ts: string, timeZone: string): number {
 	return get('hour') * 60 + get('minute');
 }
 
-/**
- * Mock-location flag sent with a clock-in. The web cannot detect fake GPS;
- * the Android app will replace this with its native check.
- */
+/** Mock-location flag of the last position: only the Android app can tell (Haily plugin). */
+let lastMock = false;
 export function getMockFlag(): boolean {
-	return false;
+	return lastMock;
 }
 
 export type PositionResult = { ok: true; fix: Fix } | { ok: false; code: 'location_denied' | 'location_unavailable' };
 
 /** One high-accuracy position, asked only when the employee clocks in. */
 export function getPosition(timeout = 15000): Promise<PositionResult> {
+	if (isApp()) {
+		return app
+			.position(timeout)
+			.then((p): PositionResult => {
+				lastMock = p.mock;
+				return { ok: true, fix: { lat: p.lat, lng: p.lng, accuracy: Math.round(p.accuracy) } };
+			})
+			.catch((e: { code?: string }) => ({ ok: false, code: e?.code === 'location_denied' ? 'location_denied' : 'location_unavailable' }));
+	}
 	return new Promise((resolve) => {
 		if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve({ ok: false, code: 'location_unavailable' });
 		navigator.geolocation.getCurrentPosition(

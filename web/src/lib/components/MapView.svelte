@@ -45,7 +45,7 @@
 <div class="map" bind:clientWidth={width} style:height="{height}px" role="img" aria-label={t('map.label')}>
 	{#each tiles as tile (`${tile.x}/${tile.y}`)}
 		<img
-			class="tile"
+			class="map-tile"
 			alt=""
 			src="https://tile.openstreetmap.org/{zoom}/{tile.x}/{tile.y}.png"
 			style:left="{tile.left}px"
@@ -74,7 +74,7 @@
 		background: var(--bg-muted);
 		border: 1px solid var(--border-default);
 	}
-	.tile {
+	.map-tile {
 		position: absolute;
 		width: 256px;
 		height: 256px;

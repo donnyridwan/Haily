@@ -134,6 +134,14 @@
 					<dt>{t('attendance.detail.place_out')}</dt>
 					<dd>{placeText(rec.out_lat, rec.out_distance_m, rec.out_flags)}</dd>
 				{/if}
+				{#if rec.in_note}
+					<dt>{t('attendance.detail.note_in')}</dt>
+					<dd>{rec.in_note}</dd>
+				{/if}
+				{#if rec.out_note}
+					<dt>{t('attendance.detail.note_out')}</dt>
+					<dd>{rec.out_note}</dd>
+				{/if}
 			</dl>
 		{:else}
 			<p class="hint">{t('attendance.detail.no_record')}</p>

@@ -1,6 +1,7 @@
 //! Request extractors that turn rejections into error codes.
 
 use axum::extract::{FromRequest, Request};
+use serde::Deserialize as _;
 use serde::de::DeserializeOwned;
 
 use crate::error::ApiError;
@@ -51,4 +52,14 @@ pub fn optional_text(
         }
         Some(v) => Ok(Some(v.to_string())),
     }
+}
+
+/// For PATCH fields where JSON `null` means "clear": absent → `None`, `null` → `Some(None)`.
+/// Use with `#[serde(default, deserialize_with = "crate::extract::nullable")]`.
+pub fn nullable<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    Option::<T>::deserialize(d).map(Some)
 }

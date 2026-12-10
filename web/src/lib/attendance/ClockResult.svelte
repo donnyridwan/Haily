@@ -1,11 +1,12 @@
 <!-- 09.09 clock-in recorded, or 09.10 recorded with a flag (off-site, no location, low accuracy). -->
 <script lang="ts">
-	import { Badge, Button, Icon, MapView } from '#lib/components/index.js';
+	import { ApiError, post } from '#lib/api/client.js';
+	import { Badge, Button, Icon, MapView, toast } from '#lib/components/index.js';
 	import { formatClock, formatDate, isoDate } from '#lib/format.js';
-	import { i18n, t } from '#lib/i18n/index.svelte.js';
+	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { formatMeters } from './clock.js';
 	import { hours } from './week.js';
-	import type { ClockResult, Today } from './types.js';
+	import type { AttendanceRecord, ClockResult, Today } from './types.js';
 
 	let {
 		result,
@@ -15,7 +16,28 @@
 		name
 	}: { result: ClockResult; today: Today; action: 'in' | 'out'; photoUrl: string | null; name: string } = $props();
 
-	const rec = $derived(result.record);
+	let saved = $state<AttendanceRecord | null>(null);
+	const rec = $derived(saved ?? result.record);
+	const savedNote = $derived(action === 'in' ? rec.in_note : rec.out_note);
+	let note = $state('');
+	let busy = $state(false);
+	let error = $state('');
+
+	// A flagged clock-in can carry the employee's explanation for the admin (04.2).
+	async function saveNote(e: SubmitEvent) {
+		e.preventDefault();
+		if (!note.trim()) return;
+		busy = true;
+		error = '';
+		try {
+			saved = await post<AttendanceRecord>('/me/clock/note', { record_id: rec.id, action, note: note.trim() });
+			toast.show(t('clock.note.saved'));
+		} catch (err) {
+			error = tError(err instanceof ApiError ? err.code : null);
+		} finally {
+			busy = false;
+		}
+	}
 	const tz = $derived(today.timezone);
 	const at = $derived(action === 'in' ? rec.in_at : rec.out_at);
 	const flags = $derived(result.flags);
@@ -89,6 +111,22 @@
 			<dd>{t((action === 'in' ? rec.has_in_photo : rec.has_out_photo) ? 'clock.result.photo_saved' : 'clock.result.photo_none')}</dd>
 		</div>
 	</dl>
+
+	{#if flagged}
+		{#if savedNote}
+			<div class="card note-saved">
+				<span class="hint">{t('clock.note.label')}</span>
+				<span>{savedNote}</span>
+			</div>
+		{:else}
+			<form class="card note" onsubmit={saveNote}>
+				<label class="label" for="clock-note">{t('clock.note.label')}</label>
+				<textarea id="clock-note" class="textarea" maxlength="300" placeholder={t('clock.note.placeholder')} bind:value={note} aria-invalid={error ? 'true' : undefined}></textarea>
+				{#if error}<span class="field-error" role="alert">{error}</span>{/if}
+				<Button type="submit" size="md" variant="secondary" disabled={busy || !note.trim()}>{t('clock.note.send')}</Button>
+			</form>
+		{/if}
+	{/if}
 
 	<span class="spacer"></span>
 	<Button size="lg" full variant={flagged ? 'primary' : 'secondary'} href="/me">{t('clock.result.back_home')}</Button>
@@ -179,5 +217,16 @@
 	dd {
 		margin: 0;
 		text-align: right;
+	}
+	.note,
+	.note-saved {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 12px;
+		text-align: left;
+	}
+	.textarea {
+		height: 72px;
 	}
 </style>

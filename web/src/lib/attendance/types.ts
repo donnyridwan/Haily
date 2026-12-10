@@ -35,6 +35,8 @@ export type AttendanceRecord = {
 	corrected: boolean;
 	has_in_photo: boolean;
 	has_out_photo: boolean;
+	in_note: string | null;
+	out_note: string | null;
 };
 
 /** Server DayStatus values (rules/attendance.rs). */

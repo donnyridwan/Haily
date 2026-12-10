@@ -67,5 +67,11 @@
 		"flag_text": "Tanda: {flags}. Admin akan melihat tanda ini.",
 		"out_outside_title": "Absen pulang tercatat, di luar lokasi",
 		"out_flag_title": "Absen pulang tercatat dengan tanda"
+	},
+	"note": {
+		"label": "Catatan untuk admin",
+		"placeholder": "Contoh: sedang antar barang ke pelanggan",
+		"send": "Kirim catatan",
+		"saved": "Catatan terkirim"
 	}
 }

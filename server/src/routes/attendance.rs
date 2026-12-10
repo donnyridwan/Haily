@@ -32,6 +32,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/me/today", get(today))
         .route("/me/clock", post(clock))
+        .route("/me/clock/note", post(clock_note))
         .route("/me/attendance", get(my_month))
         .route("/attendance/daily", get(daily))
         .route("/attendance/monthly", get(monthly))
@@ -71,6 +72,8 @@ pub struct Record {
     pub corrected: bool,
     pub has_in_photo: bool,
     pub has_out_photo: bool,
+    pub in_note: Option<String>,
+    pub out_note: Option<String>,
 }
 
 const RECORD_SELECT: &str =
@@ -78,7 +81,7 @@ const RECORD_SELECT: &str =
     in_at, in_lat, in_lng, in_accuracy_m, in_distance_m, in_flags,
     out_at, out_lat, out_lng, out_accuracy_m, out_distance_m, out_flags,
     late_minutes, early_minutes, unexcused, corrected,
-    in_photo IS NOT NULL AS has_in_photo, out_photo IS NOT NULL AS has_out_photo FROM attendance";
+    in_photo IS NOT NULL AS has_in_photo, out_photo IS NOT NULL AS has_out_photo, in_note, out_note FROM attendance";
 
 async fn records_between(
     db: &SqlitePool,
@@ -453,6 +456,38 @@ async fn clock(
     Ok(Json(
         json!({ "record": rec, "flags": flags, "distance_m": distance }),
     ))
+}
+
+#[derive(Deserialize)]
+struct NoteBody {
+    record_id: i64,
+    action: String,
+    note: String,
+}
+
+/// The employee explains a clock-in/out (shown to admins on the record).
+async fn clock_note(
+    State(state): State<AppState>,
+    emp: EmployeeUser,
+    JsonBody(b): JsonBody<NoteBody>,
+) -> ApiResult<Json<Record>> {
+    let note = required_text(&b.note, "note", 300)?;
+    let rec = record_by_id(&state.db, b.record_id).await?;
+    if rec.employee_id != emp.employee_id {
+        return Err(ApiError::not_found());
+    }
+    let sql = match b.action.as_str() {
+        "in" if rec.in_at.is_some() => "UPDATE attendance SET in_note = ? WHERE id = ?",
+        "out" if rec.out_at.is_some() => "UPDATE attendance SET out_note = ? WHERE id = ?",
+        "in" | "out" => return Err(ApiError::conflict("attendance.not_clocked_in")),
+        _ => return Err(ApiError::invalid("action")),
+    };
+    sqlx::query(sql)
+        .bind(note)
+        .bind(rec.id)
+        .execute(&state.db)
+        .await?;
+    Ok(Json(record_by_id(&state.db, rec.id).await?))
 }
 
 async fn record_by_id(db: &SqlitePool, id: i64) -> ApiResult<Record> {

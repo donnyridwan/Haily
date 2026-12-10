@@ -379,3 +379,28 @@ async fn preview_reports_days_without_saving() {
         0
     );
 }
+
+#[tokio::test]
+async fn null_leave_quota_resets_to_business_default() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (emp_id, _) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let url = format!("/employees/{emp_id}");
+    let default = app.get(&admin, &url).await.json()["leave_quota_effective"].clone();
+    app.patch(&admin, &url, json!({ "leave_quota": 2 })).await;
+    assert_eq!(
+        app.get(&admin, &url).await.json()["leave_quota_effective"],
+        2
+    );
+    // Absent leaves it alone; null clears the override.
+    app.patch(&admin, &url, json!({ "name": "Sari W" })).await;
+    assert_eq!(
+        app.get(&admin, &url).await.json()["leave_quota_effective"],
+        2
+    );
+    app.patch(&admin, &url, json!({ "leave_quota": null }))
+        .await;
+    let e = app.get(&admin, &url).await.json();
+    assert_eq!(e["leave_quota"], serde_json::Value::Null);
+    assert_eq!(e["leave_quota_effective"], default);
+}

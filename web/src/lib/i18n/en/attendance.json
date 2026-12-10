@@ -103,7 +103,9 @@
 		"correction_by": "{name} · {date}",
 		"sub": "{place} · {shift}",
 		"map_in": "Clock-in point",
-		"no_record": "No clock-in on this date."
+		"no_record": "No clock-in on this date.",
+		"note_in": "Clock-in note",
+		"note_out": "Clock-out note"
 	},
 	"correct": {
 		"title": "Correct attendance for {name}",
