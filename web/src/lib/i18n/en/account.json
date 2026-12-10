@@ -1,0 +1,13 @@
+{
+	"role_admin": "Admin",
+	"role_employee": "Employee",
+	"view": "View",
+	"admin_menu": "Admin menu",
+	"own_records": "Your own records",
+	"change_password": "Change password",
+	"current_password": "Current password",
+	"new_password": "New password",
+	"password_hint": "At least 8 characters",
+	"password_changed": "Password changed",
+	"sign_out": "Sign out"
+}

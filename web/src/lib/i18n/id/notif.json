@@ -1,0 +1,57 @@
+{
+	"title": "Notifikasi",
+	"title_unread": "Notifikasi, {n} belum dibaca",
+	"mark_all": "Tandai semua dibaca",
+	"empty": "Belum ada notifikasi.",
+	"unread": "Belum dibaca",
+	"action_in": "masuk",
+	"action_out": "pulang",
+	"request_new": {
+		"title": "Pengajuan baru dari {name}",
+		"sub": "{kind}"
+	},
+	"request_on_behalf": {
+		"title": "Admin mencatat pengajuan untukmu",
+		"sub": "{kind} · disetujui"
+	},
+	"request_approved": {
+		"title": "Pengajuan disetujui",
+		"sub": "{kind} · {start_date}"
+	},
+	"request_rejected": {
+		"title": "Pengajuan ditolak",
+		"sub": "{kind} · {start_date}"
+	},
+	"attendance_flagged": {
+		"title": "Absen {action} perlu dicek",
+		"sub": "{name} · {flags}"
+	},
+	"attendance_corrected": {
+		"title": "Absenmu dikoreksi Admin",
+		"sub": "{date}"
+	},
+	"attendance_alfa": {
+		"title": "Kamu ditandai alfa",
+		"sub": "{date}"
+	},
+	"contract_ending": {
+		"title": "Kontrak {name} segera berakhir",
+		"sub": "Berakhir {date}"
+	},
+	"warning_issued": {
+		"title": "Kamu menerima SP{level}"
+	},
+	"announcement": {
+		"title": "Pengumuman baru",
+		"sub": "{title}"
+	},
+	"payslip_published": {
+		"title": "Slip gaji {month} sudah terbit"
+	},
+	"payslip_corrected": {
+		"title": "Slip gaji {month} diperbarui"
+	},
+	"admin_granted": {
+		"title": "Kamu sekarang Admin"
+	}
+}

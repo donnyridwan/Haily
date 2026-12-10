@@ -1,0 +1,47 @@
+<!-- Employee app: one phone-width column with the bottom tab bar (Figma 34:1057). -->
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import { employeeTabs, TabBar } from '#lib/components/index.js';
+
+	let { children }: { children: Snippet } = $props();
+	/** Full-screen steps (camera, request forms) hide the tab bar. */
+	const bare = $derived(/^\/me\/(clock|requests\/new)/.test(page.url.pathname));
+</script>
+
+<div class="employee">
+	<main class="main" class:bare>
+		{@render children()}
+	</main>
+	{#if !bare}
+		<div class="tabs"><TabBar items={employeeTabs} current={page.url.pathname} /></div>
+	{/if}
+</div>
+
+<style>
+	.employee {
+		min-height: 100dvh;
+		background: var(--bg-subtle);
+	}
+	.main {
+		max-width: 480px;
+		min-height: 100dvh;
+		margin: 0 auto;
+		padding-bottom: 86px;
+		background: var(--bg-surface);
+		display: flex;
+		flex-direction: column;
+	}
+	.main.bare {
+		padding-bottom: 0;
+	}
+	.tabs {
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 20;
+		max-width: 480px;
+		margin: 0 auto;
+	}
+</style>

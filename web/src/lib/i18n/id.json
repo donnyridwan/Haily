@@ -52,7 +52,14 @@
 		"rejected": "Ditolak",
 		"cancelled": "Dibatalkan",
 		"draft": "Draf",
-		"published": "Diterbitkan"
+		"published": "Diterbitkan",
+		"upcoming": "Belum tiba",
+		"paid": "Dibayar",
+		"unpaid": "Belum dibayar",
+		"active": "Aktif",
+		"inactive": "Nonaktif",
+		"invited": "Diundang",
+		"early_leave": "Pulang cepat"
 	},
 	"common": {
 		"button": "Tombol",
@@ -61,24 +68,133 @@
 		"continue": "Lanjut",
 		"back": "Kembali",
 		"delete": "Hapus",
-		"loading": "Memuat…"
+		"loading": "Memuat…",
+		"close": "Tutup",
+		"no_results": "Tidak ada hasil.",
+		"edit": "Ubah",
+		"add": "Tambah",
+		"all": "Semua",
+		"optional": "(opsional)",
+		"required": "Wajib",
+		"yes": "Ya",
+		"no": "Tidak",
+		"retry": "Coba lagi",
+		"copy": "Salin",
+		"copied": "Tersalin",
+		"download": "Unduh",
+		"upload": "Unggah",
+		"see_all": "Lihat semua",
+		"saved": "Tersimpan",
+		"done": "Selesai",
+		"today": "Hari ini",
+		"search": "Cari",
+		"location": "Lokasi",
+		"location_filter": "Lokasi:",
+		"date": "Tanggal",
+		"note": "Catatan",
+		"reason": "Alasan",
+		"status": "Status",
+		"name": "Nama",
+		"days": "{n} hari",
+		"previous": "Sebelumnya",
+		"next": "Berikutnya",
+		"attachment": "Lampiran",
+		"load_more": "Muat lebih banyak"
 	},
 	"errors": {
 		"unknown": "Terjadi kesalahan. Coba lagi.",
 		"network": "Tidak bisa menghubungi server. Periksa koneksi internet.",
 		"common": {
 			"not_found": "Data tidak ditemukan.",
-			"internal": "Terjadi kesalahan di server. Coba lagi sebentar lagi."
-		}
-	},
-	"home": {
-		"title": "Fondasi HAILY",
-		"lead": "Server dan tampilan sudah tersambung. Fitur akun dan setup usaha datang di tahap berikutnya.",
-		"server": "Server",
-		"server_ok": "Tersambung · versi {version}",
-		"server_down": "Tidak tersambung",
-		"server_checking": "Memeriksa…",
-		"open_components": "Lihat komponen dasar"
+			"internal": "Terjadi kesalahan di server. Coba lagi sebentar lagi.",
+			"bad_request": "Permintaan tidak valid.",
+			"duplicate": "Data ini sudah ada."
+		},
+		"admin": {
+			"owner_cannot_be_revoked": "Pemilik usaha tidak bisa dicabut dari Admin."
+		},
+		"attendance": {
+			"already_clocked_in": "Kamu sudah absen masuk hari ini.",
+			"already_clocked_out": "Kamu sudah absen pulang hari ini.",
+			"future_date": "Tanggal belum lewat.",
+			"has_clock_in": "Karyawan sudah absen di tanggal ini. Pakai koreksi jam.",
+			"not_clocked_in": "Belum ada absen masuk.",
+			"out_without_in": "Jam pulang butuh jam masuk.",
+			"photo_deleted": "Foto sudah dihapus otomatis sesuai masa simpan.",
+			"selfie_required": "Ambil selfie dulu untuk absen."
+		},
+		"auth": {
+			"account_inactive": "Akun ini sudah dinonaktifkan. Hubungi Admin.",
+			"csrf": "Permintaan ditolak. Muat ulang halaman.",
+			"forbidden": "Kamu tidak punya akses ke halaman ini.",
+			"invalid_credentials": "Nomor HP/email atau kata sandi salah.",
+			"not_employee": "Akun ini tidak terdaftar sebagai karyawan.",
+			"password_too_short": "Kata sandi minimal 8 karakter.",
+			"rate_limited": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+			"required": "Silakan masuk dulu.",
+			"wrong_password": "Kata sandi lama salah."
+		},
+		"contract": {
+			"end_before_start": "Tanggal akhir kontrak harus setelah tanggal mulai."
+		},
+		"employee": {
+			"already_exists": "Pengguna ini sudah punya data karyawan.",
+			"email_taken": "Email ini sudah dipakai akun lain.",
+			"inactive": "Karyawan ini sudah nonaktif.",
+			"phone_taken": "Nomor HP ini sudah dipakai akun lain."
+		},
+		"link": {
+			"expired": "Tautan sudah kedaluwarsa. Minta Admin membuat tautan baru.",
+			"invalid": "Tautan tidak dikenal.",
+			"used": "Tautan sudah dipakai. Minta Admin membuat tautan baru."
+		},
+		"location": {
+			"has_employees": "Masih ada karyawan di lokasi ini. Pindahkan dulu.",
+			"last": "Lokasi terakhir tidak bisa dihapus."
+		},
+		"payroll": {
+			"empty": "Belum ada gaji yang diisi.",
+			"line_label_required": "Setiap tunjangan/potongan butuh nama.",
+			"no_previous": "Belum ada periode sebelumnya untuk disalin.",
+			"not_published": "Slip belum diterbitkan.",
+			"period_exists": "Periode ini sudah ada.",
+			"published": "Periode sudah diterbitkan. Buka lagi untuk mengubah."
+		},
+		"request": {
+			"attachment_required": "Lampiran wajib untuk jenis ini.",
+			"end_before_start": "Tanggal selesai harus sama atau setelah tanggal mulai.",
+			"no_workdays": "Tidak ada hari kerja di rentang ini.",
+			"not_payable": "Pengajuan ini tidak bisa ditandai dibayar.",
+			"not_pending": "Pengajuan ini sudah diproses.",
+			"overlap": "Sudah ada pengajuan di tanggal yang sama.",
+			"same_time": "Jam selesai harus setelah jam mulai.",
+			"too_long": "Rentang tanggal terlalu panjang."
+		},
+		"setup": {
+			"already_done": "Setup sudah selesai. Silakan masuk.",
+			"required": "Selesaikan setup dulu."
+		},
+		"upload": {
+			"bad_image": "Gambar tidak bisa dibaca.",
+			"bad_type": "Jenis file tidak didukung.",
+			"too_large": "File terlalu besar."
+		},
+		"validation": {
+			"invalid": "Isian tidak valid.",
+			"required": "Wajib diisi.",
+			"too_long": "Terlalu panjang."
+		},
+		"warning": {
+			"until_before_issued": "Tanggal berlaku harus setelah tanggal terbit."
+		},
+		"work_hours": {
+			"same_start_end": "Jam mulai dan selesai tidak boleh sama."
+		},
+		"camera_denied": "Izin kamera ditolak. Izinkan kamera di pengaturan browser/HP.",
+		"camera_unavailable": "Kamera depan tidak bisa dibuka.",
+		"camera_https": "Kamera butuh koneksi HTTPS.",
+		"location_denied": "Izin lokasi ditolak. Izinkan lokasi untuk absen.",
+		"location_unavailable": "Lokasi tidak bisa dibaca. Coba di tempat terbuka."
 	},
 	"gallery": {
 		"title": "Komponen dasar",
@@ -103,5 +219,116 @@
 		"sample_amount": "Contoh nominal",
 		"sample_time": "Contoh jam",
 		"back_home": "Kembali ke beranda"
+	},
+	"activity_action": {
+		"account": {
+			"activated": "mengaktifkan akun",
+			"invite_link": "membuat tautan undangan",
+			"password_reset": "mengatur ulang kata sandi",
+			"reset_link": "membuat tautan atur ulang sandi"
+		},
+		"admin": {
+			"granted": "menjadikan Admin",
+			"revoked": "mencabut Admin"
+		},
+		"announcement": {
+			"created": "membuat pengumuman",
+			"deleted": "menghapus pengumuman"
+		},
+		"attendance": {
+			"alfa": "menandai alfa",
+			"alfa_removed": "menghapus tanda alfa",
+			"corrected": "mengoreksi jam absen"
+		},
+		"backup": {
+			"created": "membuat cadangan",
+			"downloaded": "mengunduh cadangan"
+		},
+		"document": {
+			"deleted": "menghapus dokumen",
+			"uploaded": "mengunggah dokumen"
+		},
+		"employee": {
+			"created": "menambah karyawan",
+			"deactivated": "menonaktifkan karyawan",
+			"reactivated": "mengaktifkan lagi karyawan",
+			"updated": "mengubah data karyawan"
+		},
+		"location": {
+			"created": "menambah lokasi",
+			"deleted": "menghapus lokasi",
+			"updated": "mengubah lokasi"
+		},
+		"payroll": {
+			"copied": "menyalin gaji bulan lalu",
+			"item_saved": "mengisi gaji",
+			"opened": "membuka periode gaji",
+			"published": "menerbitkan slip gaji",
+			"reopened": "membuka lagi periode gaji"
+		},
+		"photos": {
+			"purged": "menghapus foto absen lama"
+		},
+		"request": {
+			"approved": "menyetujui pengajuan",
+			"created_on_behalf": "mencatat pengajuan atas nama karyawan",
+			"paid": "menandai reimburse dibayar",
+			"rejected": "menolak pengajuan",
+			"unpaid": "membatalkan tanda dibayar"
+		},
+		"schedule": {
+			"copied": "menyalin jadwal minggu lalu",
+			"updated": "mengubah jadwal"
+		},
+		"settings": {
+			"category_created": "menambah kategori reimburse",
+			"category_updated": "mengubah kategori reimburse",
+			"leave_type_created": "menambah jenis cuti",
+			"leave_type_updated": "mengubah jenis cuti",
+			"logo": "mengganti logo",
+			"updated": "mengubah pengaturan usaha",
+			"work_hours": "mengubah jam kerja"
+		},
+		"setup": {
+			"started": "memulai HAILY"
+		},
+		"shift": {
+			"created": "menambah shift",
+			"deleted": "menghapus shift",
+			"updated": "mengubah shift"
+		},
+		"warning": {
+			"issued": "menerbitkan surat peringatan"
+		}
+	},
+	"weekday": {
+		"1": "Senin",
+		"2": "Selasa",
+		"3": "Rabu",
+		"4": "Kamis",
+		"5": "Jumat",
+		"6": "Sabtu",
+		"7": "Minggu"
+	},
+	"weekday_short": {
+		"1": "Sen",
+		"2": "Sel",
+		"3": "Rab",
+		"4": "Kam",
+		"5": "Jum",
+		"6": "Sab",
+		"7": "Min"
+	},
+	"request_kind": {
+		"leave": "Cuti",
+		"permit": "Izin/sakit",
+		"overtime": "Lembur",
+		"reimbursement": "Reimbursement"
+	},
+	"flag": {
+		"outside": "di luar lokasi",
+		"low_accuracy": "GPS kurang akurat",
+		"mock": "lokasi palsu terdeteksi",
+		"no_location": "tanpa lokasi"
 	}
 }

@@ -1,0 +1,57 @@
+{
+	"title": "Notifications",
+	"title_unread": "Notifications, {n} unread",
+	"mark_all": "Mark all as read",
+	"empty": "No notifications yet.",
+	"unread": "Unread",
+	"action_in": "clock-in",
+	"action_out": "clock-out",
+	"request_new": {
+		"title": "New request from {name}",
+		"sub": "{kind}"
+	},
+	"request_on_behalf": {
+		"title": "Your Admin recorded a request for you",
+		"sub": "{kind} · approved"
+	},
+	"request_approved": {
+		"title": "Request approved",
+		"sub": "{kind} · {start_date}"
+	},
+	"request_rejected": {
+		"title": "Request rejected",
+		"sub": "{kind} · {start_date}"
+	},
+	"attendance_flagged": {
+		"title": "{action} needs a check",
+		"sub": "{name} · {flags}"
+	},
+	"attendance_corrected": {
+		"title": "Your attendance was corrected",
+		"sub": "{date}"
+	},
+	"attendance_alfa": {
+		"title": "You were marked absent without notice",
+		"sub": "{date}"
+	},
+	"contract_ending": {
+		"title": "{name}'s contract ends soon",
+		"sub": "Ends {date}"
+	},
+	"warning_issued": {
+		"title": "You received warning letter {level}"
+	},
+	"announcement": {
+		"title": "New announcement",
+		"sub": "{title}"
+	},
+	"payslip_published": {
+		"title": "Your {month} payslip is ready"
+	},
+	"payslip_corrected": {
+		"title": "Your {month} payslip was updated"
+	},
+	"admin_granted": {
+		"title": "You're now an Admin"
+	}
+}

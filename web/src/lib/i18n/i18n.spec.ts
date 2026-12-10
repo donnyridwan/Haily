@@ -44,8 +44,8 @@ describe('translate', () => {
 	});
 
 	it('interpolates parameters', () => {
-		expect(translate('id', 'home.server_ok', { version: '0.1.0' })).toBe(
-			'Tersambung · versi 0.1.0'
+		expect(translate('id', 'sidebar.setup_progress', { done: 4, total: 6 })).toBe(
+			'4 dari 6 langkah selesai'
 		);
 		expect(interpolate('{a} dan {b}', { a: 1 })).toBe('1 dan {b}');
 	});

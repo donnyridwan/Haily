@@ -1,0 +1,9 @@
+{
+	"hours_minutes": "{h} h {m} m",
+	"hours": "{h} h",
+	"minutes": "{m} min",
+	"just_now": "Just now",
+	"ago_minutes": "{n} min",
+	"ago_hours": "{n} hr",
+	"yesterday": "Yesterday"
+}

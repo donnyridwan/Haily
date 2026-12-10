@@ -52,7 +52,14 @@
 		"rejected": "Rejected",
 		"cancelled": "Cancelled",
 		"draft": "Draft",
-		"published": "Published"
+		"published": "Published",
+		"upcoming": "Upcoming",
+		"paid": "Paid",
+		"unpaid": "Unpaid",
+		"active": "Active",
+		"inactive": "Inactive",
+		"invited": "Invited",
+		"early_leave": "Left early"
 	},
 	"common": {
 		"button": "Button",
@@ -61,24 +68,133 @@
 		"continue": "Continue",
 		"back": "Back",
 		"delete": "Delete",
-		"loading": "Loading…"
+		"loading": "Loading…",
+		"close": "Close",
+		"no_results": "No results.",
+		"edit": "Edit",
+		"add": "Add",
+		"all": "All",
+		"optional": "(optional)",
+		"required": "Required",
+		"yes": "Yes",
+		"no": "No",
+		"retry": "Try again",
+		"copy": "Copy",
+		"copied": "Copied",
+		"download": "Download",
+		"upload": "Upload",
+		"see_all": "See all",
+		"saved": "Saved",
+		"done": "Done",
+		"today": "Today",
+		"search": "Search",
+		"location": "Location",
+		"location_filter": "Location:",
+		"date": "Date",
+		"note": "Note",
+		"reason": "Reason",
+		"status": "Status",
+		"name": "Name",
+		"days": "{n} days",
+		"previous": "Previous",
+		"next": "Next",
+		"attachment": "Attachment",
+		"load_more": "Load more"
 	},
 	"errors": {
 		"unknown": "Something went wrong. Please try again.",
 		"network": "Can't reach the server. Check your internet connection.",
 		"common": {
 			"not_found": "Not found.",
-			"internal": "Something went wrong on the server. Try again in a moment."
-		}
-	},
-	"home": {
-		"title": "HAILY foundation",
-		"lead": "The server and the web app are connected. Accounts and business setup arrive in the next milestone.",
-		"server": "Server",
-		"server_ok": "Connected · version {version}",
-		"server_down": "Not connected",
-		"server_checking": "Checking…",
-		"open_components": "View base components"
+			"internal": "Something went wrong on the server. Try again in a moment.",
+			"bad_request": "Invalid request.",
+			"duplicate": "This already exists."
+		},
+		"admin": {
+			"owner_cannot_be_revoked": "The business owner can't be removed as Admin."
+		},
+		"attendance": {
+			"already_clocked_in": "You've already clocked in today.",
+			"already_clocked_out": "You've already clocked out today.",
+			"future_date": "That date hasn't happened yet.",
+			"has_clock_in": "The employee clocked in on this date. Use a time correction.",
+			"not_clocked_in": "There's no clock-in yet.",
+			"out_without_in": "A clock-out time needs a clock-in time.",
+			"photo_deleted": "The photo was deleted automatically after the retention period.",
+			"selfie_required": "Take a selfie to clock in."
+		},
+		"auth": {
+			"account_inactive": "This account has been deactivated. Contact your Admin.",
+			"csrf": "Request refused. Reload the page.",
+			"forbidden": "You don't have access to this page.",
+			"invalid_credentials": "Wrong phone number/email or password.",
+			"not_employee": "This account isn't registered as an employee.",
+			"password_too_short": "Password must be at least 8 characters.",
+			"rate_limited": "Too many attempts. Try again in a few minutes.",
+			"required": "Please sign in first.",
+			"wrong_password": "The current password is wrong."
+		},
+		"contract": {
+			"end_before_start": "The contract end date must be after the start date."
+		},
+		"employee": {
+			"already_exists": "This user already has an employee record.",
+			"email_taken": "This email is already used by another account.",
+			"inactive": "This employee is inactive.",
+			"phone_taken": "This phone number is already used by another account."
+		},
+		"link": {
+			"expired": "This link has expired. Ask your Admin for a new one.",
+			"invalid": "This link isn't valid.",
+			"used": "This link has already been used. Ask your Admin for a new one."
+		},
+		"location": {
+			"has_employees": "Employees are still assigned here. Move them first.",
+			"last": "The last location can't be deleted."
+		},
+		"payroll": {
+			"empty": "No salaries have been filled in yet.",
+			"line_label_required": "Every allowance/deduction needs a name.",
+			"no_previous": "There's no earlier period to copy.",
+			"not_published": "The payslip hasn't been published yet.",
+			"period_exists": "This period already exists.",
+			"published": "This period is published. Reopen it to make changes."
+		},
+		"request": {
+			"attachment_required": "An attachment is required for this type.",
+			"end_before_start": "The end date must be on or after the start date.",
+			"no_workdays": "There are no working days in this range.",
+			"not_payable": "This request can't be marked as paid.",
+			"not_pending": "This request has already been handled.",
+			"overlap": "There's already a request on these dates.",
+			"same_time": "The end time must be after the start time.",
+			"too_long": "The date range is too long."
+		},
+		"setup": {
+			"already_done": "Setup is already done. Please sign in.",
+			"required": "Finish setup first."
+		},
+		"upload": {
+			"bad_image": "The image couldn't be read.",
+			"bad_type": "This file type isn't supported.",
+			"too_large": "The file is too large."
+		},
+		"validation": {
+			"invalid": "This value isn't valid.",
+			"required": "Required.",
+			"too_long": "Too long."
+		},
+		"warning": {
+			"until_before_issued": "The valid-until date must be after the issue date."
+		},
+		"work_hours": {
+			"same_start_end": "Start and end times can't be the same."
+		},
+		"camera_denied": "Camera permission denied. Allow the camera in your browser/phone settings.",
+		"camera_unavailable": "The front camera couldn't be opened.",
+		"camera_https": "The camera needs an HTTPS connection.",
+		"location_denied": "Location permission denied. Allow location to clock in.",
+		"location_unavailable": "Your location couldn't be read. Try somewhere open."
 	},
 	"gallery": {
 		"title": "Base components",
@@ -103,5 +219,116 @@
 		"sample_amount": "Sample amount",
 		"sample_time": "Sample time",
 		"back_home": "Back to home"
+	},
+	"activity_action": {
+		"account": {
+			"activated": "activated their account",
+			"invite_link": "created an invite link",
+			"password_reset": "reset their password",
+			"reset_link": "created a password reset link"
+		},
+		"admin": {
+			"granted": "made an Admin",
+			"revoked": "removed as Admin"
+		},
+		"announcement": {
+			"created": "posted an announcement",
+			"deleted": "deleted an announcement"
+		},
+		"attendance": {
+			"alfa": "marked unexcused absence",
+			"alfa_removed": "removed an unexcused mark",
+			"corrected": "corrected attendance times"
+		},
+		"backup": {
+			"created": "created a backup",
+			"downloaded": "downloaded a backup"
+		},
+		"document": {
+			"deleted": "deleted a document",
+			"uploaded": "uploaded a document"
+		},
+		"employee": {
+			"created": "added an employee",
+			"deactivated": "deactivated an employee",
+			"reactivated": "reactivated an employee",
+			"updated": "updated an employee"
+		},
+		"location": {
+			"created": "added a location",
+			"deleted": "deleted a location",
+			"updated": "updated a location"
+		},
+		"payroll": {
+			"copied": "copied last month's salaries",
+			"item_saved": "saved a salary",
+			"opened": "opened a payroll period",
+			"published": "published payslips",
+			"reopened": "reopened a payroll period"
+		},
+		"photos": {
+			"purged": "deleted old attendance photos"
+		},
+		"request": {
+			"approved": "approved a request",
+			"created_on_behalf": "recorded a request on behalf of an employee",
+			"paid": "marked a reimbursement paid",
+			"rejected": "rejected a request",
+			"unpaid": "marked a reimbursement unpaid"
+		},
+		"schedule": {
+			"copied": "copied last week's schedule",
+			"updated": "updated the schedule"
+		},
+		"settings": {
+			"category_created": "added a reimbursement category",
+			"category_updated": "updated a reimbursement category",
+			"leave_type_created": "added a leave type",
+			"leave_type_updated": "updated a leave type",
+			"logo": "changed the logo",
+			"updated": "updated business settings",
+			"work_hours": "changed work hours"
+		},
+		"setup": {
+			"started": "set up HAILY"
+		},
+		"shift": {
+			"created": "added a shift",
+			"deleted": "deleted a shift",
+			"updated": "updated a shift"
+		},
+		"warning": {
+			"issued": "issued a warning letter"
+		}
+	},
+	"weekday": {
+		"1": "Monday",
+		"2": "Tuesday",
+		"3": "Wednesday",
+		"4": "Thursday",
+		"5": "Friday",
+		"6": "Saturday",
+		"7": "Sunday"
+	},
+	"weekday_short": {
+		"1": "Mon",
+		"2": "Tue",
+		"3": "Wed",
+		"4": "Thu",
+		"5": "Fri",
+		"6": "Sat",
+		"7": "Sun"
+	},
+	"request_kind": {
+		"leave": "Leave",
+		"permit": "Time off/sick",
+		"overtime": "Overtime",
+		"reimbursement": "Reimbursement"
+	},
+	"flag": {
+		"outside": "outside the location",
+		"low_accuracy": "low GPS accuracy",
+		"mock": "fake location detected",
+		"no_location": "no location"
 	}
 }

@@ -3,8 +3,8 @@
  * `t('nav.home')` is reactive: components re-render when the locale changes.
  * Server errors arrive as codes (`common.not_found`) and are shown with `tError`.
  */
-import id from './id.json';
-import en from './en.json';
+import idBase from './id.json';
+import enBase from './en.json';
 
 export type Locale = 'id' | 'en';
 export const LOCALES: readonly Locale[] = ['id', 'en'];
@@ -12,7 +12,20 @@ export const DEFAULT_LOCALE: Locale = 'id';
 export const LOCALE_STORAGE_KEY = 'haily.locale';
 
 type Messages = { [key: string]: string | Messages };
-const catalogs: Record<Locale, Messages> = { id, en };
+
+/** Screen strings live in `id/<area>.json` and `en/<area>.json`, under the key `<area>`. */
+function withAreas(base: Messages, files: Record<string, { default: Messages }>): Messages {
+	const out: Messages = { ...base };
+	for (const [path, mod] of Object.entries(files)) {
+		const area = path.slice(path.lastIndexOf('/') + 1, -'.json'.length);
+		out[area] = mod.default;
+	}
+	return out;
+}
+const catalogs: Record<Locale, Messages> = {
+	id: withAreas(idBase, import.meta.glob('./id/*.json', { eager: true })),
+	en: withAreas(enBase, import.meta.glob('./en/*.json', { eager: true }))
+};
 
 export function isLocale(value: unknown): value is Locale {
 	return value === 'id' || value === 'en';

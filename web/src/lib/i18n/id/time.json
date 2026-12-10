@@ -1,0 +1,9 @@
+{
+	"hours_minutes": "{h} j {m} m",
+	"hours": "{h} jam",
+	"minutes": "{m} mnt",
+	"just_now": "Baru saja",
+	"ago_minutes": "{n} mnt",
+	"ago_hours": "{n} jam",
+	"yesterday": "Kemarin"
+}
