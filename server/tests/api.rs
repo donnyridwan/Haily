@@ -7,7 +7,8 @@ use tower::ServiceExt;
 async fn app() -> axum::Router {
     let pool = db::connect_memory().await.unwrap();
     db::MIGRATOR.run(&pool).await.unwrap();
-    haily::app(AppState { db: pool })
+    let dir = tempfile::tempdir().unwrap().keep();
+    haily::app(AppState::new(pool, dir, haily::clock::Clock::system()))
 }
 
 async fn get(path: &str) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {

@@ -1,10 +1,21 @@
 //! HAILY server library: configuration, database, HTTP API and the embedded SPA.
 
-pub mod api;
+pub mod activity;
+pub mod auth;
+pub mod clock;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod extract;
+pub mod files;
+pub mod routes;
+pub mod rules;
 pub mod spa;
+pub mod tasks;
+pub mod timeutil;
+
+use std::path::PathBuf;
+use std::sync::Arc;
 
 use axum::Router;
 use axum::http::{HeaderName, HeaderValue, header};
@@ -18,10 +29,38 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[derive(Clone)]
 pub struct AppState {
     pub db: SqlitePool,
+    /// Holds `haily.db`, `photos/`, `files/`, `backups/`.
+    pub data_dir: PathBuf,
+    pub clock: clock::Clock,
+    pub limiter: Arc<auth::RateLimiter>,
+}
+
+impl AppState {
+    pub fn new(db: SqlitePool, data_dir: PathBuf, clock: clock::Clock) -> Self {
+        Self {
+            db,
+            data_dir,
+            clock,
+            limiter: Arc::new(auth::RateLimiter::default()),
+        }
+    }
+
+    pub fn files_dir(&self) -> PathBuf {
+        self.data_dir.join("files")
+    }
+
+    pub fn photos_dir(&self) -> PathBuf {
+        self.data_dir.join("photos")
+    }
+
+    pub fn backups_dir(&self) -> PathBuf {
+        self.data_dir.join("backups")
+    }
 }
 
 /// Content Security Policy for the SPA. Everything is served from this origin;
-/// `blob:`/`data:` images are needed for the selfie preview. Inline scripts are
+/// `blob:`/`data:` images are needed for the selfie preview; OpenStreetMap tiles
+/// show location points on a map. Inline scripts are
 /// allowed only by hash (SvelteKit's bootstrap in `index.html`).
 pub fn content_security_policy(script_hashes: &[String]) -> String {
     let mut script_src = String::from("'self'");
@@ -30,7 +69,7 @@ pub fn content_security_policy(script_hashes: &[String]) -> String {
         script_src.push_str(h);
     }
     format!(
-        "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; \
+        "default-src 'self'; img-src 'self' blob: data: https://tile.openstreetmap.org; media-src 'self' blob:; \
          style-src 'self' 'unsafe-inline'; script-src {script_src}; connect-src 'self'; \
          font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; \
          form-action 'self'"
@@ -61,14 +100,16 @@ pub fn app(state: AppState) -> Router {
     ];
 
     let mut router = Router::new()
-        .nest("/api/v1", api::router())
-        .route("/api", axum::routing::any(api::not_found))
-        .route("/api/{*rest}", axum::routing::any(api::not_found))
+        .nest("/api/v1", routes::router())
+        .route("/api", axum::routing::any(routes::not_found))
+        .route("/api/{*rest}", axum::routing::any(routes::not_found))
         .fallback(spa::serve)
         .with_state(state);
 
     for (name, value) in headers {
         router = router.layer(SetResponseHeaderLayer::if_not_present(name, value));
     }
-    router.layer(tower_http::trace::TraceLayer::new_for_http())
+    router
+        .layer(axum::extract::DefaultBodyLimit::max(12 * 1024 * 1024))
+        .layer(tower_http::trace::TraceLayer::new_for_http())
 }

@@ -7,14 +7,18 @@ description = "HAILY: self-hosted HRIS for small businesses"
 publish = false
 
 [dependencies]
-axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+argon2 = "0.5"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query", "multipart"] }
 base64 = "0.22"
+getrandom = "0.3"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 mime_guess = { version = "2", default-features = false }
 rust-embed = { version = "8", features = ["include-exclude"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros"] }
+time = { version = "0.3", features = ["macros", "formatting", "parsing", "serde"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util"] }
 tower-http = { version = "0.7", features = ["set-header", "trace"] }
 tracing = "0.1"

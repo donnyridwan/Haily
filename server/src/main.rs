@@ -1,6 +1,7 @@
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
+use haily::clock::Clock;
 use haily::config::Config;
 use haily::{AppState, db};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -60,10 +61,15 @@ async fn serve() -> ExitCode {
     };
     tracing::info!(version = haily::VERSION, addr = %config.addr, data = %config.data_dir.display(), "HAILY started");
 
-    let app = haily::app(AppState { db: pool.clone() });
-    let result = axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await;
+    let state = AppState::new(pool.clone(), config.data_dir.clone(), Clock::system());
+    haily::tasks::spawn(state.clone());
+    let app = haily::app(state);
+    let result = axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await;
     pool.close().await;
     match result {
         Ok(()) => ExitCode::SUCCESS,
