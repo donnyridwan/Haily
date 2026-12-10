@@ -5,8 +5,8 @@
 	import { employeeTabs, TabBar } from '#lib/components/index.js';
 
 	let { children }: { children: Snippet } = $props();
-	/** Full-screen steps (camera, request forms) hide the tab bar. */
-	const bare = $derived(/^\/me\/(clock|requests\/new)/.test(page.url.pathname));
+	/** Sub-pages (details, forms) and the camera hide the tab bar; they have a back arrow. */
+	const bare = $derived(/^\/me\/(clock|[^/]+\/.+)/.test(page.url.pathname));
 </script>
 
 <div class="employee">
