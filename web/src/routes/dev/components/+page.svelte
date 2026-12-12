@@ -91,7 +91,7 @@
 	</section>
 
 	<section>
-		<h2>{t('gallery.icons')} <span class="count mono">{iconNames.length}</span></h2>
+		<h2>{t('gallery.icons')} <span class="icon-count mono">{iconNames.length}</span></h2>
 		<ul class="icons">
 			{#each iconNames as name (name)}
 				<li>
@@ -207,7 +207,7 @@
 	.samples .mono {
 		color: var(--text-primary);
 	}
-	.count {
+	.icon-count {
 		padding: 1px 6px;
 		border-radius: 4px;
 		background: var(--bg-muted);

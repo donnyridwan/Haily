@@ -119,7 +119,7 @@
 				<span>{savedNote}</span>
 			</div>
 		{:else}
-			<form class="card note" onsubmit={saveNote}>
+			<form class="card note-form" onsubmit={saveNote}>
 				<label class="label" for="clock-note">{t('clock.note.label')}</label>
 				<textarea id="clock-note" class="textarea" maxlength="300" placeholder={t('clock.note.placeholder')} bind:value={note} aria-invalid={error ? 'true' : undefined}></textarea>
 				{#if error}<span class="field-error" role="alert">{error}</span>{/if}
@@ -218,7 +218,7 @@
 		margin: 0;
 		text-align: right;
 	}
-	.note,
+	.note-form,
 	.note-saved {
 		display: flex;
 		flex-direction: column;

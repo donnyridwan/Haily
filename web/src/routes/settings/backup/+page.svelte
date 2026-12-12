@@ -142,7 +142,7 @@
 			<Button variant="secondary" size="md" icon="download" onclick={download}>{t('settings.backup.download')}</Button>
 		</div>
 		{#if backups.length}
-			<details class="list">
+			<details class="files">
 				<summary>{t('settings.backup.list_title', { n: backups.length })}</summary>
 				<ul>
 					{#each backups as b (b.name)}
@@ -205,16 +205,16 @@
 {/if}
 
 <style>
-	.list {
+	.files {
 		border-top: 1px solid var(--border-subtle);
 		padding: 12px 16px;
 	}
-	.list summary {
+	.files summary {
 		cursor: pointer;
 		color: var(--text-body);
 		font-size: var(--text-13);
 	}
-	.list ul {
+	.files ul {
 		list-style: none;
 		margin: 8px 0 0;
 		padding: 0;
@@ -222,7 +222,7 @@
 		flex-direction: column;
 		gap: 6px;
 	}
-	.list li {
+	.files li {
 		display: flex;
 		align-items: center;
 		gap: 12px;

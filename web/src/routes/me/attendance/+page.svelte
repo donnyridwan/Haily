@@ -86,7 +86,7 @@
 	{#if tab === 'history'}
 		<div class="month-nav">
 			<Button variant="secondary" size="md" icon="chevronLeft" aria-label={t('attendance.nav.prev_month')} onclick={() => nav({ month: shiftMonth(month, -1) })} />
-			<span class="medium label">{formatMonth(month)}</span>
+			<span class="medium month">{formatMonth(month)}</span>
 			<Button
 				variant="secondary"
 				size="md"
@@ -178,7 +178,7 @@
 		align-items: center;
 		gap: 8px;
 	}
-	.month-nav .label {
+	.month-nav .month {
 		flex: 1;
 		text-align: center;
 	}

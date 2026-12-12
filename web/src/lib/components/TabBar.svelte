@@ -15,7 +15,7 @@
 		{@const active = isActive(item.href, current, item.exact)}
 		<a href={item.href} class="tab" class:active aria-current={active ? 'page' : undefined}>
 			<span class="icon-box"><Icon name={item.icon} size={22} /></span>
-			<span class="label">{t(item.label)}</span>
+			<span class="tab-label">{t(item.label)}</span>
 		</a>
 	{/each}
 </nav>
@@ -50,7 +50,7 @@
 		width: 24px;
 		height: 24px;
 	}
-	.label {
+	.tab-label {
 		max-width: 100%;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -63,7 +63,7 @@
 	.active {
 		color: var(--icon-primary);
 	}
-	.active .label {
+	.active .tab-label {
 		color: var(--text-primary);
 		font-weight: var(--weight-medium);
 	}

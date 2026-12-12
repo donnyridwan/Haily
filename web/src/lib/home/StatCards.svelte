@@ -11,7 +11,7 @@
 		<div class="stat" data-tone={s.tone}>
 			<div class="head">
 				<span class="dot phone-only" aria-hidden="true"></span>
-				<span class="label">{s.label}</span>
+				<span class="stat-label">{s.label}</span>
 				<span class="icon"><Icon name={s.icon} size={16} /></span>
 			</div>
 			<div class="value">{s.value}{#if s.total}<span class="total">{` / ${s.total}`}</span>{/if}</div>
@@ -41,7 +41,7 @@
 		align-items: center;
 		gap: 6px;
 	}
-	.label {
+	.stat-label {
 		flex: 1;
 		font-size: 15px;
 	}
@@ -108,7 +108,7 @@
 		.phone-only {
 			display: block;
 		}
-		.label {
+		.stat-label {
 			font-size: var(--text-13);
 			line-height: 18px;
 			color: var(--text-secondary);

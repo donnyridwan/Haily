@@ -19,7 +19,7 @@
 	const fileUrl = $derived(`/api/v1/warnings/${w.id}/file`);
 </script>
 
-<article class="wcard" class:phone>
+<article class="wcard" class:compact={phone}>
 	<div class="top">
 		<span class="level">{t('employees.warnings.level', { n: w.level })}</span>
 		<Badge tone={w.active ? 'yellow' : 'gray'} label={t(w.active ? 'employees.warnings.active' : 'employees.warnings.expired')} />
@@ -52,7 +52,7 @@
 		border-radius: var(--radius-lg);
 		background: var(--bg-surface);
 	}
-	.wcard.phone {
+	.wcard.compact {
 		padding: 14px;
 		gap: 8px;
 	}
@@ -74,7 +74,7 @@
 		font-size: var(--text-13);
 		color: var(--text-secondary);
 	}
-	.phone .date {
+	.compact .date {
 		font-size: var(--text-12);
 	}
 	.reason {
