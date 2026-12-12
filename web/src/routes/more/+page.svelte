@@ -180,7 +180,7 @@
 	.theme {
 		width: auto;
 		min-height: 32px;
-		padding: 0 8px;
+		padding-left: 10px;
 	}
 	.signout {
 		display: flex;

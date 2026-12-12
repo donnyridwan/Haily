@@ -56,7 +56,8 @@
 		<div class="backdrop" role="presentation" onclick={() => (open = false)}></div>
 		<div class="panel" role="dialog" aria-label={t('notif.title')}>
 			<div class="head">
-				<span class="medium">{t('notif.title')}</span>
+				<button type="button" class="back hide-laptop" aria-label={t('common.back')} onclick={() => (open = false)}><Icon name="arrowLeft" size={18} /></button>
+				<span class="medium head-title">{t('notif.title')}</span>
 				<span class="spacer"></span>
 				{#if notifications.unread}
 					<button type="button" class="text-btn" onclick={() => notifications.read()}>{t('notif.mark_all')}</button>
@@ -245,5 +246,49 @@
 		text-align: center;
 		color: var(--text-secondary);
 		font-size: var(--text-13);
+	}
+	.back {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		margin-left: -8px;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: none;
+		color: var(--icon-primary);
+		cursor: pointer;
+	}
+	/* Phone: a full screen with a back arrow and the list in a card (Figma 09.29). */
+	@media (max-width: 760px) {
+		.panel {
+			position: fixed;
+			inset: 0;
+			z-index: 60;
+			width: auto;
+			max-width: none;
+			max-height: none;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
+		.head {
+			gap: 8px;
+			height: 50px;
+			border-bottom-color: var(--border-default);
+		}
+		.head-title {
+			font-size: var(--text-18);
+			letter-spacing: var(--ls-18);
+		}
+		ul {
+			margin: 16px;
+			overflow: hidden;
+			border: 1px solid var(--border-default);
+			border-radius: var(--radius-lg);
+		}
+		.item {
+			padding: 12px 14px;
+		}
 	}
 </style>

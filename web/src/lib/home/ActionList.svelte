@@ -110,9 +110,10 @@
 			overflow: visible;
 		}
 		.phone-title {
-			font-size: 16px;
+			margin: 0 0 12px;
 			padding-top: 4px;
-			margin-bottom: 12px;
+			font-size: 16px;
+			line-height: 20px;
 		}
 		.rows,
 		.all-clear {

@@ -90,7 +90,7 @@
 	}
 </script>
 
-<PageHeader title={kind ? t(`requests.form.title_${kind}`) : t('requests.pick.title')} back={kind ? '/me/requests/new' : '/me/requests'} bell={false} />
+<PageHeader title={kind ? t(`requests.form.title_${kind}`) : t('requests.pick.title')} back="/me/requests" close={!!kind} bell={false} />
 
 {#if !kind}
 	<div class="content">

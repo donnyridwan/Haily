@@ -115,12 +115,18 @@
 	.hint {
 		margin: 0;
 	}
+	/* Figma 09.26: the empty state sits in the middle of the screen. */
+	.phone:has(.empty) {
+		flex: 1;
+	}
 	.empty {
+		flex: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		justify-content: center;
 		gap: 10px;
-		padding: 120px 0 40px;
+		padding: 0 0 16px;
 		text-align: center;
 	}
 	.tile {

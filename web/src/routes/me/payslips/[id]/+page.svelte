@@ -39,7 +39,7 @@
 	const period = $derived(slip ? formatMonth(slip.period.year, slip.period.month) : '');
 </script>
 
-<PageHeader title={slip ? t('payslips.detail_title', { period }) : t('payslips.title')} back="/me/payslips" />
+<PageHeader title={slip ? t('payslips.detail_title', { period }) : t('payslips.title')} back="/me/payslips" bell={false} />
 
 <div class="phone">
 	{#if error}
@@ -86,6 +86,7 @@
 
 		{#if slip.item.note}<p class="hint">{slip.item.note}</p>{/if}
 
+		<span class="spacer"></span>
 		<DownloadLink size="lg" full href={`/api/v1/payroll/periods/${id}/slips/${employeeId}/pdf?lang=${i18n.locale}`}>
 			{t('payroll.download_pdf')}
 		</DownloadLink>
@@ -93,7 +94,9 @@
 </div>
 
 <style>
+	/* Fills the screen so the PDF button sits at the bottom (Figma 09.25). */
 	.phone {
+		flex: 1;
 		gap: 12px;
 	}
 	.summary {

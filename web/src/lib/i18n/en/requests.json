@@ -4,7 +4,6 @@
 	"filter_type": "Type",
 	"filter_unpaid": "Unpaid {n}",
 	"create": "Create for an employee",
-	"create_short": "Create",
 	"reject": "Reject",
 	"approve": "Approve",
 	"approved_toast": "Request approved.",

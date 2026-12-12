@@ -27,7 +27,8 @@
 		max-width: 480px;
 		min-height: 100dvh;
 		margin: 0 auto;
-		padding-bottom: 86px;
+		/* Tab bar height (Figma 78), growing with the phone safe area like the bar. */
+		padding-bottom: calc(54px + max(24px, env(safe-area-inset-bottom)));
 		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;

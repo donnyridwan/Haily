@@ -14,13 +14,24 @@
 		max,
 		required = false,
 		invalid = false,
-		label
-	}: { value?: string; id?: string; min?: string; max?: string; required?: boolean; invalid?: boolean; label?: string } = $props();
+		label,
+		display = {}
+	}: {
+		value?: string;
+		id?: string;
+		min?: string;
+		max?: string;
+		required?: boolean;
+		invalid?: boolean;
+		label?: string;
+		/** formatDate options, e.g. `{ weekday: true, year: false }` for "Sen, 22 Des" (Figma 09.17). */
+		display?: Parameters<typeof formatDate>[1];
+	} = $props();
 </script>
 
 <span class="input date-input" class:empty={!value} aria-invalid={invalid}>
 	<Icon name="calendar" size={14} />
-	<span class="shown">{value ? formatDate(value) : t('common.pick_date')}</span>
+	<span class="shown">{value ? formatDate(value, display) : t('common.pick_date')}</span>
 	<input
 		type="date"
 		{id}

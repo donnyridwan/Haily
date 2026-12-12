@@ -122,6 +122,8 @@
 	);
 	const reasonFirst = $derived(draft.kind === 'leave' || draft.kind === 'permit');
 	const fileOptional = $derived(draft.kind !== 'reimbursement' && !type?.needs_attachment);
+	/** Half-width date fields: "Sen, 22 Des" (Figma 09.17). */
+	const SHORT = { weekday: true, year: false };
 </script>
 
 {#snippet fieldError(msg: string)}
@@ -151,11 +153,11 @@
 	<div class="two">
 		<div class="field">
 			<label class="label" for="{uid}-start">{t('requests.form.start')}</label>
-			<DateInput id="{uid}-start" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
+			<DateInput display={SHORT} id="{uid}-start" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 		</div>
 		<div class="field">
 			<label class="label" for="{uid}-end">{t('requests.form.end')}</label>
-			<DateInput id="{uid}-end" min={draft.start_date} bind:value={draft.end_date} invalid={!!errFor('end_date')} />
+			<DateInput display={SHORT} id="{uid}-end" min={draft.start_date} bind:value={draft.end_date} invalid={!!errFor('end_date')} />
 		</div>
 	</div>
 	{@render fieldError(errFor('start_date', 'end_date'))}
@@ -178,7 +180,7 @@
 {:else if draft.kind === 'overtime'}
 	<div class="field">
 		<label class="label" for="{uid}-date">{t('requests.form.date')}</label>
-		<DateInput id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
+		<DateInput display={{ weekday: true }} id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 		{@render fieldError(errFor('start_date'))}
 	</div>
 	<div class="two">
@@ -211,7 +213,7 @@
 	<div class="two">
 		<div class="field">
 			<label class="label" for="{uid}-date">{t('requests.form.date')}</label>
-			<DateInput id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
+			<DateInput display={SHORT} id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 			{@render fieldError(errFor('start_date'))}
 		</div>
 		<div class="field">

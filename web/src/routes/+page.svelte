@@ -326,6 +326,16 @@
 			font-size: var(--text-13);
 			color: var(--text-secondary);
 		}
+		/* Figma 10.1: small "Semua" location chip. */
+		.toolbar .chip {
+			height: 22px;
+			padding: 0 7px;
+			font-size: var(--text-12);
+		}
+		.toolbar .chip :global(svg) {
+			width: 12px;
+			height: 12px;
+		}
 		.content {
 			gap: 12px;
 		}

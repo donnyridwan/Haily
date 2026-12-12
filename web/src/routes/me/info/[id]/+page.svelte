@@ -30,7 +30,7 @@
 	});
 </script>
 
-<PageHeader title={t('announcements.title')} back="/me/info" />
+<PageHeader title={t('announcements.title')} back="/me/info" bell={false} />
 
 <div class="phone">
 	{#if error}

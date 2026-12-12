@@ -4,7 +4,6 @@
 	"filter_type": "Jenis",
 	"filter_unpaid": "Belum dibayar {n}",
 	"create": "Buat atas nama karyawan",
-	"create_short": "Buat",
 	"reject": "Tolak",
 	"approve": "Setujui",
 	"approved_toast": "Pengajuan disetujui.",

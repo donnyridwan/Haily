@@ -484,6 +484,7 @@
 }
 @media (max-width: 760px) {
 	.page-header {
+		height: 52px;
 		padding: 0 16px;
 	}
 	.toolbar {

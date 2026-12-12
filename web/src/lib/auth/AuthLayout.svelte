@@ -111,6 +111,10 @@
 			border-radius: 0;
 			box-shadow: none;
 		}
+		.logo {
+			width: 44px;
+			height: 44px;
+		}
 		.titles {
 			text-align: left;
 		}

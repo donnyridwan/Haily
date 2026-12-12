@@ -94,7 +94,7 @@
 			flex-direction: column;
 		}
 		.main {
-			padding-bottom: 86px;
+			padding-bottom: calc(54px + max(24px, env(safe-area-inset-bottom)));
 		}
 		.tabs {
 			position: fixed;

@@ -95,7 +95,8 @@
 		</ul>
 	{/if}
 
-	<span class="spacer"></span>
+	<!-- With no rows the empty state takes the free space, centred (Figma 09.15). -->
+	{#if rows?.length !== 0}<span class="spacer"></span>{/if}
 	<Button size="lg" full onclick={() => (picking = true)}>{t('requests.my.request')}</Button>
 </div>
 

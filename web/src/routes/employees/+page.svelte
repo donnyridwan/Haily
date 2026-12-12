@@ -233,7 +233,7 @@
 				{@const b = phoneBadge(r)}
 				<li>
 					<a class="list-item" href="/employees/{r.id}">
-						<Avatar name={r.name} src={photo(r)} size={36} />
+						<Avatar name={r.name} src={photo(r)} size={24} />
 						<span class="list-main">
 							<span class="ellipsis medium">{r.name}</span>
 							<span class="ellipsis hint">{r.position} · {r.location_name}</span>
@@ -468,7 +468,7 @@
 		padding: 0 16px 16px;
 	}
 	.phone-list .list-item {
-		padding: 10px 14px;
+		padding: 9px 14px;
 	}
 	@media (max-width: 760px) {
 		.bar-a,
@@ -483,6 +483,34 @@
 		}
 		.segs {
 			width: 100%;
+		}
+		/* Phone: one segmented control, "Aktif 44 | Nonaktif 2" (Figma 10.2). */
+		.segs {
+			gap: 2px;
+			padding: 2px;
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-md);
+			background: var(--bg-muted);
+		}
+		.segs .segment :global(.icon) {
+			display: none;
+		}
+		.segs .segment[aria-pressed] {
+			height: 30px;
+			border: 0;
+			border-radius: var(--radius-sm);
+			background: transparent;
+			color: var(--text-secondary);
+		}
+		.segs .segment[aria-pressed='true'] {
+			background: var(--bg-surface);
+			color: var(--text-primary);
+			box-shadow: var(--shadow-xs);
+		}
+		.segs .seg-count {
+			font-size: inherit;
+			color: inherit;
+			font-weight: inherit;
 		}
 		.segs .segment {
 			flex: 1;

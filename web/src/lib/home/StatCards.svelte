@@ -99,6 +99,7 @@
 			grid-template-columns: 1fr 1fr;
 			gap: 8px;
 		}
+		/* Figma 10.1: 66px cards, 18px label, 20px value. */
 		.stat {
 			min-height: 0;
 			gap: 6px;
@@ -109,6 +110,7 @@
 		}
 		.label {
 			font-size: var(--text-13);
+			line-height: 18px;
 			color: var(--text-secondary);
 		}
 		.icon,
@@ -116,10 +118,12 @@
 			display: none;
 		}
 		.value {
-			font-size: 22px;
-			line-height: 1.3;
+			font-size: 20px;
+			line-height: 20px;
 		}
 		.total {
+			/* Small "/ 46" must not make the 20px line taller. */
+			line-height: 1;
 			font-size: var(--text-12);
 			color: var(--text-secondary);
 			font-weight: var(--weight-regular);

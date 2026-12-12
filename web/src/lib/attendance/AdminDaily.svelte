@@ -244,7 +244,8 @@
 		</button>
 	</div>
 
-	<div class="filters">
+	<!-- Phone (Figma 10.5): no filter row; the stat tiles still filter. -->
+	<div class="filters hide-phone">
 		<label class="chip">
 			<Icon name="circleDash" size={14} /><span class="sr">{t('attendance.filter.status')}</span>
 			<select class:ph={!filters.status} bind:value={filters.status} aria-label={t('attendance.filter.status')}>

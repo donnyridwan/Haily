@@ -183,12 +183,17 @@
 	const showDetail = $derived(laptop || urlId !== null);
 </script>
 
-<PageHeader title={t('nav.requests')} count={pendingTotal || undefined} />
+<PageHeader title={t('nav.requests')} count={pendingTotal || undefined}>
+	{#if !laptop}
+		<button type="button" class="icon-btn" aria-label={t('requests.create')} onclick={() => (createOpen = true)}><Icon name="plus" size={16} /></button>
+	{/if}
+</PageHeader>
 
 {#if showList}
 	<div class="toolbar">
+		<!-- Phone (Figma 10.3): a full-width segmented control only; create moves to the header. -->
 		<Segments
-			inline
+			inline={laptop}
 			label={t('nav.requests')}
 			options={[
 				{ value: 'pending', label: pendingTotal ? `${t('requests.tab_pending')} ${pendingTotal}` : t('requests.tab_pending') },
@@ -197,7 +202,7 @@
 			bind:value={tab}
 			onchange={() => urlId !== null && goto('/requests', { replace: true, reset: false })}
 		/>
-		<label class="chip">
+		<label class="chip hide-phone">
 			<Icon name="layers" size={14} />
 			<span class="visually-hidden">{t('requests.filter_type')}</span>
 			<select class:ph={!kind} bind:value={kind} aria-label={t('requests.filter_type')}>
@@ -206,7 +211,7 @@
 			</select>
 		</label>
 		{#if locations.length > 1}
-			<label class="chip">
+			<label class="chip hide-phone">
 				<Icon name="mapPin" size={14} />
 				<select class:ph={locationId === ''} bind:value={locationId} aria-label={t('common.location')}>
 					<option value="">{t('common.location')}</option>
@@ -220,11 +225,9 @@
 				{t('requests.filter_unpaid', { n: inbox.unpaid_reimbursements })}
 			</button>
 		{/if}
-		<span class="spacer"></span>
 		{#if laptop}
+			<span class="spacer"></span>
 			<Button size="md" icon="plus" onclick={() => (createOpen = true)}>{t('requests.create')}</Button>
-		{:else}
-			<Button size="sm" icon="plus" onclick={() => (createOpen = true)} aria-label={t('requests.create')}>{t('requests.create_short')}</Button>
 		{/if}
 	</div>
 {/if}
@@ -445,6 +448,13 @@
 		max-width: 380px;
 	}
 	@media (max-width: 760px) {
+		.toolbar {
+			padding: 16px 16px 0;
+			border-bottom: 0;
+		}
+		.toolbar :global(.seg) {
+			flex: 1;
+		}
 		.body {
 			flex-direction: column;
 		}

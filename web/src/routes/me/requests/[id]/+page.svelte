@@ -3,10 +3,10 @@
 	import { page } from '$app/state';
 	import { get, post, ApiError } from '#lib/api/client.js';
 	import { Badge, Button, Icon, requestTone, toast } from '#lib/components/index.js';
-	import { formatDate, formatDuration } from '#lib/format.js';
+	import { formatDate, formatDuration, formatRange } from '#lib/format.js';
 	import { formatRupiah, t, tError } from '#lib/i18n/index.svelte.js';
 	import Sheet from '#lib/requests/Sheet.svelte';
-	import { categoryLabel, dayTime, kindLabel, longRange, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from '#lib/requests/logic.js';
+	import { categoryLabel, dayTime, kindLabel, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from '#lib/requests/logic.js';
 	import type { LeaveType, RequestDetail } from '#lib/requests/types.js';
 	import { session } from '#lib/session.svelte.js';
 	import PageHeader from '#lib/shell/PageHeader.svelte';
@@ -100,7 +100,7 @@
 				<dd>{timeRange(d)} · {formatDuration(overtimeMinutes(d.start_min ?? 0, d.end_min ?? 0))}</dd>
 			{:else}
 				<dt>{t('requests.dates')}</dt>
-				<dd>{longRange(d.start_date, d.end_date)}</dd>
+				<dd>{formatRange(d.start_date, d.end_date)}</dd><!-- Figma 09.22: "22–24 Des 2026" -->
 				{#if d.status === 'rejected' || d.status === 'cancelled'}
 					<dt>{t('requests.form.type')}</dt>
 					<dd>{kindLabel(d)} · {t('common.days', { n: d.days })}</dd>

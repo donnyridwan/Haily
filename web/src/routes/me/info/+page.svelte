@@ -16,7 +16,7 @@
 		.catch((e) => (error = tError(e instanceof ApiError ? e.code : null)));
 </script>
 
-<PageHeader title={t('announcements.title')} back="/me" />
+<PageHeader title={t('announcements.title')} back="/me" bell={false} />
 
 <div class="phone">
 	{#if error}

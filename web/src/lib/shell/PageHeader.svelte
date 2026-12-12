@@ -14,6 +14,7 @@
 		crumb,
 		count,
 		bell = true,
+		close = false,
 		children
 	}: {
 		title: string;
@@ -22,13 +23,15 @@
 		crumb?: string;
 		count?: number | string;
 		bell?: boolean;
+		/** The back link closes a flow (Figma 09.08, 09.17): X instead of an arrow. */
+		close?: boolean;
 		children?: Snippet;
 	} = $props();
 </script>
 
 <header class="page-header">
 	{#if back}
-		<a class="back" class:hide-laptop={!!crumb} href={back} aria-label={t('common.back')}><Icon name="arrowLeft" size={18} /></a>
+		<a class="back" class:hide-laptop={!!crumb} href={back} aria-label={t(close ? 'common.close' : 'common.back')}><Icon name={close ? 'x' : 'arrowLeft'} size={18} /></a>
 		{#if crumb}
 			<a class="crumb hide-phone" href={back}>{crumb}</a>
 			<span class="crumb-sep hide-phone"><Icon name="chevronRight" size={14} /></span>

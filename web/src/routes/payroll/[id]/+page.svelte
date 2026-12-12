@@ -269,8 +269,13 @@
 		.list-wrap {
 			padding: 12px 16px;
 		}
+		/* Publish stays in reach above the tab bar while the list scrolls (Figma 10.7). */
 		.phone-bottom {
-			padding: 4px 16px 16px;
+			position: sticky;
+			bottom: calc(54px + max(24px, env(safe-area-inset-bottom)));
+			z-index: 5;
+			padding: 12px 16px;
+			background: var(--bg-surface);
 		}
 	}
 </style>
