@@ -51,6 +51,17 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      # Screenshot regression (tests/visual): compares every main screen with its committed baseline.
+      - run: npm run build:demo
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7
 
   apk:
     name: Android APK

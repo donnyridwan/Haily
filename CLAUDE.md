@@ -47,6 +47,8 @@ Build screens to match the Trackly page in Figma (`docs/design/README.md`). If t
 - Server: dynamic SQL goes through `sqlx::AssertSqlSafe`; optional JSON bodies are `JsonBody<T>` with `#[serde(default)]` fields (not `Option<JsonBody>`).
 - Load test: `tools/loadtest/clockin.mjs` (see its README); keep p95 < 1 s for 100 clock-ins in 5 min on one core.
 - `haily restore <zip>` restores a Settings backup (used by `deploy/install.sh restore`).
+- Screenshot regression (`web/tests/visual`, run in CI): `npm run build:demo && npm run visual` compares the main screens (demo data, 1280/390, light/dark) with committed baselines. After an intended UI change, update them with `npm run visual -- -u` and look at the new images before committing. Baselines come from CI's Chromium: if only the local browser differs, take the `visual-diff` artifact's actual images.
+- A local class with the same name as a global one (`ui.css`, `settings.css`) also gets the global rules; `lib/theme/classes.spec.ts` fails on new overlaps. Rename the local class, or list it there when it deliberately restyles the shared class.
 
 ## How to work
 - Follow the build order (M0 → M9) in the technical design. Each milestone should leave the app runnable and testable by a real user.
