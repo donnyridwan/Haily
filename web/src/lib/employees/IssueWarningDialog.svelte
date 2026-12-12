@@ -1,7 +1,7 @@
 <!-- Issue a warning letter (03.9): level, issue date, validity, reason, optional letter file. -->
 <script lang="ts">
 	import { upload } from '#lib/api/client.js';
-	import { Button, Dialog, Icon, toast } from '#lib/components/index.js';
+	import { Button, DateInput, Dialog, Icon, toast } from '#lib/components/index.js';
 	import { formatDate } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import FormSegments from './FormSegments.svelte';
@@ -58,7 +58,7 @@
 		<div class="two">
 			<label class="field">
 				<span class="label">{t('employees.warnings.issued_on')}</span>
-				<input class="input" type="date" bind:value={issuedOn} required aria-invalid={!!fieldError('issued_on')} />
+				<DateInput bind:value={issuedOn} required invalid={!!fieldError('issued_on')} />
 				{#if fieldError('issued_on')}<span class="field-error">{fieldError('issued_on')}</span>{/if}
 			</label>
 			<label class="field">

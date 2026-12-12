@@ -26,7 +26,7 @@
 			<li class:today={b.today}>
 				<span class="track">
 					<span class="pct">{b.pct === null ? '–' : `${b.pct}%`}</span>
-					<span class="bar" style:height="{((b.pct ?? 0) * 110) / 100}px"></span>
+					<span class="bar" style:--h="{b.pct ?? 0}%"></span>
 				</span>
 				<span class="day">{b.weekday}</span>
 			</li>
@@ -52,6 +52,10 @@
 <style>
 	.box {
 		overflow: hidden;
+		/* Fills the column so its bottom lines up with the left column (Figma 02.1). */
+		flex: 1;
+		display: flex;
+		flex-direction: column;
 	}
 	.head {
 		display: flex;
@@ -81,11 +85,13 @@
 		list-style: none;
 		margin: 0;
 		padding: 16px 20px 12px;
+		flex: 1;
 		display: grid;
 		grid-template-columns: repeat(7, 1fr);
 		gap: 14px;
 	}
 	.chart li {
+		min-height: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
@@ -101,7 +107,8 @@
 		color: var(--text-primary);
 	}
 	.track {
-		height: 132px;
+		flex: 1;
+		min-height: 132px;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
@@ -110,6 +117,8 @@
 	.bar {
 		display: block;
 		width: 100%;
+		/* 100% leaves room for the percentage label above the tallest bar. */
+		height: calc(var(--h) * 0.85);
 		min-height: 2px;
 		border-radius: 4px 4px 0 0;
 		background: var(--accent-purple-soft);

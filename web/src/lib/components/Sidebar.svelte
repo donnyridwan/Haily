@@ -62,7 +62,7 @@
 						<Icon name={item.icon} size={16} />
 						<span class="menu-label">{t(item.label)}</span>
 						{#if item.count}
-							<span class="count">{item.count}</span>
+							<span class="menu-count">{item.count}</span>
 						{/if}
 					</a>
 				</li>
@@ -133,7 +133,7 @@
 		gap: 9px;
 		height: 36px;
 		padding: 0 4px;
-		margin-bottom: 8px;
+		margin-bottom: 10px;
 	}
 	.logo {
 		display: inline-flex;
@@ -168,8 +168,8 @@
 		gap: 8px;
 		width: 100%;
 		height: 32px;
-		padding: 0 6px 0 10px;
-		margin-bottom: 10px;
+		padding: 0 6px 0 12px;
+		margin-bottom: 12px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
@@ -239,7 +239,7 @@
 	.active .menu-label {
 		font-weight: var(--weight-medium);
 	}
-	.count {
+	.menu-count {
 		padding: 1px 6px;
 		border-radius: 4px;
 		background: var(--bg-muted);
@@ -248,7 +248,7 @@
 		line-height: 16px;
 		font-weight: var(--weight-medium);
 	}
-	.active .count {
+	.active .menu-count {
 		background: var(--bg-surface);
 	}
 

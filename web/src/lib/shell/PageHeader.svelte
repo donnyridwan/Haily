@@ -11,15 +11,28 @@
 	let {
 		title,
 		back,
+		crumb,
 		count,
 		bell = true,
 		children
-	}: { title: string; back?: string; count?: number | string; bell?: boolean; children?: Snippet } = $props();
+	}: {
+		title: string;
+		back?: string;
+		/** Parent page name: laptop shows "crumb > title" (Figma 03.5), phone keeps the back arrow. */
+		crumb?: string;
+		count?: number | string;
+		bell?: boolean;
+		children?: Snippet;
+	} = $props();
 </script>
 
 <header class="page-header">
 	{#if back}
-		<a class="back" href={back} aria-label={t('common.back')}><Icon name="arrowLeft" size={18} /></a>
+		<a class="back" class:hide-laptop={!!crumb} href={back} aria-label={t('common.back')}><Icon name="arrowLeft" size={18} /></a>
+		{#if crumb}
+			<a class="crumb hide-phone" href={back}>{crumb}</a>
+			<span class="crumb-sep hide-phone"><Icon name="chevronRight" size={14} /></span>
+		{/if}
 	{/if}
 	<h1 class="page-title">{title}</h1>
 	{#if count !== undefined && count !== ''}<span class="count">{count}</span>{/if}
@@ -40,5 +53,18 @@
 	}
 	.back:hover {
 		background: var(--bg-muted);
+	}
+	.crumb {
+		font-size: var(--text-18);
+		letter-spacing: var(--ls-18);
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+	.crumb:hover {
+		color: var(--text-primary);
+	}
+	.crumb-sep {
+		display: inline-flex;
+		color: var(--icon-secondary);
 	}
 </style>

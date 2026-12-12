@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { upload, ApiError } from '#lib/api/client.js';
-	import { Icon, MoneyInput } from '#lib/components/index.js';
+	import { DateInput, Icon, MoneyInput } from '#lib/components/index.js';
 	import { formatDuration, parseHM } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import Segments from './Segments.svelte';
@@ -149,11 +149,11 @@
 	<div class="two">
 		<div class="field">
 			<label class="label" for="{uid}-start">{t('requests.form.start')}</label>
-			<input id="{uid}-start" class="input" type="date" bind:value={draft.start_date} aria-invalid={!!errFor('start_date')} />
+			<DateInput id="{uid}-start" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 		</div>
 		<div class="field">
 			<label class="label" for="{uid}-end">{t('requests.form.end')}</label>
-			<input id="{uid}-end" class="input" type="date" min={draft.start_date} bind:value={draft.end_date} aria-invalid={!!errFor('end_date')} />
+			<DateInput id="{uid}-end" min={draft.start_date} bind:value={draft.end_date} invalid={!!errFor('end_date')} />
 		</div>
 	</div>
 	{@render fieldError(errFor('start_date', 'end_date'))}
@@ -176,7 +176,7 @@
 {:else if draft.kind === 'overtime'}
 	<div class="field">
 		<label class="label" for="{uid}-date">{t('requests.form.date')}</label>
-		<input id="{uid}-date" class="input" type="date" bind:value={draft.start_date} aria-invalid={!!errFor('start_date')} />
+		<DateInput id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 		{@render fieldError(errFor('start_date'))}
 	</div>
 	<div class="two">
@@ -209,7 +209,7 @@
 	<div class="two">
 		<div class="field">
 			<label class="label" for="{uid}-date">{t('requests.form.date')}</label>
-			<input id="{uid}-date" class="input" type="date" bind:value={draft.start_date} aria-invalid={!!errFor('start_date')} />
+			<DateInput id="{uid}-date" bind:value={draft.start_date} invalid={!!errFor('start_date')} />
 			{@render fieldError(errFor('start_date'))}
 		</div>
 		<div class="field">

@@ -174,7 +174,7 @@
 	}
 </script>
 
-<PageHeader title={emp?.name ?? t('employees.title')} back="/employees" />
+<PageHeader title={emp?.name ?? t('employees.title')} back="/employees" crumb={t('employees.title')} />
 
 <input bind:this={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onchange={(e) => uploadPhoto(e.currentTarget.files?.[0])} />
 
@@ -320,9 +320,9 @@
 						<dt>{t('employees.detail.location')}</dt>
 						<dd>{emp.location_name}</dd>
 						<dt>{t('employees.detail.join_date')}</dt>
-						<dd>{formatDate(emp.join_date)}</dd>
+						<dd>{formatDate(emp.join_date, { long: true })}</dd>
 						<dt>{t('employees.detail.type')}</dt>
-						<dd>{contractEnd ? t('employees.detail.type_until', { type: typeLabel(emp.employment_type), date: formatDate(contractEnd) }) : typeLabel(emp.employment_type)}</dd>
+						<dd>{contractEnd ? t('employees.detail.type_until', { type: typeLabel(emp.employment_type), date: formatDate(contractEnd, { long: true }) }) : typeLabel(emp.employment_type)}</dd>
 					</dl>
 				</ProfileCard>
 				<ProfileCard icon="user" title={t('employees.detail.personal')}>
@@ -334,7 +334,7 @@
 							<dd>{emp.email}</dd>
 						{/if}
 						<dt>{t('employees.detail.birth_date')}</dt>
-						<dd>{formatDate(emp.birth_date)}</dd>
+						<dd>{formatDate(emp.birth_date, { long: true })}</dd>
 						<dt>{t('employees.detail.address')}</dt>
 						<dd>{emp.address || '–'}</dd>
 						<dt>{t('employees.detail.emergency')}</dt>
@@ -519,7 +519,7 @@
 		grid-template-columns: minmax(0, 1fr) 340px;
 		gap: 16px;
 		padding: 20px;
-		align-items: start;
+		align-items: stretch;
 	}
 	.main-col,
 	.side-col {
@@ -527,6 +527,11 @@
 		flex-direction: column;
 		gap: 16px;
 		min-width: 0;
+	}
+	/* Both columns end on the same line, as in Figma 03.5. */
+	.main-col > :global(:last-child),
+	.side-col > :global(:last-child) {
+		flex: 1;
 	}
 	.note {
 		margin: 0;

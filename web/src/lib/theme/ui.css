@@ -137,6 +137,20 @@
 	min-height: 84px;
 	resize: vertical;
 }
+/* Native arrow replaced by a thin chevron drawn in token colour (Figma ikon/chevronDown). */
+.select {
+	appearance: none;
+	padding-right: 34px;
+	background-image:
+		linear-gradient(45deg, transparent calc(50% - 0.8px), var(--icon-secondary) calc(50% - 0.8px), var(--icon-secondary) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
+		linear-gradient(-45deg, transparent calc(50% - 0.8px), var(--icon-secondary) calc(50% - 0.8px), var(--icon-secondary) calc(50% + 0.8px), transparent calc(50% + 0.8px));
+	background-size: 5px 5px;
+	background-position:
+		right 19px center,
+		right 14px center;
+	background-repeat: no-repeat;
+}
+
 .input:focus,
 .select:focus,
 .textarea:focus {
@@ -194,6 +208,9 @@
 	cursor: pointer;
 }
 .chip select {
+	/* Figma chips show no dropdown arrow; the whole chip is the control. */
+	appearance: none;
+	padding: 0;
 	border: 0;
 	background: transparent;
 	font-weight: var(--weight-medium);

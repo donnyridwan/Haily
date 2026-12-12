@@ -32,7 +32,7 @@ describe('Sidebar', () => {
 		await expect.element(page.getByText('4/6')).toBeVisible();
 		const fill = container.querySelector('.progress-fill') as HTMLElement;
 		expect(fill.style.width).toBe('67%');
-		expect(container.querySelector('.count')?.textContent).toBe('5');
+		expect(container.querySelector('.menu-count')?.textContent).toBe('5');
 	});
 
 	it('is 220px wide like the Figma frame', async () => {

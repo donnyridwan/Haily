@@ -1,7 +1,7 @@
 <!-- Upload a document (03.7): file, type, contract dates (contracts only), note. -->
 <script lang="ts">
 	import { upload } from '#lib/api/client.js';
-	import { Button, Dialog, Icon, toast } from '#lib/components/index.js';
+	import { Button, DateInput, Dialog, Icon, toast } from '#lib/components/index.js';
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { docTypeLabel, errorOf } from './labels.js';
 	import { fileSize, firstName } from './logic.js';
@@ -87,11 +87,11 @@
 			<div class="two">
 				<label class="field">
 					<span class="label">{t('employees.docs.start')}</span>
-					<input class="input" type="date" bind:value={start} aria-invalid={error?.field === 'contract_start'} />
+					<DateInput bind:value={start} invalid={error?.field === 'contract_start'} />
 				</label>
 				<label class="field">
 					<span class="label">{t('employees.docs.end')}</span>
-					<input class="input" type="date" bind:value={end} min={start || undefined} aria-invalid={error?.field === 'contract_end'} />
+					<DateInput bind:value={end} min={start || undefined} invalid={error?.field === 'contract_end'} />
 				</label>
 			</div>
 			{#if error?.field === 'contract_end' || error?.field === 'contract_start'}<span class="field-error">{tError(error.code)}</span>{/if}

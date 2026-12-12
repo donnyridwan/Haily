@@ -1,7 +1,7 @@
 <!-- Deactivate an employee (03.10): what happens, leaving date, optional reason. -->
 <script lang="ts">
 	import { post } from '#lib/api/client.js';
-	import { Button, Dialog, Icon, toast } from '#lib/components/index.js';
+	import { Button, DateInput, Dialog, Icon, toast } from '#lib/components/index.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import { errorOf, today } from './labels.js';
 	import { firstName } from './logic.js';
@@ -42,7 +42,7 @@
 		</ul>
 		<label class="field">
 			<span class="label">{t('employees.deactivate.date')}</span>
-			<input class="input" type="date" bind:value={date} required aria-invalid={error?.field === 'date'} />
+			<DateInput bind:value={date} required invalid={error?.field === 'date'} />
 		</label>
 		<label class="field">
 			<span class="label">{t('employees.deactivate.reason')} <span class="opt">{t('common.optional')}</span></span>

@@ -57,5 +57,6 @@
 	"request_cancelled": {
 		"title": "Pengajuan dibatalkan Admin",
 		"sub": "{kind} · {start_date}"
-	}
+	},
+	"see_all": "Lihat semua notifikasi"
 }

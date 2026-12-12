@@ -99,7 +99,8 @@
 		"previous": "Previous",
 		"next": "Next",
 		"attachment": "Attachment",
-		"load_more": "Load more"
+		"load_more": "Load more",
+		"pick_date": "Pick a date"
 	},
 	"errors": {
 		"unknown": "Something went wrong. Please try again.",

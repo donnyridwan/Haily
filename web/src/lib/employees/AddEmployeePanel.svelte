@@ -1,7 +1,7 @@
 <!-- Add employee side panel (03.3). Saving creates the account and returns an invite link. -->
 <script lang="ts">
 	import { post } from '#lib/api/client.js';
-	import { Button, Dialog, Icon } from '#lib/components/index.js';
+	import { Button, DateInput, Dialog, Icon } from '#lib/components/index.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import FormSegments from './FormSegments.svelte';
 	import { errorOf, today, typeLabel } from './labels.js';
@@ -86,7 +86,7 @@
 			</label>
 			<label class="field">
 				<span class="label">{t('employees.form.join_date')}</span>
-				<input class="input" type="date" bind:value={joinDate} aria-invalid={!!fieldError('join_date')} />
+				<DateInput bind:value={joinDate} invalid={!!fieldError('join_date')} />
 				{#if fieldError('join_date')}<span class="field-error">{fieldError('join_date')}</span>{/if}
 			</label>
 		</div>

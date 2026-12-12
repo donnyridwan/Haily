@@ -18,3 +18,4 @@ export { default as Toaster } from './Toaster.svelte';
 export { toast } from './toast.svelte.js';
 export { dayStatus, requestTone } from './status.js';
 export { default as PasswordInput } from './PasswordInput.svelte';
+export { default as DateInput } from './DateInput.svelte';

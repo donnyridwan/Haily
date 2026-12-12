@@ -275,7 +275,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 420px;
 		gap: 16px;
-		align-items: start;
+		align-items: stretch;
 	}
 	.main-col,
 	.side {

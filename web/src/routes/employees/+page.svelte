@@ -185,12 +185,12 @@
 					<thead>
 						<tr>
 							<th>{t('employees.col.name')}</th>
-							<th style:width="120px">{t('employees.col.position')}</th>
-							<th style:width="110px">{t('employees.col.type')}</th>
-							<th style:width="140px">{t('employees.col.join_date')}</th>
-							<th style:width="170px">{t('employees.col.contract')}</th>
-							<th style:width="150px">{t('employees.col.account')}</th>
-							<th style:width="16px"><span class="sr">{t('employees.detail.more')}</span></th>
+							<th style:width="136px">{t('employees.col.position')}</th>
+							<th style:width="126px">{t('employees.col.type')}</th>
+							<th style:width="156px">{t('employees.col.join_date')}</th>
+							<th style:width="186px">{t('employees.col.contract')}</th>
+							<th style:width="166px">{t('employees.col.account')}</th>
+							<th style:width="44px"><span class="sr">{t('employees.detail.more')}</span></th>
 						</tr>
 					</thead>
 					<tbody>

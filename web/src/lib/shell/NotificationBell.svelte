@@ -8,6 +8,9 @@
 	import { describe, notifications, type Notification } from './notifications.svelte.js';
 
 	let open = $state(false);
+	// Figma 02.3: the panel lists the latest five; the footer shows the rest.
+	let all = $state(false);
+	const shown = $derived(all ? notifications.rows : notifications.rows.slice(0, 5));
 
 	const ICON: Record<string, 'inbox' | 'flag' | 'file' | 'circleCheck' | 'circleX' | 'megaphone' | 'clock' | 'wallet' | 'shield'> = {
 		request_new: 'inbox',
@@ -40,6 +43,7 @@
 		aria-label={notifications.unread ? t('notif.title_unread', { n: notifications.unread }) : t('notif.title')}
 		aria-expanded={open}
 		onclick={() => {
+			all = false;
 			open = !open;
 			if (open) notifications.load();
 		}}
@@ -62,7 +66,7 @@
 				<p class="empty">{t('notif.empty')}</p>
 			{:else}
 				<ul>
-					{#each notifications.rows as n (n.id)}
+					{#each shown as n (n.id)}
 						{@const text = describe(n)}
 						<li>
 							<button type="button" class="item" class:unread={!n.read_at} onclick={() => openItem(n)}>
@@ -79,6 +83,9 @@
 						</li>
 					{/each}
 				</ul>
+				{#if shown.length < notifications.rows.length}
+					<button type="button" class="foot" onclick={() => (all = true)}>{t('notif.see_all')}</button>
+				{/if}
 			{/if}
 		</div>
 	{/if}
@@ -196,10 +203,28 @@
 	}
 	.title {
 		font-size: var(--text-13);
+		line-height: 18px;
 	}
 	.sub {
 		font-size: var(--text-12);
+		line-height: 16px;
 		color: var(--text-secondary);
+	}
+	.foot {
+		display: block;
+		width: 100%;
+		height: 40px;
+		border: 0;
+		border-top: 1px solid var(--border-subtle);
+		background: none;
+		font: inherit;
+		font-size: var(--text-13);
+		font-weight: var(--weight-medium);
+		color: var(--text-primary);
+		cursor: pointer;
+	}
+	.foot:hover {
+		background: var(--bg-subtle);
 	}
 	.meta {
 		display: flex;

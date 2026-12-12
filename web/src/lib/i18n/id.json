@@ -99,7 +99,8 @@
 		"previous": "Sebelumnya",
 		"next": "Berikutnya",
 		"attachment": "Lampiran",
-		"load_more": "Muat lebih banyak"
+		"load_more": "Muat lebih banyak",
+		"pick_date": "Pilih tanggal"
 	},
 	"errors": {
 		"unknown": "Terjadi kesalahan. Coba lagi.",

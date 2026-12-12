@@ -7,6 +7,7 @@
 	import { patch, post, ApiError } from '#lib/api/client.js';
 	import { Button, Dialog, Icon, SegmentedControl, toast } from '#lib/components/index.js';
 	import { i18n, t, tError, type Locale } from '#lib/i18n/index.svelte.js';
+	import { formatPhone } from '#lib/employees/logic.js';
 	import { session } from '#lib/session.svelte.js';
 	import { theme, type ThemePreference } from '#lib/theme/theme.svelte.js';
 	import { notifications } from './notifications.svelte.js';
@@ -62,7 +63,7 @@
 	<div class="menu" class:up role="menu" aria-label={t('sidebar.account_menu')}>
 		<div class="info">
 			<span class="medium small">{user.name}</span>
-			<span class="hint">{[user.phone ?? user.email, user.is_admin ? t('account.role_admin') : t('account.role_employee')].filter(Boolean).join(' · ')}</span>
+			<span class="hint">{[user.phone ? formatPhone(user.phone) : user.email, user.is_admin ? t('account.role_admin') : t('account.role_employee')].filter(Boolean).join(' · ')}</span>
 		</div>
 		{#if user.is_admin && user.employee_id}
 			<hr />
@@ -136,7 +137,7 @@
 		z-index: 41;
 		left: 0;
 		top: calc(100% + 6px);
-		width: 260px;
+		width: 240px;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
@@ -213,8 +214,14 @@
 	.grow {
 		flex: 1;
 	}
+	/* Compact controls, as in Figma 02.4. */
+	.setting :global(.segmented button) {
+		height: 20px;
+		padding: 0 8px;
+		font-size: var(--text-12);
+	}
 	.theme-select {
-		height: 26px;
+		height: 24px;
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-sm);
 		background: var(--bg-surface);

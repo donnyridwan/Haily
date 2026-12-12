@@ -57,5 +57,6 @@
 	"request_cancelled": {
 		"title": "Request cancelled by Admin",
 		"sub": "{kind} · {start_date}"
-	}
+	},
+	"see_all": "See all notifications"
 }

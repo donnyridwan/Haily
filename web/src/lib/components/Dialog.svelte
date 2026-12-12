@@ -122,8 +122,11 @@
 		display: flex;
 		justify-content: flex-end;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 8px;
-		padding: 14px 20px;
+		box-sizing: border-box;
+		min-height: 64px;
+		padding: 12px 20px;
 		border-top: 1px solid var(--border-default);
 	}
 </style>

@@ -28,12 +28,12 @@ export function weekStart(iso: string): string {
 	return addDays(iso, -dow);
 }
 
-/** `10 Des 2026` / `10 Dec 2026`; `withYear: false` gives `10 Des`; `weekday` adds `Rab,`. */
-export function formatDate(iso: string | null | undefined, opts: { year?: boolean; weekday?: boolean } = {}): string {
+/** `10 Des 2026` / `10 Dec 2026`; `year: false` gives `10 Des`; `weekday` adds `Rab,`; `long` gives `10 Desember 2026`. */
+export function formatDate(iso: string | null | undefined, opts: { year?: boolean; weekday?: boolean; long?: boolean } = {}): string {
 	if (!iso) return '–';
 	return new Intl.DateTimeFormat(DATE_LOCALE[i18n.locale], {
 		day: 'numeric',
-		month: 'short',
+		month: opts.long ? 'long' : 'short',
 		year: opts.year === false ? undefined : 'numeric',
 		weekday: opts.weekday ? 'short' : undefined,
 		timeZone: 'UTC'
