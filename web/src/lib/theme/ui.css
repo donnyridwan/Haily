@@ -178,6 +178,25 @@
 	margin: 0;
 	accent-color: var(--action-primary-bg);
 }
+/* Figma radio: thin ring; when chosen a thick dark ring around a light centre. */
+.radio-dot {
+	appearance: none;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border: 1px solid var(--border-default);
+	border-radius: 50%;
+	background: var(--bg-surface);
+	cursor: pointer;
+}
+.radio-dot:checked {
+	border: 5px solid var(--icon-primary);
+}
+.radio-dot:focus-visible {
+	outline: 2px solid var(--icon-primary);
+	outline-offset: 2px;
+}
 .search-box {
 	display: flex;
 	align-items: center;
@@ -256,6 +275,23 @@
 }
 .table th:last-child,
 .table td:last-child {
+	padding-right: 20px;
+}
+/* Figma column model: fixed widths from <colgroup>, text starts at the
+   column start with a 16px gap after it. */
+.table.cols {
+	table-layout: fixed;
+}
+.table.cols th,
+.table.cols td {
+	padding: 0 16px 0 0;
+}
+.table.cols th:first-child,
+.table.cols td:first-child {
+	padding-left: 20px;
+}
+.table.cols th:last-child,
+.table.cols td:last-child {
 	padding-right: 20px;
 }
 .table tr.clickable {

@@ -2,9 +2,10 @@
 <script lang="ts">
 	import { ApiError, get, patch } from '#lib/api/client.js';
 	import { Button, Icon, toast } from '#lib/components/index.js';
-	import { t, tError } from '#lib/i18n/index.svelte.js';
+	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import LoadError from '#lib/settings/LoadError.svelte';
+	import { formatBytes } from '#lib/settings/logic.js';
 	import NumberUnit from '#lib/settings/NumberUnit.svelte';
 	import PurgePhotos from '#lib/settings/PurgePhotos.svelte';
 	import SettingsTitle from '#lib/settings/SettingsTitle.svelte';
@@ -18,6 +19,7 @@
 		gps_accuracy_m: number;
 		photo_retention_days: number;
 	} | null>(null);
+	let photos = $state<{ files: number; bytes: number } | null>(null);
 	let loadError = $state<string | null>(null);
 	let error = $state<{ code: string; field?: string } | null>(null);
 	let saving = $state(false);
@@ -36,6 +38,8 @@
 		loadError = null;
 		try {
 			rules = pick(await get<BusinessSettings>('/settings/business'));
+			// Figma 08.5 shows how much the photos take; the backups list already reports it.
+			get<{ photos: { files: number; bytes: number } }>('/settings/backups').then((r) => (photos = r.photos), () => {});
 		} catch (err) {
 			loadError = err instanceof ApiError ? err.code : 'unknown';
 		}
@@ -109,13 +113,13 @@
 			<legend class="sr-only">{t('settings.attendance.photos_title')}</legend>
 			{#each RETENTION as r (r.days)}
 				<label class="radio">
-					<input type="radio" name="retention" value={r.days} bind:group={rules.photo_retention_days} />
+					<input class="radio-dot" type="radio" name="retention" value={r.days} bind:group={rules.photo_retention_days} />
 					<span class="radio-text"><span>{t(r.label)}</span><span class="s-row-desc">{t(r.hint)}</span></span>
 				</label>
 			{/each}
 		</fieldset>
 		<div class="photos-foot">
-			<span class="s-row-desc photos-note">{t('settings.attendance.photos_note')}</span>
+			<span class="s-row-desc photos-note">{photos ? t('settings.backup.photos_usage', { n: photos.files, size: formatBytes(photos.bytes, i18n.locale) }) : t('settings.attendance.photos_note')}</span>
 			<PurgePhotos />
 		</div>
 	</section>
@@ -140,16 +144,12 @@
 		cursor: pointer;
 	}
 	.radio-text {
+		flex: 1;
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: space-between;
 		align-items: baseline;
 		column-gap: 10px;
-	}
-	.radio input {
-		width: 16px;
-		height: 16px;
-		margin: 0;
-		accent-color: var(--icon-primary);
 	}
 	.photos-foot {
 		display: flex;

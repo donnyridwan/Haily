@@ -98,23 +98,24 @@
 	<label class="chip">
 		<Icon name="layers" size={14} />
 		<span class="sr-only">{t('settings.activity.filter_action')}</span>
-		<select bind:value={action}>
-			<option value="">{t('settings.activity.filter_action')}: {t('common.all')}</option>
+		<select class:ph={!action} bind:value={action}>
+			<option value="">{t('settings.activity.filter_action')}</option>
 			{#each Object.keys(GROUPS) as g (g)}<option value={g}>{t(`settings.activity.group.${g}`)}</option>{/each}
 		</select>
 	</label>
 	<label class="chip">
 		<Icon name="user" size={14} />
 		<span class="sr-only">{t('settings.activity.filter_actor')}</span>
-		<select bind:value={actor}>
-			<option value="">{t('settings.activity.filter_actor')}: {t('common.all')}</option>
+		<select class:ph={!actor} bind:value={actor}>
+			<option value="">{t('settings.activity.filter_actor')}</option>
 			{#each people as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
 		</select>
 	</label>
-	<label class="chip">
+	<!-- Figma 08.8: "Tanggal: 1–10 Des"; a transparent native date input covers the chip. -->
+	<label class="chip date-chip">
 		<Icon name="calendar" size={14} />
-		<span class="sr-only">{t('settings.activity.filter_date')}</span>
-		<input type="date" bind:value={date} />
+		<span>{t('settings.activity.filter_date')}{#if date}: <b>{formatDate(date, { year: false })}</b>{/if}</span>
+		<input type="date" bind:value={date} aria-label={t('settings.activity.filter_date')} onclick={(e) => e.currentTarget.showPicker?.()} />
 	</label>
 	<span class="spacer"></span>
 	{#if rows && !more}<span class="hint">{t('settings.activity.count', { n: rows.length })}</span>{/if}
@@ -128,12 +129,13 @@
 	<div class="card"><Empty icon="history" title={t('settings.activity.empty')} /></div>
 {:else}
 	<div class="log-card">
-		<table class="table">
+		<table class="table cols">
+			<colgroup><col class="c-time" /><col class="c-actor" /><col class="c-action" /><col /></colgroup>
 			<thead>
 				<tr>
-					<th class="c-time">{t('settings.activity.col_time')}</th>
-					<th class="c-actor">{t('settings.activity.col_actor')}</th>
-					<th class="c-action">{t('settings.activity.col_action')}</th>
+					<th>{t('settings.activity.col_time')}</th>
+					<th>{t('settings.activity.col_actor')}</th>
+					<th>{t('settings.activity.col_action')}</th>
 					<th>{t('settings.activity.col_details')}</th>
 				</tr>
 			</thead>
@@ -180,11 +182,27 @@
 	.chip {
 		border-radius: 7px;
 	}
-	.chip input {
+	.date-chip {
+		position: relative;
+	}
+	.date-chip b {
+		font-weight: var(--weight-medium);
+		color: var(--text-primary);
+	}
+	.date-chip input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
 		border: 0;
-		background: transparent;
-		color: var(--text-body);
-		font: inherit;
+		cursor: pointer;
+	}
+	.date-chip input::-webkit-calendar-picker-indicator {
+		position: absolute;
+		inset: 0;
+		width: auto;
+		height: auto;
+		cursor: pointer;
 	}
 	.chip select {
 		font: inherit;
@@ -197,14 +215,20 @@
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 	}
+	/* Figma 08.8 column widths. */
 	.c-time {
-		width: 130px;
+		width: 142px;
 	}
 	.c-actor {
-		width: 190px;
+		width: 176px;
 	}
 	.c-action {
-		width: 220px;
+		width: 186px;
+	}
+	@media (min-width: 761px) {
+		td {
+			height: 56px;
+		}
 	}
 	.mono {
 		font-family: var(--font-mono);

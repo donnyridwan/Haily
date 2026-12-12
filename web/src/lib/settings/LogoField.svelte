@@ -91,11 +91,9 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
 	}
 	.file {
-		font-size: var(--text-13);
-		font-weight: var(--weight-medium);
+		color: var(--text-primary);
 	}
 	.trash {
 		display: grid;

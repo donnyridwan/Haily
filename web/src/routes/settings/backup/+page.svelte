@@ -1,4 +1,4 @@
-<!-- 08.9 Backup & updates: daily backups on the server, download a zip, purge photos, app version + update check. -->
+<!-- 08.9 Backup & updates: daily backups on the server, download a zip, app version + update check. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ApiError, get, patch, post, type Health } from '#lib/api/client.js';
@@ -7,7 +7,6 @@
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import LoadError from '#lib/settings/LoadError.svelte';
-	import PurgePhotos from '#lib/settings/PurgePhotos.svelte';
 	import SettingsTitle from '#lib/settings/SettingsTitle.svelte';
 	import Toggle from '#lib/settings/Toggle.svelte';
 	import { compareVersions, formatBytes } from '#lib/settings/logic.js';
@@ -17,7 +16,6 @@
 	const UPDATE_CMD = 'docker compose pull && docker compose up -d';
 
 	let backups = $state<Backup[] | null>(null);
-	let photos = $state<{ files: number; bytes: number } | null>(null);
 	let loadError = $state<string | null>(null);
 	let creating = $state(false);
 	let withPhotos = $state(false);
@@ -32,9 +30,8 @@
 	async function load() {
 		loadError = null;
 		try {
-			const [list, biz] = await Promise.all([get<{ rows: Backup[]; photos: { files: number; bytes: number } }>('/settings/backups'), get<BusinessSettings>('/settings/business')]);
+			const [list, biz] = await Promise.all([get<{ rows: Backup[] }>('/settings/backups'), get<BusinessSettings>('/settings/business')]);
 			backups = list.rows;
-			photos = list.photos;
 			autoCheck = biz.update_check;
 		} catch (err) {
 			loadError = err instanceof ApiError ? err.code : 'unknown';
@@ -154,14 +151,6 @@
 				</ul>
 			</details>
 		{/if}
-	</section>
-
-	<section class="s-card">
-		<div class="s-card-head"><Icon name="camera" size={16} /><h2>{t('settings.backup.photos_title')}</h2></div>
-		<div class="s-row wrap btn-row">
-			<span class="s-row-text"><span class="s-row-desc">{t('settings.backup.photos_text')}</span>{#if photos}<span class="s-row-desc">{t('settings.backup.photos_usage', { n: photos.files, size: formatBytes(photos.bytes, i18n.locale) })}</span>{/if}</span>
-			<PurgePhotos />
-		</div>
 	</section>
 
 	<section class="s-card">

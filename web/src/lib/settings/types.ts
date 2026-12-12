@@ -52,6 +52,8 @@ export type AdminRow = {
 	is_owner: boolean;
 	employee_id: number | null;
 	position: string | null;
+	/** RFC 3339; absent in old demo fixtures. */
+	admin_since?: string | null;
 };
 
 export type LogRow = {

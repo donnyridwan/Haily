@@ -29,7 +29,7 @@
 	h2 {
 		margin: 0;
 		font-size: 20px;
-		line-height: 28px;
+		line-height: 20px;
 		font-weight: var(--weight-medium);
 	}
 	p {

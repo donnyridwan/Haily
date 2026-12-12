@@ -25,7 +25,7 @@
 	<nav class="subnav hide-phone" aria-label={t('settings.menu')}>
 		{#each settingsSections as s (s.key)}
 			<a href={s.href} class="item" aria-current={section?.key === s.key ? 'page' : undefined}>
-				<Icon name={s.icon} size={16} />
+				<Icon name={s.icon} size={15} />
 				<span>{t(s.label)}</span>
 			</a>
 		{/each}

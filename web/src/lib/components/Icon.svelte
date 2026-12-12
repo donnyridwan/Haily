@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { icons, type IconName } from './icons.js';
+	import { Icon as Lucide } from '@lucide/svelte';
+	import { icons, legacyNodes, type IconName } from './icons.js';
 
 	let {
 		name,
@@ -13,18 +14,21 @@
 	} = $props();
 
 	const Component = $derived(icons[name]);
-	// Figma's ikon/key is Lucide's key mirrored (ring bottom-left).
-	const mirrored = $derived(name === 'key');
+	const node = $derived(legacyNodes[name]);
+	const attrs = $derived({
+		size,
+		strokeWidth: 1.75,
+		color: 'currentColor',
+		'aria-hidden': label ? undefined : ('true' as const),
+		'aria-label': label,
+		role: label ? 'img' : undefined,
+		class: 'icon',
+		focusable: 'false' as const
+	});
 </script>
 
-<Component
-	{size}
-	strokeWidth={1.75}
-	color="currentColor"
-	aria-hidden={label ? undefined : 'true'}
-	aria-label={label}
-	role={label ? 'img' : undefined}
-	class="icon"
-	style={mirrored ? 'transform: scaleX(-1)' : undefined}
-	focusable="false"
-/>
+{#if node}
+	<Lucide {...attrs} iconNode={node} />
+{:else}
+	<Component {...attrs} />
+{/if}

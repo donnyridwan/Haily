@@ -25,7 +25,6 @@
 		"logo_upload": "Upload",
 		"logo_remove": "Remove logo",
 		"timezone": "Time zone",
-		"timezone_help": "Clock-in times use the server clock in this time zone.",
 		"app_address": "App address",
 		"app_address_hint": "Set during installation. Must be HTTPS so phone camera and GPS work."
 	},
@@ -148,7 +147,8 @@
 		"granted": "{name} is now an Admin",
 		"revoked": "{name} is no longer an Admin",
 		"revoke_title": "Revoke Admin for {name}?",
-		"revoke_text": "{name} can no longer open the Admin menus. Their employee record stays."
+		"revoke_text": "{name} can no longer open the Admin menus. Their employee record stays.",
+		"col_since": "Since"
 	},
 	"activity": {
 		"subtitle": "Who changed what, and when. Entries can't be edited or deleted.",
@@ -210,8 +210,6 @@
 		"kind_daily": "Daily",
 		"kind_manual": "Manual",
 		"kind_migration": "Before an update",
-		"photos_title": "Clock-in photos",
-		"photos_text": "Clock-in selfies are deleted automatically after the storage period in Attendance rules. Delete them all now to free up server space.",
 		"version_title": "App version",
 		"installed": "Installed",
 		"checking": "Checking…",

@@ -58,7 +58,7 @@
 		<Button size="md" icon="edit" onclick={() => (writeOpen = true)}>{t('announcements.write')}</Button>
 	</div>
 {:else}
-	<table class="table ann hide-phone">
+	<table class="table cols ann hide-phone">
 		<thead>
 			<tr>
 				<th>{t('announcements.col_title')}</th>
@@ -120,27 +120,25 @@
 	.body {
 		color: var(--text-body);
 	}
-	.ann {
-		table-layout: fixed;
-	}
 	.ann td {
 		height: 60px;
 	}
+	/* Figma 07.1 column widths (text width + 16px gap). */
 	.aud {
-		width: 170px;
+		width: 166px;
 	}
 	.reads {
-		width: 160px;
+		width: 176px;
 	}
 	.when {
-		width: 190px;
+		width: 186px;
 	}
 	.act {
-		width: 52px;
+		width: 36px;
 		text-align: right;
 	}
-	.main {
-		max-width: 0;
+	.act .icon-btn {
+		margin: 0 -6px;
 	}
 	.t,
 	.preview {
@@ -182,7 +180,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 12px;
-		padding: 80px 20px;
+		/* Figma 07.3 sits 40px above centre. */
+		padding: 0 20px 80px;
 		text-align: center;
 	}
 	.tile {
@@ -192,7 +191,7 @@
 		height: 52px;
 		border-radius: 14px;
 		background: var(--bg-muted);
-		color: var(--icon-primary);
+		color: var(--icon-secondary);
 	}
 	.title {
 		margin: 0;

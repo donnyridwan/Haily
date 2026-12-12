@@ -673,6 +673,8 @@ struct AdminRow {
     is_owner: bool,
     employee_id: Option<i64>,
     position: Option<String>,
+    /// When the user became Admin: the last grant in the log, else account creation (owner).
+    admin_since: Option<String>,
 }
 
 async fn list_admins(
@@ -682,7 +684,11 @@ async fn list_admins(
     // Admins first, then active employees who could be made admin.
     Ok(Json(
         sqlx::query_as::<_, AdminRow>(
-            "SELECT u.id, u.name, u.phone, u.email, u.is_admin, u.is_owner, e.id AS employee_id, e.position
+            "SELECT u.id, u.name, u.phone, u.email, u.is_admin, u.is_owner, e.id AS employee_id, e.position,
+                    CASE WHEN u.is_admin = 1 THEN COALESCE(
+                        (SELECT MAX(a.at) FROM activity_log a
+                         WHERE a.action = 'admin.granted' AND a.target_type = 'user' AND a.target_id = u.id),
+                        u.created_at) END AS admin_since
              FROM users u LEFT JOIN employees e ON e.user_id = u.id
              WHERE u.active = 1 AND (u.is_admin = 1 OR e.active = 1)
              ORDER BY u.is_admin DESC, u.is_owner DESC, u.name",

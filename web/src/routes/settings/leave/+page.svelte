@@ -190,7 +190,7 @@
 				{#if edit.id === null}
 					<label class="field">
 						<span class="label">{t('settings.leave.group')}</span>
-						<select class="select s-select" bind:value={edit.category}>
+						<select class="select" bind:value={edit.category}>
 							<option value="leave">{t('settings.leave.group_leave')}</option>
 							<option value="permit">{t('settings.leave.group_permit')}</option>
 							<option value="sick">{t('settings.leave.group_sick')}</option>

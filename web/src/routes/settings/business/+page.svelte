@@ -95,10 +95,9 @@
 		</div>
 		<label class="field">
 			<span class="label">{t('settings.business.timezone')}</span>
-			<select class="select s-select" bind:value={timezone}>
+			<select class="select" bind:value={timezone}>
 				{#each TIMEZONES as tz (tz)}<option value={tz}>{t(tzLabelKey(tz))}</option>{/each}
 			</select>
-			<span class="help">{t('settings.business.timezone_help')}</span>
 		</label>
 		<label class="field">
 			<span class="label">{t('settings.business.app_address')}</span>
@@ -124,10 +123,11 @@
 		flex: 1;
 		min-width: 0;
 		height: 36px;
+		padding: 0;
 		border: 0;
 		outline: none;
 		background: transparent;
-		color: var(--text-secondary);
+		color: var(--text-primary);
 		font: inherit;
 	}
 </style>

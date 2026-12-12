@@ -567,6 +567,17 @@ async fn owner_cannot_be_demoted_and_admins_can_be_granted() {
         StatusCode::OK
     );
     assert_eq!(app.get(&emp, "/employees").await.status, StatusCode::OK);
+    // "Since" column: set for every admin (grant time, or account creation for the owner).
+    let rows = app.get(&admin, "/settings/admins").await.json();
+    let since = |id: i64| {
+        rows.as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()["admin_since"]
+            .is_string()
+    };
+    assert!(since(owner_id) && since(uid));
 }
 
 #[tokio::test]

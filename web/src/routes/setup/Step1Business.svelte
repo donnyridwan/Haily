@@ -31,7 +31,7 @@
 	</div>
 	<label class="field">
 		<span class="label">{t('setup.timezone')}</span>
-		<select class="select s-select" bind:value={draft.timezone}>
+		<select class="select" bind:value={draft.timezone}>
 			{#each TIMEZONES as tz (tz)}<option value={tz}>{t(tzLabelKey(tz))}</option>{/each}
 		</select>
 		<span class="help">{t('setup.timezone_help')}</span>

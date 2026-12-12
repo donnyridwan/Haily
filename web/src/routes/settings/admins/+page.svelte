@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { ApiError, del, get, post } from '#lib/api/client.js';
 	import { Avatar, Badge, Button, Dialog, Icon, toast } from '#lib/components/index.js';
+	import { formatDate, isoDate } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import LoadError from '#lib/settings/LoadError.svelte';
@@ -90,9 +91,10 @@
 	<p class="hint">{t('common.loading')}</p>
 {:else}
 	<div class="s-card table-card">
-		<table class="table">
+		<table class="table cols">
+			<colgroup><col /><col class="w-role" /><col class="w-since" /><col class="w-act" /></colgroup>
 			<thead>
-				<tr><th>{t('settings.admins.col_name')}</th><th>{t('settings.admins.col_role')}</th><th class="right"><span class="sr-only">{t('settings.admins.col_actions')}</span></th></tr>
+				<tr><th>{t('settings.admins.col_name')}</th><th>{t('settings.admins.col_role')}</th><th>{t('settings.admins.col_since')}</th><th class="right"><span class="sr-only">{t('settings.admins.col_actions')}</span></th></tr>
 			</thead>
 			<tbody>
 				{#each admins as r (r.id)}
@@ -101,14 +103,15 @@
 							<span class="who">
 								<Avatar name={r.name} size={24} />
 								<span class="who-text">
-									<span>{r.name}</span>
-									{#if sub(r)}<span class="small muted">{sub(r)}</span>{/if}
+									<span class="ellipsis">{r.name}</span>
+									{#if sub(r)}<span class="small muted ellipsis">{sub(r)}</span>{/if}
 								</span>
 							</span>
 						</td>
 						<td data-label={t('settings.admins.col_role')}>
 							<Badge tone="gray" label={r.is_owner ? t('settings.admins.role_owner') : t('settings.admins.role_admin')} />
 						</td>
+						<td data-label={t('settings.admins.col_since')}>{r.admin_since ? formatDate(isoDate(new Date(r.admin_since), session.tz)) : '–'}</td>
 						<td class="right" class:hide-phone={r.is_owner}>
 							{#if r.is_owner}
 								<span class="tertiary" aria-label={t('settings.admins.owner_locked')}>–</span>
@@ -131,7 +134,7 @@
 		<form id="grant-form" class="stack" onsubmit={grant}>
 			<label class="field">
 				<span class="label">{t('settings.admins.pick_label')}</span>
-				<select class="select s-select" bind:value={picked} required>
+				<select class="select" bind:value={picked} required>
 					<option value={null} disabled>{t('settings.admins.pick_placeholder')}</option>
 					{#each candidates as c (c.id)}<option value={c.id}>{c.position ? `${c.name} · ${c.position}` : c.name}</option>{/each}
 				</select>
@@ -157,7 +160,25 @@
 
 <style>
 	.table-card {
+		max-width: 720px;
 		overflow: hidden;
+	}
+	.table-card + :global(.s-note) {
+		max-width: 720px;
+	}
+	.w-role {
+		width: 166px;
+	}
+	.w-since {
+		width: 130px;
+	}
+	.w-act {
+		width: 136px;
+	}
+	@media (min-width: 761px) {
+		td {
+			height: 60px;
+		}
 	}
 	.who {
 		display: flex;
@@ -167,6 +188,8 @@
 	.who-text {
 		display: flex;
 		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
 	}
 	.right {
 		text-align: right;

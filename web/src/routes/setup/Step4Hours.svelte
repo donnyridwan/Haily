@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ApiError, get, patch, put } from '#lib/api/client.js';
-	import { Icon } from '#lib/components/index.js';
+	import { TimeInput } from '#lib/components/index.js';
 	import { formatHM, parseHM, toTimeInput } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
@@ -88,17 +88,11 @@
 		<div class="grid-2">
 			<label class="field">
 				<span class="label">{t('setup.start')}</span>
-				<span class="input time">
-					<Icon name="clock" size={15} />
-					<input type="time" value={toTimeInput(start)} required onchange={(e) => (start = parseHM(e.currentTarget.value) ?? start)} />
-				</span>
+				<TimeInput value={toTimeInput(start)} required onchange={(v) => (start = parseHM(v) ?? start)} />
 			</label>
 			<label class="field">
 				<span class="label">{t('setup.end')}</span>
-				<span class="input time">
-					<Icon name="clock" size={15} />
-					<input type="time" value={toTimeInput(end)} required onchange={(e) => (end = parseHM(e.currentTarget.value) ?? end)} />
-				</span>
+				<TimeInput value={toTimeInput(end)} required onchange={(v) => (end = parseHM(v) ?? end)} />
 			</label>
 		</div>
 		<div class="field">
@@ -147,25 +141,6 @@
 		border-color: var(--action-primary-bg);
 		background: var(--action-primary-bg);
 		color: var(--action-primary-text);
-	}
-	.time {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		color: var(--icon-secondary);
-	}
-	.time:focus-within {
-		border-color: var(--icon-primary);
-	}
-	.time input {
-		flex: 1;
-		min-width: 0;
-		height: 36px;
-		border: 0;
-		outline: none;
-		background: transparent;
-		color: var(--text-primary);
-		font: inherit;
 	}
 	.summary {
 		display: flex;

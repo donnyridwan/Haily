@@ -71,19 +71,19 @@
 		</div>
 		<div class="field">
 			<label class="label" for="ann-body">{t('announcements.f_body')}</label>
-			<textarea id="ann-body" class="textarea" rows="4" maxlength="5000" required bind:value={body} aria-invalid={!!fieldError('body')}></textarea>
+			<textarea id="ann-body" class="textarea body-input" rows="3" maxlength="5000" required bind:value={body} aria-invalid={!!fieldError('body')}></textarea>
 			{#if fieldError('body')}<span class="field-error">{fieldError('body')}</span>{/if}
 		</div>
 		<fieldset class="field audience">
 			<legend class="label">{t('announcements.f_audience')}</legend>
 			<label class="radio-card" class:selected={audience === 'all'}>
-				<input type="radio" name="audience" value="all" bind:group={audience} />
+				<input class="radio-dot" type="radio" name="audience" value="all" bind:group={audience} />
 				<span class="grow">{t('announcements.all_employees')}</span>
 				<span class="meta">{t('announcements.people', { n: everyone })}</span>
 			</label>
 			{#if locations.length > 0}
 				<label class="radio-card" class:selected={audience === 'location'}>
-					<input type="radio" name="audience" value="location" bind:group={audience} />
+					<input class="radio-dot" type="radio" name="audience" value="location" bind:group={audience} />
 					<span class="grow">{t('announcements.one_location')}</span>
 					<select
 						class="loc"
@@ -122,7 +122,6 @@
 					}}
 				/>
 			</div>
-			<span class="help">{t('announcements.file_help')}</span>
 			{#if fieldError('file')}<span class="field-error">{fieldError('file')}</span>{/if}
 		</div>
 		<div class="info">
@@ -165,11 +164,8 @@
 	.radio-card.selected {
 		border-color: var(--icon-primary);
 	}
-	.radio-card input {
-		width: 16px;
-		height: 16px;
-		margin: 0;
-		accent-color: var(--action-primary-bg);
+	.body-input {
+		min-height: 88px;
 	}
 	.grow {
 		flex: 1;
@@ -179,6 +175,7 @@
 		color: var(--text-secondary);
 	}
 	.loc {
+		appearance: none;
 		max-width: 220px;
 		border: 0;
 		background: transparent;

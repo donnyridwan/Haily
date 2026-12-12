@@ -41,7 +41,6 @@ import {
 	Image,
 	Inbox,
 	Info,
-	Key,
 	Layers,
 	Link,
 	Lock,
@@ -50,13 +49,15 @@ import {
 	Mail,
 	MapPin,
 	MapPinOff,
-	Megaphone,
 	MessageCircle,
 	Minus,
 	Monitor,
 	Moon,
 	Paperclip,
-	PencilLine,
+	Key,
+	Megaphone,
+	PenLine,
+	Trash,
 	Plus,
 	Receipt,
 	RefreshCw,
@@ -70,7 +71,6 @@ import {
 	Smartphone,
 	Sun,
 	Timer,
-	Trash,
 	TriangleExclamationPoint,
 	Upload,
 	User,
@@ -79,7 +79,26 @@ import {
 	Users,
 	Wallet,
 	X,
+	type LucideIconNode
 } from '@lucide/svelte';
+
+/** Figma uses Lucide's older shapes for these; Icon.svelte draws these nodes instead of the mapped component. */
+export const legacyNodes: Partial<Record<string, LucideIconNode[]>> = {
+	megaphone: [
+		['path', { d: 'm3 11 18-5v12L3 14v-3z' }],
+		['path', { d: 'M11.6 16.8a3 3 0 1 1-5.8-1.6' }]
+	],
+	key: [
+		['circle', { cx: '7.5', cy: '15.5', r: '5.5' }],
+		['path', { d: 'm21 2-9.6 9.6' }],
+		['path', { d: 'm15.5 7.5 3 3L22 7l-3-3' }]
+	],
+	trash: [
+		['path', { d: 'M3 6h18' }],
+		['path', { d: 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' }],
+		['path', { d: 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' }]
+	]
+};
 
 export const icons = {
 	home: House,
@@ -131,7 +150,7 @@ export const icons = {
 	flag: Flag,
 	folder: Folder,
 	trash: Trash,
-	edit: PencilLine,
+	edit: PenLine,
 	send: Send,
 	image: Image,
 	lock: Lock,

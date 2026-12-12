@@ -141,7 +141,7 @@
 		{#if locations.length > 1}
 			<label class="field">
 				<span class="label">{t('common.location')}</span>
-				<select class="select s-select" bind:value={locationId}>
+				<select class="select" bind:value={locationId}>
 					{#each locations as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
 				</select>
 			</label>

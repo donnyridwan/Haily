@@ -25,7 +25,6 @@
 		"logo_upload": "Unggah",
 		"logo_remove": "Hapus logo",
 		"timezone": "Zona waktu",
-		"timezone_help": "Jam absen memakai jam server sesuai zona ini.",
 		"app_address": "Alamat aplikasi",
 		"app_address_hint": "Diatur saat pemasangan. Harus HTTPS supaya kamera dan GPS di HP berfungsi."
 	},
@@ -148,7 +147,8 @@
 		"granted": "{name} sekarang Admin",
 		"revoked": "Admin {name} dicabut",
 		"revoke_title": "Cabut Admin {name}?",
-		"revoke_text": "{name} tidak bisa lagi membuka menu Admin. Data karyawannya tetap ada."
+		"revoke_text": "{name} tidak bisa lagi membuka menu Admin. Data karyawannya tetap ada.",
+		"col_since": "Sejak"
 	},
 	"activity": {
 		"subtitle": "Siapa mengubah apa dan kapan. Catatan tidak bisa diubah atau dihapus.",
@@ -210,8 +210,6 @@
 		"kind_daily": "Harian",
 		"kind_manual": "Manual",
 		"kind_migration": "Sebelum pembaruan",
-		"photos_title": "Foto absen",
-		"photos_text": "Selfie absen dihapus otomatis sesuai masa simpan di Aturan absen. Hapus semuanya sekarang untuk mengosongkan ruang server.",
 		"version_title": "Versi aplikasi",
 		"installed": "Terpasang",
 		"checking": "Memeriksa…",

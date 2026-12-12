@@ -80,7 +80,8 @@
 </script>
 
 <div class="loc-form">
-	<div class="grid-2">
+	<!-- Figma 08.3 stacks name and address in the dialog. -->
+	<div class:grid-2={variant === 'wizard'} class:loc-form={variant === 'dialog'}>
 		<label class="field">
 			<span class="label">{t('settings.location.name')}</span>
 			<input class="input" bind:value={value.name} required maxlength="80" aria-invalid={!!fieldError('name')} />

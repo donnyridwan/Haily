@@ -19,7 +19,7 @@
 	const photo = (r: DetailRow) => (r.has_photo ? `/api/v1/employees/${r.employee_id}/photo` : null);
 </script>
 
-<table class="table pay hide-phone">
+<table class="table cols pay hide-phone">
 	<colgroup><col class="w-name" /><col class="w-base" /><col class="w-allow" /><col class="w-ded" /><col class="w-take" /><col /><col class={draft ? 'w-more' : 'w-slip'} /></colgroup>
 	<thead>
 		<tr>
@@ -113,27 +113,14 @@
 </ul>
 
 <style>
-	/* Figma 06.2 / 06.5: text starts at the column start, 16px gap after it. */
-	.pay {
-		table-layout: fixed;
-	}
-	.pay th,
-	.pay td {
-		padding: 0 16px 0 0;
-	}
 	.pay td {
 		height: 52px;
 	}
 	.pay tfoot td {
 		height: 48px;
 	}
-	.pay th:first-child,
-	.pay td:first-child {
-		padding-left: 20px;
-	}
 	.pay th:last-child,
 	.pay td:last-child {
-		padding-right: 20px;
 		text-align: right;
 	}
 	.w-name {

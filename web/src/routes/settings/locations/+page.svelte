@@ -188,11 +188,13 @@
 		flex: 1;
 		margin: 0;
 		font-size: 16px;
+		line-height: 20px;
 		font-weight: var(--weight-medium);
 	}
 	.addr {
 		margin: 0;
 		font-size: var(--text-13);
+		line-height: var(--lh-13);
 		color: var(--text-secondary);
 	}
 	.meta {
@@ -200,6 +202,7 @@
 		flex-wrap: wrap;
 		gap: 14px;
 		font-size: var(--text-13);
+		line-height: var(--lh-13);
 		color: var(--text-body);
 	}
 	.meta span {

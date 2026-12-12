@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { t } from '#lib/i18n/index.svelte.js';
+	import Icon from './Icon.svelte';
 
 	type Pin = { lat: number; lng: number; tone?: 'blue' | 'green' | 'red' | 'yellow' };
 	let {
@@ -57,7 +58,7 @@
 	{#if radius}
 		{@const r = radius / metersPerPx}
 		<span class="radius" style:left="{width / 2 - r}px" style:top="{height / 2 - r}px" style:width="{r * 2}px" style:height="{r * 2}px"></span>
-		<span class="center"></span>
+		<span class="center"><Icon name="mapPin" size={16} /></span>
 	{/if}
 	{#each pins as pin, i (i)}
 		{@const pos = place(pin)}
@@ -84,19 +85,17 @@
 	.radius {
 		position: absolute;
 		border-radius: 50%;
-		border: 2px solid var(--accent-blue);
-		background: var(--status-blue-bg);
-		opacity: 0.6;
+		border: 1.5px dashed var(--accent-brand);
+		background: color-mix(in srgb, var(--accent-brand) 8%, transparent);
 	}
+	/* Work location: brand pin in the middle of the radius (Figma "Peta"). */
 	.center {
 		position: absolute;
 		left: 50%;
 		top: 50%;
-		width: 8px;
-		height: 8px;
-		margin: -4px 0 0 -4px;
-		border-radius: 50%;
-		background: var(--accent-blue);
+		display: grid;
+		margin: -8px 0 0 -8px;
+		color: var(--accent-brand);
 	}
 	.pin {
 		position: absolute;
