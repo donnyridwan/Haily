@@ -197,7 +197,10 @@
 		"camera_unavailable": "The front camera couldn't be opened.",
 		"camera_https": "The camera needs an HTTPS connection.",
 		"location_denied": "Location permission denied. Allow location to clock in.",
-		"location_unavailable": "Your location couldn't be read. Try somewhere open."
+		"location_unavailable": "Your location couldn't be read. Try somewhere open.",
+		"demo": {
+			"readonly": "This is a demo: changes are not saved. Install HAILY to use it for real."
+		}
 	},
 	"gallery": {
 		"title": "Base components",
@@ -333,5 +336,13 @@
 		"low_accuracy": "low GPS accuracy",
 		"mock": "fake location detected",
 		"no_location": "no location"
+	},
+	"demo": {
+		"title": "Demo",
+		"hint": "sample data, changes are not saved",
+		"view": "View as",
+		"admin": "Admin",
+		"employee": "Employee",
+		"no_download": "Downloads are not available in the demo. Install HAILY to try them."
 	}
 }

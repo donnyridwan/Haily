@@ -197,7 +197,10 @@
 		"camera_unavailable": "Kamera depan tidak bisa dibuka.",
 		"camera_https": "Kamera butuh koneksi HTTPS.",
 		"location_denied": "Izin lokasi ditolak. Izinkan lokasi untuk absen.",
-		"location_unavailable": "Lokasi tidak bisa dibaca. Coba di tempat terbuka."
+		"location_unavailable": "Lokasi tidak bisa dibaca. Coba di tempat terbuka.",
+		"demo": {
+			"readonly": "Ini demo: perubahan tidak disimpan. Pasang HAILY untuk memakainya sungguhan."
+		}
 	},
 	"gallery": {
 		"title": "Komponen dasar",
@@ -333,5 +336,13 @@
 		"low_accuracy": "GPS kurang akurat",
 		"mock": "lokasi palsu terdeteksi",
 		"no_location": "tanpa lokasi"
+	},
+	"demo": {
+		"title": "Demo",
+		"hint": "data contoh, perubahan tidak disimpan",
+		"view": "Lihat sebagai",
+		"admin": "Admin",
+		"employee": "Karyawan",
+		"no_download": "Unduhan tidak tersedia di demo. Pasang HAILY untuk mencobanya."
 	}
 }

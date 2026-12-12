@@ -3,6 +3,7 @@
 # Node / Svelte
 node_modules/
 /web/build/
+/web/build-demo/
 /web/.svelte-kit/
 # Android / Capacitor
 /mobile/android/.gradle/

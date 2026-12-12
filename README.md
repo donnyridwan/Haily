@@ -13,7 +13,10 @@ Gratis, sumber terbuka, dan datanya tetap di komputer usaha Anda.
   <img src="docs/images/phone-home.png" alt="Beranda karyawan di HP" width="25%">
 </p>
 
-*English summary at the [bottom of this page](#english).*
+**[▶ Coba demo](https://donnyridwan.github.io/Haily/)**: berjalan di browser dengan data contoh. Bisa dilihat
+sebagai Admin atau Karyawan, tapi perubahan tidak disimpan.
+
+*English summary at the [bottom of this page](#english). [Live demo](https://donnyridwan.github.io/Haily/) with sample data.*
 
 ## Fitur
 
@@ -117,6 +120,8 @@ Variabel lingkungan server: `HAILY_DATA_DIR` (bawaan `./data`), `HAILY_HOST` (`0
 Dokumen rancangan: [PRD](docs/prd.md), [rancangan teknis](docs/superpowers/specs/2026-12-10-haily-technical-design.md),
 [desain](docs/design/README.md). Aturan kode untuk kontributor ada di [CLAUDE.md](CLAUDE.md).
 Membangun image Docker sendiri: [deploy/README.md](deploy/README.md).
+Demo GitHub Pages: data contoh di `web/src/lib/demo/fixtures.json`, direkam ulang dengan
+[`tools/demo/record.mjs`](tools/demo/record.mjs) bila bentuk API berubah.
 
 <a id="english"></a>
 ## English
