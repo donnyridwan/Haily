@@ -376,7 +376,9 @@ async fn clock(
     let rel = s.now_min + if day == DayChoice::Yesterday { DAY } else { 0 };
     let now_s = fmt_ts(s.now);
     let mut tx = state.db.begin().await?;
-    let id: i64 = if action == "in" {
+    // A double tap sends two requests that both pass `next_action`; the WHERE guards
+    // let only the first one write, so the second cannot overwrite its time or photo.
+    let id: Option<i64> = if action == "in" {
         let late = plan.schedule.map_or(0, |sc| {
             rules::late_minutes(sc, rel, s.biz.grace_minutes as i32)
         });
@@ -389,6 +391,7 @@ async fn clock(
                 in_at = excluded.in_at, in_photo = excluded.in_photo, in_lat = excluded.in_lat, in_lng = excluded.in_lng,
                 in_accuracy_m = excluded.in_accuracy_m, in_distance_m = excluded.in_distance_m, in_flags = excluded.in_flags,
                 late_minutes = excluded.late_minutes, unexcused = 0, updated_at = excluded.updated_at
+             WHERE attendance.in_at IS NULL
              RETURNING id",
         )
         .bind(emp.employee_id)
@@ -406,7 +409,7 @@ async fn clock(
         .bind(late)
         .bind(&now_s)
         .bind(&now_s)
-        .fetch_one(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?
     } else {
         let rec = match day {
@@ -422,9 +425,9 @@ async fn clock(
             _ => None,
         };
         let early = sched.map_or(0, |sc| rules::early_minutes(sc, rel));
-        sqlx::query(
+        let r = sqlx::query(
             "UPDATE attendance SET out_at = ?, out_photo = ?, out_lat = ?, out_lng = ?, out_accuracy_m = ?,
-                out_distance_m = ?, out_flags = ?, early_minutes = ?, updated_at = ? WHERE id = ?",
+                out_distance_m = ?, out_flags = ?, early_minutes = ?, updated_at = ? WHERE id = ? AND out_at IS NULL",
         )
         .bind(&now_s)
         .bind(&photo)
@@ -438,7 +441,15 @@ async fn clock(
         .bind(rec.id)
         .execute(&mut *tx)
         .await?;
-        rec.id
+        (r.rows_affected() == 1).then_some(rec.id)
+    };
+    let Some(id) = id else {
+        files::remove(&state.photos_dir(), photo.as_deref()).await;
+        return Err(ApiError::conflict(if action == "in" {
+            "attendance.already_clocked_in"
+        } else {
+            "attendance.already_clocked_out"
+        }));
     };
     if !flags.is_empty() {
         activity::notify_admins(

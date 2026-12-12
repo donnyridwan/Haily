@@ -111,7 +111,8 @@
 			"duplicate": "Data ini sudah ada."
 		},
 		"admin": {
-			"owner_cannot_be_revoked": "Pemilik usaha tidak bisa dicabut dari Admin."
+			"owner_cannot_be_revoked": "Pemilik usaha tidak bisa dicabut dari Admin.",
+			"owner_only_link": "Hanya pemilik usaha yang bisa membuat tautan kata sandi untuk Admin lain."
 		},
 		"attendance": {
 			"already_clocked_in": "Kamu sudah absen masuk hari ini.",

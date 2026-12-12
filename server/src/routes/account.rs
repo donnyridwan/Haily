@@ -406,14 +406,23 @@ async fn create_link(
         "reset" => "reset",
         _ => return Err(ApiError::invalid("kind")),
     };
-    let target: Option<(i64, Option<String>)> =
-        sqlx::query_as("SELECT active, password_hash FROM users WHERE id = ?")
-            .bind(user_id)
-            .fetch_optional(&state.db)
-            .await?;
-    let (active, hash) = target.ok_or_else(ApiError::not_found)?;
+    let target: Option<(i64, Option<String>, bool)> = sqlx::query_as(
+        "SELECT active, password_hash, is_admin OR is_owner FROM users WHERE id = ?",
+    )
+    .bind(user_id)
+    .fetch_optional(&state.db)
+    .await?;
+    let (active, hash, privileged) = target.ok_or_else(ApiError::not_found)?;
     if active == 0 {
         return Err(ApiError::conflict("employee.inactive"));
+    }
+    // A link sets a new password, so only the owner may make one for another admin
+    // or the owner; otherwise any admin could take over the owner's account.
+    if privileged && !admin.is_owner && user_id != admin.id {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "admin.owner_only_link",
+        ));
     }
     // An invite is for accounts without a password; afterwards it is a reset.
     let kind = if kind == "invite" && hash.is_some() {

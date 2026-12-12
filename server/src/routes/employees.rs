@@ -622,13 +622,10 @@ async fn deactivate(
         .bind(id)
         .execute(&mut *tx)
         .await?;
-    // An admin who leaves keeps their admin account; everyone else is signed out.
-    let is_admin: bool = sqlx::query_scalar("SELECT is_admin FROM users WHERE id = ?")
-        .bind(user_id)
-        .fetch_one(&mut *tx)
-        .await?;
-    if !is_admin && !is_owner {
-        sqlx::query("UPDATE users SET active = 0 WHERE id = ?")
+    // Whoever leaves can no longer sign in, admins included (they also lose admin
+    // rights). Only the owner keeps the account, so the business is never locked out.
+    if !is_owner {
+        sqlx::query("UPDATE users SET active = 0, is_admin = 0 WHERE id = ?")
             .bind(user_id)
             .execute(&mut *tx)
             .await?;

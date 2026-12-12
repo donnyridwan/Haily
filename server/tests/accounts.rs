@@ -568,3 +568,81 @@ async fn owner_cannot_be_demoted_and_admins_can_be_granted() {
     );
     assert_eq!(app.get(&emp, "/employees").await.status, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn admins_cannot_take_over_other_admins_and_leavers_lose_access() {
+    let app = TestApp::new().await;
+    let (owner, loc) = app.setup_with_location().await;
+    let owner_id = app.get(&owner, "/session").await.json()["user"]["id"]
+        .as_i64()
+        .unwrap();
+    let user_of = |emp_id: i64| {
+        let (app, owner) = (&app, &owner);
+        async move {
+            app.get(owner, &format!("/employees/{emp_id}")).await.json()["user_id"]
+                .as_i64()
+                .unwrap()
+        }
+    };
+    let (sari_emp, sari) = app.add_employee(&owner, loc, "Sari", "081355556666").await;
+    let (joko_emp, joko) = app.add_employee(&owner, loc, "Joko", "081377778888").await;
+    let (dewi_emp, _) = app.add_employee(&owner, loc, "Dewi", "081399990000").await;
+    let (sari_id, joko_id, dewi_id) = (
+        user_of(sari_emp).await,
+        user_of(joko_emp).await,
+        user_of(dewi_emp).await,
+    );
+    for uid in [sari_id, joko_id] {
+        let r = app
+            .post(&owner, &format!("/settings/admins/{uid}"), json!({}))
+            .await;
+        assert_eq!(r.status, StatusCode::OK);
+    }
+    let link = |by: &Auth, uid: i64| {
+        let (app, by) = (&app, by.clone());
+        async move {
+            app.post(
+                &by,
+                &format!("/users/{uid}/links"),
+                json!({ "kind": "reset" }),
+            )
+            .await
+            .status
+        }
+    };
+    // A non-owner admin cannot make a password link for the owner or another admin...
+    assert_eq!(link(&sari, owner_id).await, StatusCode::FORBIDDEN);
+    assert_eq!(link(&sari, joko_id).await, StatusCode::FORBIDDEN);
+    // ...but can for themselves and for employees; the owner can for anyone.
+    assert_eq!(link(&sari, sari_id).await, StatusCode::OK);
+    assert_eq!(link(&sari, dewi_id).await, StatusCode::OK);
+    assert_eq!(link(&owner, joko_id).await, StatusCode::OK);
+
+    // An admin who leaves is signed out, cannot sign in, and is no longer admin.
+    let r = app
+        .post(
+            &owner,
+            &format!("/employees/{joko_emp}/deactivate"),
+            json!({ "reason": "Resign" }),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(
+        app.get(&joko, "/session").await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    let r = app
+        .post(
+            &Auth::default(),
+            "/auth/login",
+            json!({ "login": "081377778888", "password": "karyawan123" }),
+        )
+        .await;
+    assert_eq!(r.code(), "auth.account_inactive");
+    let is_admin: bool = sqlx::query_scalar("SELECT is_admin FROM users WHERE id = ?")
+        .bind(joko_id)
+        .fetch_one(&app.state.db)
+        .await
+        .unwrap();
+    assert!(!is_admin);
+}

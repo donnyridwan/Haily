@@ -111,7 +111,8 @@
 			"duplicate": "This already exists."
 		},
 		"admin": {
-			"owner_cannot_be_revoked": "The business owner can't be removed as Admin."
+			"owner_cannot_be_revoked": "The business owner can't be removed as Admin.",
+			"owner_only_link": "Only the business owner can create password links for other admins."
 		},
 		"attendance": {
 			"already_clocked_in": "You've already clocked in today.",

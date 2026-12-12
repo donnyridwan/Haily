@@ -76,6 +76,12 @@ install() {
 	elif ! grep -q '^TUNNEL_TOKEN=..*' .env; then
 		set_env COMPOSE_PROFILES ""
 	fi
+	# With a tunnel, plain HTTP stays on this machine; without one it serves the LAN.
+	if grep -q '^COMPOSE_PROFILES=tunnel' .env; then
+		set_env HAILY_BIND 127.0.0.1
+	else
+		set_env HAILY_BIND 0.0.0.0
+	fi
 
 	docker compose pull
 	docker compose up -d
@@ -83,7 +89,11 @@ install() {
 	port="$(grep '^HAILY_PORT=' .env | cut -d= -f2)"
 	say ""
 	say "HAILY berjalan."
-	say "  Jaringan lokal : http://$(lan_ip):${port:-8080}"
+	if grep -q '^HAILY_BIND=127.0.0.1' .env; then
+		say "  Server ini     : http://localhost:${port:-8080}"
+	else
+		say "  Jaringan lokal : http://$(lan_ip):${port:-8080}"
+	fi
 	grep -q '^COMPOSE_PROFILES=tunnel' .env && say "  Internet       : alamat Public Hostname tunnel Anda (HTTPS)"
 	say "Buka salah satu alamat di atas untuk memulai panduan setup."
 	say "Folder pemasangan: $DIR"

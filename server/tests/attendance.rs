@@ -485,3 +485,57 @@ async fn employee_can_explain_a_clock_in_and_admins_see_it() {
     let r = app.get(&admin, &format!("/attendance/records/{id}")).await;
     assert_eq!(r.json()["record"]["in_note"], "Antar barang ke gudang");
 }
+
+#[tokio::test]
+async fn a_double_tap_records_one_clock_in() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.clock.set(wib(0, 7, 55));
+    let first = clock(&app, &sari, "in", "-6.2", "106.8");
+    let second = clock(&app, &sari, "in", "-6.2", "106.8");
+    let (a, b) = tokio::join!(first, second);
+    let mut statuses = [a.status, b.status];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
+    // The losing request's selfie is not left behind.
+    let photos = walk(&app.state.photos_dir());
+    assert_eq!(photos, 1);
+
+    let (a, b) = tokio::join!(
+        clock(&app, &sari, "out", "-6.2", "106.8"),
+        clock(&app, &sari, "out", "-6.2", "106.8")
+    );
+    let mut statuses = [a.status, b.status];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
+    assert_eq!(walk(&app.state.photos_dir()), 2);
+}
+
+fn walk(dir: &std::path::Path) -> usize {
+    std::fs::read_dir(dir).map_or(0, |rd| {
+        rd.flatten()
+            .map(|e| {
+                if e.path().is_dir() {
+                    walk(&e.path())
+                } else {
+                    1
+                }
+            })
+            .sum()
+    })
+}
+
+#[tokio::test]
+async fn employees_cannot_open_each_others_selfies() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let (_, joko) = app.add_employee(&admin, loc, "Joko", "081377778888").await;
+    let r = clock(&app, &sari, "in", "-6.2", "106.8").await;
+    let id = r.json()["record"]["id"].as_i64().unwrap();
+    let path = format!("/attendance/records/{id}/photo/in");
+    assert_eq!(app.get(&joko, &path).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(app.get(&sari, &path).await.status, StatusCode::OK);
+    assert_eq!(app.get(&admin, &path).await.status, StatusCode::OK);
+}

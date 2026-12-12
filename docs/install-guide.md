@@ -54,7 +54,9 @@ sh install.sh
 Installer akan:
 
 1. memeriksa Docker,
-2. menanyakan token tunnel (tempel token dari langkah 2; kosongkan bila hanya untuk jaringan lokal),
+2. menanyakan token tunnel (tempel token dari langkah 2; kosongkan bila hanya untuk jaringan lokal).
+   Dengan tunnel, port 8080 hanya bisa dibuka dari komputer server itu sendiri, supaya tidak ada
+   akses HTTP tanpa enkripsi dari internet. Buka HAILY lewat alamat tunnel,
 3. menulis pengaturan ke `~/haily/.env`,
 4. mengunduh dan menjalankan HAILY,
 5. menampilkan alamat untuk membuka panduan setup.

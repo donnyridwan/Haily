@@ -219,8 +219,20 @@ impl Drop for SlotGuard {
 /// Re-encoding drops EXIF and any other metadata. Blocking: call from `spawn_blocking`.
 pub fn reencode_jpeg(bytes: &[u8], max_side: u32, quality: u8) -> Result<Vec<u8>, ApiError> {
     let _slot = image_slot();
-    let img = image::load_from_memory(bytes)
+    // A small file can claim huge dimensions; cap what one decode may allocate
+    // (a 50 MP phone photo needs about 150 MB) so a crafted upload cannot exhaust RAM.
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(10_000);
+    limits.max_image_height = Some(10_000);
+    limits.max_alloc = Some(200 * 1024 * 1024);
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
         .map_err(|_| ApiError::validation("file", "upload.bad_image"))?;
+    reader.limits(limits);
+    let img = reader.decode().map_err(|e| match e {
+        image::ImageError::Limits(_) => ApiError::validation("file", "upload.too_large"),
+        _ => ApiError::validation("file", "upload.bad_image"),
+    })?;
     let img = if img.width() > max_side || img.height() > max_side {
         img.resize(max_side, max_side, image::imageops::FilterType::Triangle)
     } else {
@@ -270,5 +282,17 @@ mod tests {
         assert_eq!(sniff(&out), Some(Kind::Jpeg));
         let decoded = image::load_from_memory(&out).unwrap();
         assert_eq!((decoded.width(), decoded.height()), (720, 360));
+    }
+
+    #[test]
+    fn reencode_refuses_oversized_images() {
+        // A tiny file that decodes to 10 001 px wide is refused before allocating.
+        let img = image::GrayImage::new(10_001, 1);
+        let mut png = Vec::new();
+        image::DynamicImage::ImageLuma8(img)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        let err = reencode_jpeg(&png, 720, 80).unwrap_err();
+        assert_eq!(err.code, "upload.too_large");
     }
 }

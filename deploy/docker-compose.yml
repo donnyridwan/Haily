@@ -15,8 +15,9 @@ services:
     volumes:
       - haily-data:/data
     ports:
-      # Akses dari jaringan lokal (LAN). Dari internet lewat tunnel di bawah.
-      - "${HAILY_PORT:-8080}:8080"
+      # Akses langsung lewat HTTP. install.sh mengisi HAILY_BIND=127.0.0.1 bila tunnel
+      # dipakai, supaya port ini tidak terbuka ke internet (Docker melewati firewall ufw).
+      - "${HAILY_BIND:-0.0.0.0}:${HAILY_PORT:-8080}:8080"
 
   # Aktif bila COMPOSE_PROFILES=tunnel di .env (install.sh mengaturnya saat token diisi).
   cloudflared:

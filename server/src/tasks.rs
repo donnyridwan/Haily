@@ -8,28 +8,35 @@ pub fn spawn(state: AppState) {
         let mut tick = tokio::time::interval(std::time::Duration::from_secs(3600));
         loop {
             tick.tick().await;
-            if let Err(e) = hourly(&state).await {
-                tracing::warn!(error = %e.code, "background job failed");
-            }
+            hourly(&state).await;
         }
     });
 }
 
-pub async fn hourly(state: &AppState) -> crate::error::ApiResult<()> {
+/// Each job runs even when an earlier one fails (a failed backup on a full disk
+/// must not stop old photos from being deleted).
+pub async fn hourly(state: &AppState) {
     let now = crate::timeutil::fmt_ts(state.clock.now());
-    sqlx::query("DELETE FROM sessions WHERE expires_at < ?")
+    let sessions = sqlx::query("DELETE FROM sessions WHERE expires_at < ?")
         .bind(&now)
         .execute(&state.db)
-        .await?;
-    if let Some(p) = crate::routes::system::daily_backup(state).await? {
-        tracing::info!(path = %p.display(), "daily backup written");
+        .await;
+    report("session cleanup", sessions.map_err(Into::into));
+    match crate::routes::system::daily_backup(state).await {
+        Ok(Some(p)) => tracing::info!(path = %p.display(), "daily backup written"),
+        r => report("daily backup", r.map(|_| ())),
     }
-    contract_reminders(state).await?;
-    let removed = crate::routes::attendance::purge_photos(state).await?;
-    if removed > 0 {
-        tracing::info!(removed, "old attendance photos deleted");
+    report("contract reminders", contract_reminders(state).await);
+    match crate::routes::attendance::purge_photos(state).await {
+        Ok(removed) if removed > 0 => tracing::info!(removed, "old attendance photos deleted"),
+        r => report("photo retention", r.map(|_| ())),
     }
-    Ok(())
+}
+
+fn report<T>(job: &str, r: crate::error::ApiResult<T>) {
+    if let Err(e) = r {
+        tracing::warn!(job, error = %e.code, "background job failed");
+    }
 }
 
 /// Tell admins once, 30 days ahead, that a contract is ending.
