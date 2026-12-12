@@ -57,6 +57,8 @@
 	}
 	.grow {
 		flex: 1;
+		/* Pushes the button down on phone; on laptop Figma has 20px above it, not 2 × 14. */
+		margin-top: -8px;
 	}
 	.with-icon {
 		display: flex;

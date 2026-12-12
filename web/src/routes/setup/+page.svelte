@@ -226,10 +226,17 @@
 		flex-direction: column;
 		padding: 28px;
 		background-color: var(--bg-subtle);
-		background-image: radial-gradient(var(--border-default) 1px, transparent 1px);
-		background-size: 16px 16px;
-		background-position: 0 532px;
-		background-repeat: repeat-x;
+		/* Dot grid from y=532 down (Figma 01.x); the top layer covers it above that line. */
+		background-image:
+			linear-gradient(var(--bg-subtle) 532px, transparent 532px),
+			radial-gradient(var(--border-default) 1px, transparent 1px);
+		background-size:
+			100% 100%,
+			16px 16px;
+		background-position:
+			0 0,
+			0 532px;
+		background-repeat: no-repeat, repeat;
 		border-right: 1px solid var(--border-default);
 		overflow: hidden;
 	}
@@ -260,7 +267,7 @@
 	.intro h2 {
 		margin: 0;
 		font-size: 20px;
-		line-height: 28px;
+		line-height: 20px;
 		font-weight: var(--weight-medium);
 	}
 	.intro p {
@@ -396,7 +403,9 @@
 		flex: 1;
 		display: flex;
 		justify-content: center;
-		padding: 20px 24px 32px;
+		/* Figma 01.x: the form sits in the vertical middle; `safe` keeps tall steps from clipping. */
+		align-items: safe center;
+		padding: 32px 24px 12px;
 	}
 	.kolom {
 		width: 520px;
@@ -414,12 +423,14 @@
 		padding-bottom: 6px;
 		font-family: var(--font-mono);
 		font-size: var(--text-11);
+		line-height: 16px;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: var(--text-secondary);
 	}
 	.heading h1 {
-		margin: 0;
+		/* Figma gives the title a 20px box; the negative margin keeps that spacing with a real line height. */
+		margin: -7px 0;
 		font-size: var(--text-28);
 		line-height: var(--lh-28);
 		font-weight: var(--weight-medium);
@@ -427,6 +438,10 @@
 	.heading p {
 		margin: 0;
 		color: var(--text-secondary);
+	}
+	/* Figma 01.x: setup boxes are 40px, the rest of the app uses 38px. */
+	.kolom :global(:is(.input, .select)) {
+		min-height: 40px;
 	}
 	.kolom :global(.fields) {
 		display: flex;
@@ -462,6 +477,7 @@
 			width: 20px;
 		}
 		.isi {
+			align-items: flex-start;
 			padding: 8px 16px 24px;
 		}
 		.kolom {

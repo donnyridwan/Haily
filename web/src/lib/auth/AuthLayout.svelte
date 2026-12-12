@@ -87,14 +87,24 @@
 		gap: 6px;
 		color: var(--text-secondary);
 		font-size: var(--text-12);
+		line-height: var(--lh-12);
 		text-align: center;
 	}
 	.foot {
 		display: flex;
 		align-items: center;
 		gap: 6px;
+		margin: 0;
 		padding-top: 24px;
+		font-size: var(--text-12);
+		line-height: var(--lh-12);
 		text-align: center;
+	}
+	@media (min-width: 761px) {
+		/* Figma 01.1: sign-in boxes are 40px, the rest of the app uses 38px. */
+		.card :global(:is(.input, .select)) {
+			min-height: 40px;
+		}
 	}
 	@media (max-width: 760px) {
 		.auth {

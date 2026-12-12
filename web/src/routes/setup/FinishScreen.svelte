@@ -150,7 +150,8 @@
 		text-align: center;
 	}
 	h1 {
-		margin: 0;
+		/* Figma 01.8 gives the title a 20px box; the negative margin keeps that spacing. */
+		margin: -5px 0;
 		font-size: 22px;
 		line-height: 30px;
 		font-weight: var(--weight-medium);
