@@ -180,6 +180,9 @@
 	.search-text {
 		flex: 1;
 		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--text-secondary);
 		font-size: var(--text-14);
 		line-height: var(--lh-14);

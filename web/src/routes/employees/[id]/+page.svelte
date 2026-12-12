@@ -597,6 +597,7 @@
 		gap: 2px;
 	}
 	.stat {
+		white-space: nowrap;
 		font-size: var(--text-18);
 		line-height: var(--lh-18);
 		font-weight: var(--weight-medium);
