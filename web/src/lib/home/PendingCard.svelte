@@ -105,7 +105,7 @@
 	{/if}
 	{#snippet footer()}
 		<Button variant="secondary" size="md" onclick={() => (rejectOpen = false)}>{t('common.cancel')}</Button>
-		<Button variant="danger" size="md" icon="x" disabled={busy !== null} onclick={() => rejecting && decide(rejecting, false, note)}>
+		<Button variant="destructive" size="md" icon="x" disabled={busy !== null} onclick={() => rejecting && decide(rejecting, false, note)}>
 			{t('home.reject')}
 		</Button>
 	{/snippet}

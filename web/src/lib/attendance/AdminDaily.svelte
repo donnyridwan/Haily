@@ -247,14 +247,14 @@
 	<div class="filters">
 		<label class="chip">
 			<Icon name="circleDash" size={14} /><span class="sr">{t('attendance.filter.status')}</span>
-			<select class:set={!!filters.status} bind:value={filters.status} aria-label={t('attendance.filter.status')}>
+			<select class:ph={!filters.status} bind:value={filters.status} aria-label={t('attendance.filter.status')}>
 				<option value="">{t('attendance.filter.status')}</option>
 				{#each statuses as st (st)}<option value={st}>{t(dayStatus(st).key)}</option>{/each}
 			</select>
 		</label>
 		<label class="chip">
 			<Icon name="layers" size={14} />
-			<select class:set={!!filters.shift} bind:value={filters.shift} aria-label={t('attendance.filter.shift')}>
+			<select class:ph={!filters.shift} bind:value={filters.shift} aria-label={t('attendance.filter.shift')}>
 				<option value="">{t('attendance.filter.shift')}</option>
 				{#each shifts as [key, name] (key)}<option value={key}>{name}</option>{/each}
 			</select>
@@ -476,10 +476,6 @@
 		min-height: 52px;
 		padding: 8px 20px;
 		border-bottom: 1px solid var(--border-default);
-	}
-	.filters select:not(.set) {
-		font-weight: var(--weight-regular);
-		color: var(--text-body);
 	}
 	/* Column widths from Figma 04.1 (content + 16px gap). */
 	.w-shift {

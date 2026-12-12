@@ -84,7 +84,7 @@
 	}
 	.kv {
 		grid-template-columns: 110px 1fr;
-		gap: 6px 12px;
+		gap: 10px 16px;
 	}
 	hr {
 		width: 100%;
@@ -95,7 +95,7 @@
 	.section {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 14px;
 	}
 	.line {
 		display: flex;

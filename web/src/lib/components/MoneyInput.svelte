@@ -58,6 +58,5 @@
 		outline: none;
 		padding: 0 12px;
 		background: transparent;
-		font-family: var(--font-mono);
 	}
 </style>

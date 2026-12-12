@@ -183,11 +183,7 @@
 	const showDetail = $derived(laptop || urlId !== null);
 </script>
 
-<PageHeader title={t('nav.requests')} count={pendingTotal || undefined}>
-	{#if laptop}
-		<Button size="md" icon="plus" onclick={() => (createOpen = true)}>{t('requests.create')}</Button>
-	{/if}
-</PageHeader>
+<PageHeader title={t('nav.requests')} count={pendingTotal || undefined} />
 
 {#if showList}
 	<div class="toolbar">
@@ -204,16 +200,16 @@
 		<label class="chip">
 			<Icon name="layers" size={14} />
 			<span class="visually-hidden">{t('requests.filter_type')}</span>
-			<select bind:value={kind} aria-label={t('requests.filter_type')}>
-				<option value="">{t('requests.filter_type')}: {t('common.all')}</option>
+			<select class:ph={!kind} bind:value={kind} aria-label={t('requests.filter_type')}>
+				<option value="">{t('requests.filter_type')}</option>
 				{#each KINDS as k (k)}<option value={k}>{t(`request_kind.${k}`)}</option>{/each}
 			</select>
 		</label>
 		{#if locations.length > 1}
 			<label class="chip">
 				<Icon name="mapPin" size={14} />
-				<select bind:value={locationId} aria-label={t('common.location')}>
-					<option value="">{t('common.location')}: {t('common.all')}</option>
+				<select class:ph={locationId === ''} bind:value={locationId} aria-label={t('common.location')}>
+					<option value="">{t('common.location')}</option>
 					{#each locations as [id, name] (id)}<option value={id}>{name}</option>{/each}
 				</select>
 			</label>
@@ -224,8 +220,10 @@
 				{t('requests.filter_unpaid', { n: inbox.unpaid_reimbursements })}
 			</button>
 		{/if}
-		{#if !laptop}
-			<span class="spacer"></span>
+		<span class="spacer"></span>
+		{#if laptop}
+			<Button size="md" icon="plus" onclick={() => (createOpen = true)}>{t('requests.create')}</Button>
+		{:else}
 			<Button size="sm" icon="plus" onclick={() => (createOpen = true)} aria-label={t('requests.create')}>{t('requests.create_short')}</Button>
 		{/if}
 	</div>

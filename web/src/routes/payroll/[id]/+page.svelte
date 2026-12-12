@@ -111,7 +111,7 @@
 		});
 </script>
 
-<PageHeader title={data ? t('payroll.period_title', { period: periodName }) : t('payroll.title')} back="/payroll" crumb={t('payroll.title')} />
+<PageHeader title={data ? periodName : t('payroll.title')} back="/payroll" crumb={t('payroll.title')} />
 
 {#if error}
 	<div class="content"><p class="note" data-tone="red">{error}</p></div>

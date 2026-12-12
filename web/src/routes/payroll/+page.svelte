@@ -66,6 +66,7 @@
 		<Empty icon="wallet" title={t('payroll.empty_title')} text={t('payroll.empty_text')} />
 	{:else}
 		<table class="table periods">
+			<colgroup><col /><col class="w-status" /><col class="w-emp" /><col class="w-total" /><col class="w-pub" /><col class="w-act" /></colgroup>
 			<thead>
 				<tr>
 					<th>{t('payroll.col_period')}</th>
@@ -119,8 +120,39 @@
 	.body.muted {
 		color: var(--text-secondary);
 	}
+	/* Figma 06.1: text starts at the column start, 16px gap after it. */
+	.periods {
+		table-layout: fixed;
+	}
+	.periods th,
+	.periods td {
+		padding: 0 16px 0 0;
+	}
 	.periods td {
 		height: 52px;
+	}
+	.periods th:first-child,
+	.periods td:first-child {
+		padding-left: 20px;
+	}
+	.periods th:last-child,
+	.periods td:last-child {
+		padding-right: 20px;
+	}
+	.w-status {
+		width: 166px;
+	}
+	.w-emp {
+		width: 116px;
+	}
+	.w-total {
+		width: 176px;
+	}
+	.w-pub {
+		width: 216px;
+	}
+	.w-act {
+		width: 160px;
 	}
 	.periods th.num {
 		font-family: var(--font-sans);
@@ -138,7 +170,6 @@
 	}
 	.act {
 		text-align: right;
-		width: 140px;
 	}
 	.continue {
 		display: inline-flex;
@@ -164,10 +195,5 @@
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
-	}
-	@media (max-width: 760px) {
-		.act {
-			width: auto;
-		}
 	}
 </style>

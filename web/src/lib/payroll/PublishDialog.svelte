@@ -24,23 +24,25 @@
 </script>
 
 <Dialog bind:open width={480} title={t('payroll.publish_title', { period })} description={t('payroll.publish_text')}>
-	<div class="summary">
-		<div>
-			<span class="lbl">{t('payroll.col_employees')}</span>
-			<span class="val">{filled}</span>
+	<div class="stack">
+		<div class="summary">
+			<div>
+				<span class="lbl">{t('payroll.col_employees')}</span>
+				<span class="val sans">{filled}</span>
+			</div>
+			<div>
+				<span class="lbl">{t('payroll.total_paid')}</span>
+				<span class="val">{formatRupiah(total)}</span>
+			</div>
 		</div>
-		<div>
-			<span class="lbl">{t('payroll.total_paid')}</span>
-			<span class="val">{formatRupiah(total)}</span>
-		</div>
+		{#if unfilled.length}
+			<div class="note" data-tone="yellow">
+				<Icon name="triangle" size={15} />
+				<span>{t('payroll.publish_unfilled', { names: unfilled.join(', ') })}</span>
+			</div>
+		{/if}
+		<label class="check"><input type="checkbox" bind:checked={notify} />{t('payroll.publish_notify')}</label>
 	</div>
-	{#if unfilled.length}
-		<div class="note" data-tone="yellow">
-			<Icon name="triangle" size={15} />
-			<span>{t('payroll.publish_unfilled', { names: unfilled.join(', ') })}</span>
-		</div>
-	{/if}
-	<label class="check small"><input type="checkbox" bind:checked={notify} />{t('payroll.publish_notify')}</label>
 	{#snippet footer()}
 		<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
 		<Button size="md" icon="send" disabled={busy || filled === 0} onclick={() => onconfirm(notify)}>{t('payroll.publish_confirm', { n: filled })}</Button>
@@ -48,6 +50,16 @@
 </Dialog>
 
 <style>
+	/* Figma 06.4 spacing is tighter than the default dialog body. */
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.stack .note {
+		padding: 10px 12px;
+		gap: 8px;
+	}
 	.summary {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -65,10 +77,16 @@
 	}
 	.lbl {
 		font-size: var(--text-12);
+		line-height: var(--lh-12);
 		color: var(--text-secondary);
 	}
 	.val {
 		font-family: var(--font-mono);
 		font-size: 16px;
+		line-height: 16px;
+		color: var(--text-primary);
+	}
+	.val.sans {
+		font-family: var(--font-sans);
 	}
 </style>

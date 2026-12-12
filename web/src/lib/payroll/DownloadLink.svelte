@@ -16,7 +16,7 @@
 </script>
 
 <a {href} download class="dl {variant} {size}" class:full>
-	<Icon name="download" size={size === 'lg' ? 18 : 14} />
+	<Icon name="download" size={size === 'lg' ? 18 : 15} />
 	<span>{@render children()}</span>
 </a>
 
@@ -28,8 +28,8 @@
 		gap: 6px;
 		border: 1px solid transparent;
 		font-weight: var(--weight-medium);
-		font-size: var(--text-13);
-		line-height: var(--lh-13);
+		font-size: var(--text-14);
+		line-height: var(--lh-14);
 		white-space: nowrap;
 		text-decoration: none;
 		cursor: pointer;
@@ -43,7 +43,6 @@
 		height: 44px;
 		padding: 0 16px;
 		border-radius: var(--radius-button-lg);
-		font-size: var(--text-14);
 	}
 	.full {
 		width: 100%;

@@ -120,6 +120,7 @@
 	const fileLabel = $derived(
 		draft.kind === 'reimbursement' ? t('requests.form.receipt') : type?.category === 'sick' ? t('requests.form.doctor_note') : t('common.attachment')
 	);
+	const reasonFirst = $derived(draft.kind === 'leave' || draft.kind === 'permit');
 	const fileOptional = $derived(draft.kind !== 'reimbursement' && !type?.needs_attachment);
 </script>
 
@@ -129,7 +130,8 @@
 
 {#if draft.kind === 'leave' || draft.kind === 'permit'}
 	<div class="field">
-		{#if draft.kind === 'permit' && types.length > 1 && types.length <= 3}
+		<!-- Employee form (09.18) picks Sakit/Izin with segments; the admin dialog (05.5) uses a select. -->
+		{#if draft.kind === 'permit' && !forEmployee && types.length > 1 && types.length <= 3}
 			<span class="label" id="{uid}-type-label">{t('requests.form.type')}</span>
 			<Segments
 				label={t('requests.form.type')}
@@ -220,6 +222,16 @@
 	</div>
 {/if}
 
+<!-- Figma 05.5: leave and permit ask the reason before the attachment. -->
+{#snippet reasonField()}
+	<div class="field">
+		<label class="label" for="{uid}-reason">{draft.kind === 'overtime' || draft.kind === 'reimbursement' ? t('requests.form.description') : t('common.reason')}</label>
+		<textarea id="{uid}-reason" class="textarea" maxlength="1000" bind:value={draft.reason} aria-invalid={!!errFor('reason')}></textarea>
+		{@render fieldError(errFor('reason'))}
+	</div>
+{/snippet}
+{#if reasonFirst}{@render reasonField()}{/if}
+
 {#if draft.kind !== 'overtime'}
 	<div class="field">
 		<span class="label">
@@ -263,11 +275,7 @@
 	</div>
 {/if}
 
-<div class="field">
-	<label class="label" for="{uid}-reason">{draft.kind === 'overtime' || draft.kind === 'reimbursement' ? t('requests.form.description') : t('common.reason')}</label>
-	<textarea id="{uid}-reason" class="textarea" maxlength="1000" bind:value={draft.reason} aria-invalid={!!errFor('reason')}></textarea>
-	{@render fieldError(errFor('reason'))}
-</div>
+{#if !reasonFirst}{@render reasonField()}{/if}
 
 {#if draft.kind === 'overtime'}
 	<div class="note"><Icon name="info" size={15} /><span>{t('requests.form.overtime_note')}</span></div>

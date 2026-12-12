@@ -31,13 +31,12 @@
 	});
 </script>
 
-<Dialog bind:open width={520} title={t('payroll.slip_title', { name })}>
+<Dialog bind:open width={520} title={t('payroll.slip_title', { name })} description={slip ? sub : undefined}>
 	{#if error}
 		<p class="note" data-tone="red">{error}</p>
 	{:else if !slip}
 		<p class="hint">{t('common.loading')}</p>
 	{:else}
-		<p class="sub">{sub}</p>
 		<SlipView {slip} />
 	{/if}
 	{#snippet footer()}
@@ -48,11 +47,3 @@
 		{/if}
 	{/snippet}
 </Dialog>
-
-<style>
-	.sub {
-		margin: -4px 0 0;
-		color: var(--text-secondary);
-		font-size: var(--text-13);
-	}
-</style>

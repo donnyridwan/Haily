@@ -114,7 +114,6 @@
 						amount: row.notes.unpaid_reimbursement ? formatRupiah(row.notes.unpaid_reimbursement) : '–'
 					})}
 				</p>
-				<p class="hint">{t('payroll.notes_hint')}</p>
 			</section>
 		</form>
 	{/if}
@@ -149,11 +148,11 @@
 		gap: 8px;
 	}
 	.name {
-		flex: 1.3;
+		flex: 1;
 		min-width: 0;
 	}
 	.amount {
-		flex: 1;
+		flex: 0 1 170px;
 		min-width: 0;
 	}
 	.trash {
@@ -200,11 +199,6 @@
 		font-family: var(--font-mono);
 		font-size: 15px;
 	}
-	@media (max-width: 520px) {
-		.name {
-			flex: 1;
-		}
-	}
 	.ref {
 		display: flex;
 		flex-direction: column;
@@ -221,9 +215,5 @@
 		font-size: var(--text-13);
 		line-height: var(--lh-13);
 		color: var(--text-body);
-	}
-	.ref p.hint {
-		color: var(--text-secondary);
-		font-size: var(--text-12);
 	}
 </style>

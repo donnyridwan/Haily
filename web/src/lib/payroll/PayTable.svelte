@@ -20,6 +20,7 @@
 </script>
 
 <table class="table pay hide-phone">
+	<colgroup><col class="w-name" /><col class="w-base" /><col class="w-allow" /><col class="w-ded" /><col class="w-take" /><col /><col class={draft ? 'w-more' : 'w-slip'} /></colgroup>
 	<thead>
 		<tr>
 			<th class="name">{t('payroll.col_name')}</th>
@@ -44,10 +45,10 @@
 					<td class="num body">{formatAmount(sumLines(r.item.deductions))}</td>
 					<td class="num">{formatAmount(r.item.take_home)}</td>
 				{:else}
-					<td class="num unfilled">{t('payroll.not_filled')}</td>
-					<td class="num muted">–</td>
-					<td class="num muted">–</td>
-					<td class="num muted">–</td>
+					<td class="unfilled">{t('payroll.not_filled')}</td>
+					<td class="muted">–</td>
+					<td class="muted">–</td>
+					<td class="muted">–</td>
 				{/if}
 				<td class="notes">
 					<span class="n1">{n1}</span>
@@ -112,25 +113,57 @@
 </ul>
 
 <style>
+	/* Figma 06.2 / 06.5: text starts at the column start, 16px gap after it. */
+	.pay {
+		table-layout: fixed;
+	}
+	.pay th,
+	.pay td {
+		padding: 0 16px 0 0;
+	}
 	.pay td {
 		height: 52px;
+	}
+	.pay tfoot td {
+		height: 48px;
+	}
+	.pay th:first-child,
+	.pay td:first-child {
+		padding-left: 20px;
+	}
+	.pay th:last-child,
+	.pay td:last-child {
+		padding-right: 20px;
+		text-align: right;
+	}
+	.w-name {
+		width: 246px;
+	}
+	.w-base {
+		width: 116px;
+	}
+	.w-allow {
+		width: 106px;
+	}
+	.w-ded {
+		width: 100px;
+	}
+	.w-take {
+		width: 120px;
+	}
+	.w-more {
+		width: 36px;
+	}
+	.w-slip {
+		width: 90px;
 	}
 	.pay th.num {
 		font-family: var(--font-sans);
 		font-size: var(--text-14);
 	}
-	.pay th.name {
-		width: 210px;
-	}
 	.pay th.notes,
 	.pay td.notes {
 		padding-left: 56px;
-		width: 34%;
-	}
-	.pay th.action,
-	.pay td.action {
-		width: 70px;
-		text-align: right;
 	}
 	.total-label {
 		white-space: nowrap;
@@ -173,8 +206,12 @@
 		cursor: pointer;
 		border-radius: var(--radius-sm);
 		padding: 4px;
+		margin: -4px;
 		font-weight: var(--weight-medium);
 		font-size: var(--text-13);
+	}
+	.slip-btn {
+		gap: 8px;
 	}
 	.icon-btn {
 		color: var(--icon-secondary);

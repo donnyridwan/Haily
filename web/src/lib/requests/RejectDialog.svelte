@@ -64,7 +64,7 @@
 			</div>
 			<div class="actions hide-phone">
 				<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-				<Button variant="danger" size="md" icon="x" type="submit" disabled={busy || !note.trim()}>{t(`requests.${k}_submit`)}</Button>
+				<Button variant="destructive" size="md" icon="x" type="submit" disabled={busy || !note.trim()}>{t(`requests.${k}_submit`)}</Button>
 			</div>
 			<div class="stack-actions hide-laptop">
 				<Button size="lg" full type="submit" disabled={busy || !note.trim()}>{t(`requests.${k}_submit`)}</Button>
