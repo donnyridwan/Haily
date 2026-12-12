@@ -364,30 +364,6 @@
 	font-weight: var(--weight-medium);
 }
 
-/* Stat tiles */
-.tiles {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-	gap: 12px;
-}
-.tile {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	padding: 10px 12px;
-	border: 1px solid var(--border-default);
-	border-radius: var(--radius-md);
-	background: var(--bg-surface);
-	text-align: left;
-	color: inherit;
-	text-decoration: none;
-}
-.tile-value {
-	font-size: var(--text-24);
-	line-height: var(--lh-24);
-	font-weight: var(--weight-medium);
-}
-
 /* Phone pages (employee app) */
 .phone {
 	max-width: 480px;

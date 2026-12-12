@@ -345,6 +345,15 @@
 		border-bottom: 1px solid var(--border-default);
 	}
 	.tile {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 10px 12px;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		text-align: left;
+		color: inherit;
 		cursor: pointer;
 		font: inherit;
 	}
