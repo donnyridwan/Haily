@@ -1,9 +1,9 @@
 <!-- 04.3 Correct a day's clock-in/out times. A reason is required; it goes to the activity log. -->
 <script lang="ts">
 	import { ApiError, post } from '#lib/api/client.js';
-	import { Button, Dialog, toast } from '#lib/components/index.js';
-	import { formatClock, parseDate, toTimeInput } from '#lib/format.js';
-	import { formatDateLong, i18n, t, tError } from '#lib/i18n/index.svelte.js';
+	import { Button, Dialog, TimeInput, toast } from '#lib/components/index.js';
+	import { formatClock, formatDate, toTimeInput } from '#lib/format.js';
+	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { tsMinutes } from './clock.js';
 	import { hours } from './week.js';
 	import type { AttendanceRecord, Plan } from './types.js';
@@ -58,7 +58,7 @@
 	}
 </script>
 
-<Dialog bind:open title={target ? t('attendance.correct.title', { name: target.name }) : ''} width={480} description={target ? t('attendance.correct.sub', { date: formatDateLong(parseDate(target.date), 'UTC'), shift }) : undefined}>
+<Dialog bind:open title={target ? t('attendance.correct.title', { name: target.name }) : ''} width={480} description={target ? t('attendance.correct.sub', { date: formatDate(target.date, { weekday: 'long' }), shift }) : undefined}>
 	{#if target}
 		<form id="correct-form" class="form" onsubmit={save}>
 			<div class="recorded">
@@ -74,12 +74,12 @@
 			<div class="grid-2 times">
 				<label class="field">
 					<span class="label">{t('attendance.correct.in')}</span>
-					<input class="input" type="time" bind:value={inTime} aria-invalid={error?.field === 'in_time'} />
+					<TimeInput bind:value={inTime} invalid={error?.field === 'in_time'} />
 					{#if error?.field === 'in_time'}<span class="field-error">{tError(error.code)}</span>{/if}
 				</label>
 				<label class="field">
 					<span class="label">{t('attendance.correct.out')}</span>
-					<input class="input" type="time" bind:value={outTime} aria-invalid={error?.field === 'out_time'} />
+					<TimeInput bind:value={outTime} invalid={error?.field === 'out_time'} />
 					{#if error?.field === 'out_time'}<span class="field-error">{tError(error.code)}</span>{/if}
 				</label>
 			</div>

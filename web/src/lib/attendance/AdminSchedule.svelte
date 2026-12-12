@@ -56,6 +56,11 @@
 		return p.kind === 'shift' ? (p.shift_name ?? '') : t('attendance.schedule.default');
 	}
 
+	/** Legend shows whole hours short, as in Figma ("Pagi 08–17"). */
+	const pad = (m: number) => String(Math.floor(m / 60) % 24).padStart(2, '0');
+	const legendHours = (s: { start_min: number; end_min: number }) =>
+		s.start_min % 60 === 0 && s.end_min % 60 === 0 ? `${pad(s.start_min)}–${pad(s.end_min)}` : hours(s, i18n.locale);
+
 	function openPick(row: WeekRow, index: number) {
 		pick = { row, index };
 		pickOpen = true;
@@ -116,7 +121,7 @@
 	<LocationChip {locations} value={location} onchange={onlocation} />
 	<span class="spacer"></span>
 	{#each shifts as s (s.id)}
-		<span class="item"><span class="sw" style:background={swatch({ kind: 'shift', shift_id: s.id }, ids)}></span>{s.name} {hours(s, i18n.locale)}</span>
+		<span class="item"><span class="sw" style:background={swatch({ kind: 'shift', shift_id: s.id }, ids)}></span>{s.name} {legendHours(s)}</span>
 	{/each}
 	<span class="item"><span class="sw" style:background="var(--bg-muted)"></span>{t('attendance.schedule.off')}</span>
 </div>
@@ -143,6 +148,7 @@
 					{#each data.dates as d (d)}
 						<th><span class="day" class:today={d === todayIso}>{t(`weekday_short.${weekday(d)}`)} {Number(d.slice(8, 10))}</span></th>
 					{/each}
+					<th class="edge" aria-hidden="true"></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -169,6 +175,7 @@
 								</button>
 							</td>
 						{/each}
+						<td class="edge" aria-hidden="true"></td>
 					</tr>
 				{/each}
 			</tbody>
@@ -241,6 +248,11 @@
 	.scroll {
 		overflow-x: auto;
 	}
+	/* Figma 04.6: cells end 20px from the edge; row rules run full width. */
+	.grid .edge {
+		width: 16px;
+		padding: 0;
+	}
 	.grid {
 		width: 100%;
 		min-width: 900px;
@@ -260,7 +272,7 @@
 		border-bottom: 1px solid var(--border-subtle);
 	}
 	.name-col {
-		width: 200px;
+		width: 214px;
 		text-align: left;
 		padding-left: 20px !important;
 	}

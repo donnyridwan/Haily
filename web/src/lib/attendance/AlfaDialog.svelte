@@ -2,8 +2,8 @@
 <script lang="ts">
 	import { ApiError, post } from '#lib/api/client.js';
 	import { Button, Dialog, Icon, toast } from '#lib/components/index.js';
-	import { parseDate } from '#lib/format.js';
-	import { formatDateLong, t, tError } from '#lib/i18n/index.svelte.js';
+	import { formatDate } from '#lib/format.js';
+	import { t, tError } from '#lib/i18n/index.svelte.js';
 
 	export type AlfaTarget = { employee_id: number; name: string; date: string; unmark: boolean };
 
@@ -36,7 +36,7 @@
 			busy = false;
 		}
 	}
-	const date = $derived(target ? formatDateLong(parseDate(target.date), 'UTC') : '');
+	const date = $derived(target ? formatDate(target.date, { weekday: 'long' }) : '');
 </script>
 
 <Dialog bind:open title={target ? t(target.unmark ? 'attendance.alfa.unmark_title' : 'attendance.alfa.title', { name: target.name }) : ''} width={440} description={target ? t(target.unmark ? 'attendance.alfa.unmark_sub' : 'attendance.alfa.sub', { date }) : undefined}>
@@ -54,7 +54,7 @@
 	{/if}
 	{#snippet footer()}
 		<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-		<Button variant="danger" size="md" icon="flag" type="submit" form="alfa-form" disabled={busy}>
+		<Button variant="destructive" size="md" icon="flag" type="submit" form="alfa-form" disabled={busy}>
 			{t(target?.unmark ? 'attendance.alfa.unmark_confirm' : 'attendance.alfa.confirm')}
 		</Button>
 	{/snippet}

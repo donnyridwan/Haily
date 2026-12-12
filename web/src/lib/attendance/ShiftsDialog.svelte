@@ -1,7 +1,7 @@
 <!-- 04.7 Manage shifts: list, add, edit, delete. Overnight shifts (end before start) get a "Past midnight" badge. -->
 <script lang="ts">
 	import { ApiError, del, patch, post } from '#lib/api/client.js';
-	import { Badge, Button, Dialog, Icon, toast } from '#lib/components/index.js';
+	import { Badge, Button, Dialog, Icon, TimeInput, toast } from '#lib/components/index.js';
 	import { parseHM, toTimeInput } from '#lib/format.js';
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { hours, isOvernight, swatch } from './week.js';
@@ -80,7 +80,7 @@
 	});
 </script>
 
-<Dialog bind:open title={t('attendance.manage_shifts')} width={580} description={t('attendance.shifts.sub')}>
+<Dialog bind:open title={t('attendance.manage_shifts')} width={520} description={t('attendance.shifts.sub')}>
 	{#if shifts.length}
 		<ul class="card list shifts">
 			{#each shifts as s (s.id)}
@@ -114,11 +114,11 @@
 			</label>
 			<label class="field time">
 				<span class="label">{t('attendance.shifts.in')}</span>
-				<input class="input" type="time" bind:value={start} required aria-invalid={error?.field === 'start_min'} />
+				<TimeInput bind:value={start} required invalid={error?.field === 'start_min'} />
 			</label>
 			<label class="field time">
 				<span class="label">{t('attendance.shifts.out')}</span>
-				<input class="input" type="time" bind:value={end} required aria-invalid={error?.field === 'end_min'} />
+				<TimeInput bind:value={end} required invalid={error?.field === 'end_min'} />
 			</label>
 			<Button variant="secondary" size="md" icon={editing ? 'check' : 'plus'} type="submit" disabled={busy}>
 				{editing ? t('attendance.shifts.save') : t('attendance.shifts.add')}
@@ -177,7 +177,7 @@
 		min-width: 140px;
 	}
 	.time {
-		width: 124px;
+		width: 100px;
 	}
 	.add-row :global(.btn) {
 		height: 38px;

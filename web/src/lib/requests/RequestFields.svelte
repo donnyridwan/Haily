@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { upload, ApiError } from '#lib/api/client.js';
-	import { DateInput, Icon, MoneyInput } from '#lib/components/index.js';
+	import { DateInput, Icon, MoneyInput, TimeInput } from '#lib/components/index.js';
 	import { formatDuration, parseHM } from '#lib/format.js';
 	import { t, tError } from '#lib/i18n/index.svelte.js';
 	import Segments from './Segments.svelte';
@@ -182,11 +182,11 @@
 	<div class="two">
 		<div class="field">
 			<label class="label" for="{uid}-st">{t('requests.form.start')}</label>
-			<input id="{uid}-st" class="input" type="time" bind:value={draft.start_time} aria-invalid={!!errFor('start_time')} />
+			<TimeInput id="{uid}-st" bind:value={draft.start_time} invalid={!!errFor('start_time')} />
 		</div>
 		<div class="field">
 			<label class="label" for="{uid}-et">{t('requests.form.end')}</label>
-			<input id="{uid}-et" class="input" type="time" bind:value={draft.end_time} aria-invalid={!!errFor('end_time')} />
+			<TimeInput id="{uid}-et" bind:value={draft.end_time} invalid={!!errFor('end_time')} />
 		</div>
 	</div>
 	{@render fieldError(errFor('start_time', 'end_time'))}

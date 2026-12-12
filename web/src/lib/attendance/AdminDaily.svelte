@@ -1,5 +1,6 @@
 <!-- 04.1 Daily recap (10.5 on phone): counters, filters, needs-attention group first, detail panel, dialogs. -->
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import { ApiError, get, qs } from '#lib/api/client.js';
 	import { Avatar, Badge, Button, Empty, Icon, dayStatus } from '#lib/components/index.js';
 	import type { BadgeTone } from '#lib/components/Badge.svelte';
@@ -28,6 +29,9 @@
 	let error = $state<string | null>(null);
 	let filters = $state<Filters>({ tile: null, status: '', shift: '', corrected: false });
 	let menuFor = $state<number | null>(null);
+	let collapsed = $state<Record<string, boolean>>({});
+	// Laptop shows the record beside a narrow list (Figma 04.2); phone uses the side panel.
+	const wide = new MediaQuery('min-width: 761px');
 
 	let panelOpen = $state(false);
 	let panel = $state<PanelEntry | null>(null);
@@ -57,6 +61,8 @@
 
 	const current = $derived(data?.date ?? date ?? '');
 	const groups = $derived(data ? groupRows(data.rows, filters) : null);
+	const split = $derived(panelOpen && !!panel && wide.current);
+	const firstGroup = $derived(groups ? [groups.attention, groups.clockedIn, groups.other].findIndex((g) => g.length) : 0);
 	const statuses = $derived([...new Set((data?.rows ?? []).map((r) => r.status))]);
 	const shifts = $derived.by(() => {
 		const m = new Map<string, string>();
@@ -95,8 +101,8 @@
 		return s;
 	}
 
-	/** One-line summary for the phone list (10.5). */
-	function subText(e: PanelEntry): string {
+	/** One-line summary for the phone list (10.5); without the time for the split list (04.2). */
+	function subText(e: PanelEntry, withTime = true): string {
 		if (e.previous) return t('attendance.place.missing_out_prev');
 		const rec = e.record;
 		if (rec?.in_at) {
@@ -108,10 +114,10 @@
 					: ps === 'outside'
 						? t('attendance.place.outside', { distance: dist })
 						: t('attendance.place.ok', { place: e.row.location_name, distance: dist });
-			return `${formatClock(rec.in_at, tz)} · ${where}`;
+			return withTime ? `${formatClock(rec.in_at, tz)} · ${where}` : where;
 		}
 		const start = e.plan.schedule ? ` ${formatHM(e.plan.schedule.start_min)}` : '';
-		if (e.status === 'not_yet' || e.status === 'absent') return `${t('attendance.place.not_clocked')} · ${shiftName(e.plan)}${start}`;
+		if (e.status === 'not_yet' || e.status === 'absent') return withTime ? `${t('attendance.place.not_clocked')} · ${shiftName(e.plan)}${start}` : t('attendance.place.not_clocked');
 		return shiftName(e.plan);
 	}
 
@@ -137,7 +143,10 @@
 	}
 </script>
 
-<svelte:window onclick={(e) => menuFor !== null && !(e.target as HTMLElement).closest('.menu-wrap') && (menuFor = null)} />
+<svelte:window
+	onclick={(e) => menuFor !== null && !(e.target as HTMLElement).closest('.menu-wrap') && (menuFor = null)}
+	onkeydown={(e) => split && e.key === 'Escape' && !correctOpen && !alfaOpen && (panelOpen = false)}
+/>
 
 <ViewSwitch current="daily">
 	<StepNav
@@ -151,7 +160,7 @@
 		value={current}
 		onpick={onnav}
 	/>
-	<LocationChip {locations} value={location} onchange={onlocation} />
+	{#if !split}<LocationChip {locations} value={location} onchange={onlocation} />{/if}
 </ViewSwitch>
 
 {#if error}
@@ -164,6 +173,54 @@
 	<p class="content hint">{t('common.loading')}</p>
 {:else}
 	{@const s = data.summary}
+	{#if split && panel}
+		<div class="split">
+			<div class="split-list">
+				{#each [['attention', 'flag', groups.attention], ['clocked_in', 'circleCheck', groups.clockedIn], ['other', 'calendar', groups.other]] as const as [key, icon, rows], gi (key)}
+					{#if rows.length}
+						<div class="group-row split-group">
+							<button type="button" class="group-btn" aria-expanded={!collapsed[key]} onclick={() => (collapsed[key] = !collapsed[key])}>
+								<Icon name={collapsed[key] ? 'chevronRight' : 'chevronDown'} size={14} /><Icon name={icon} size={15} />{t(`attendance.group.${key}`)}<span class="group-count">{rows.length}</span>
+							</button>
+						</div>
+						{#if !collapsed[key]}
+							<table class="table mini">
+								{#if gi === firstGroup}
+									<thead>
+										<tr>
+											<th scope="col">{t('attendance.col.name')}</th>
+											<th scope="col" class="m-time">{t('attendance.col.in')}</th>
+											<th scope="col" class="m-status">{t('attendance.col.status')}</th>
+										</tr>
+									</thead>
+								{/if}
+								<tbody>
+									{#each rows as row (row.employee_id)}
+										{@const e = entryOf(row)}
+										{@const st = statusOf(e)}
+										<tr class="clickable" class:selected={panel.row.employee_id === row.employee_id} onclick={() => openPanel(row)}>
+											<td class="who">
+												<span class="row">
+													<Avatar name={row.name} src={row.has_photo ? `/api/v1/employees/${row.employee_id}/photo` : null} size={24} />
+													<span class="list-main">
+														<button type="button" class="name-btn ellipsis" aria-current={panel.row.employee_id === row.employee_id} onclick={(ev) => (ev.stopPropagation(), openPanel(row))}>{row.name}</button>
+														<span class="small muted ellipsis">{subText(e, false)}</span>
+													</span>
+												</span>
+											</td>
+											<td class="m-time"><span class:mono={!!e.record?.in_at} class:tertiary={!e.record?.in_at}>{e.record?.in_at ? formatClock(e.record.in_at, tz) : '–'}</span></td>
+											<td class="m-status"><Badge tone={st.tone} label={st.label} /></td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						{/if}
+					{/if}
+				{/each}
+			</div>
+			<RecordPanel inline entry={panel} {tz} today={data.today} {locations} oncorrect={() => panel && openCorrect(panel)} onalfa={(unmark) => panel && openAlfa(panel, unmark)} onclose={() => (panelOpen = false)} />
+		</div>
+	{:else}
 	<div class="counters">
 		<button type="button" class="tile" aria-pressed={filters.tile === 'clocked_in'} onclick={() => toggleTile('clocked_in')}>
 			<span class="t-label"><i data-tone="green"></i><span class="hide-phone">{t('attendance.tile.clocked_in')}</span><span class="hide-laptop">{t('attendance.tile.short_in')}</span></span>
@@ -190,14 +247,14 @@
 	<div class="filters">
 		<label class="chip">
 			<Icon name="circleDash" size={14} /><span class="sr">{t('attendance.filter.status')}</span>
-			<select bind:value={filters.status} aria-label={t('attendance.filter.status')}>
+			<select class:set={!!filters.status} bind:value={filters.status} aria-label={t('attendance.filter.status')}>
 				<option value="">{t('attendance.filter.status')}</option>
 				{#each statuses as st (st)}<option value={st}>{t(dayStatus(st).key)}</option>{/each}
 			</select>
 		</label>
 		<label class="chip">
 			<Icon name="layers" size={14} />
-			<select bind:value={filters.shift} aria-label={t('attendance.filter.shift')}>
+			<select class:set={!!filters.shift} bind:value={filters.shift} aria-label={t('attendance.filter.shift')}>
 				<option value="">{t('attendance.filter.shift')}</option>
 				{#each shifts as [key, name] (key)}<option value={key}>{name}</option>{/each}
 			</select>
@@ -239,23 +296,30 @@
 			{/each}
 		</div>
 		<table class="table daily hide-phone">
-			<thead>
-				<tr>
-					<th>{t('attendance.col.name')}</th>
-					<th class="w-shift">{t('attendance.col.shift')}</th>
-					<th class="w-time">{t('attendance.col.in')}</th>
-					<th class="w-time">{t('attendance.col.out')}</th>
-					<th class="w-place">{t('attendance.col.place')}</th>
-					<th class="w-status">{t('attendance.col.status')}</th>
-					<th class="w-act"><span class="sr">{t('attendance.col.actions')}</span></th>
-				</tr>
-			</thead>
-			{#each [['attention', 'flag', groups.attention], ['clocked_in', 'circleCheck', groups.clockedIn], ['other', 'calendar', groups.other]] as const as [key, icon, rows] (key)}
+			<colgroup><col /><col class="w-shift" /><col class="w-time" /><col class="w-time" /><col class="w-place" /><col class="w-status" /><col class="w-act" /></colgroup>
+			{#each [['attention', 'flag', groups.attention], ['clocked_in', 'circleCheck', groups.clockedIn], ['other', 'calendar', groups.other]] as const as [key, icon, rows], gi (key)}
 				{#if rows.length}
 					<tbody>
 						<tr class="group-row">
-							<td colspan="7"><span class="row"><Icon name={icon} size={15} />{t(`attendance.group.${key}`)}<span class="count">{rows.length}</span></span></td>
+							<td colspan="7">
+								<button type="button" class="group-btn" aria-expanded={!collapsed[key]} onclick={() => (collapsed[key] = !collapsed[key])}>
+									<Icon name={collapsed[key] ? 'chevronRight' : 'chevronDown'} size={14} /><Icon name={icon} size={15} />{t(`attendance.group.${key}`)}<span class="group-count">{rows.length}</span>
+								</button>
+							</td>
 						</tr>
+						<!-- Figma puts the column header under the first group's header. -->
+						{#if gi === firstGroup && !collapsed[key]}
+							<tr>
+								<th scope="col">{t('attendance.col.name')}</th>
+								<th scope="col">{t('attendance.col.shift')}</th>
+								<th scope="col">{t('attendance.col.in')}</th>
+								<th scope="col">{t('attendance.col.out')}</th>
+								<th scope="col">{t('attendance.col.place')}</th>
+								<th scope="col">{t('attendance.col.status')}</th>
+								<th scope="col" class="act"><span class="sr">{t('attendance.col.actions')}</span></th>
+							</tr>
+						{/if}
+						{#if !collapsed[key]}
 						{#each rows as row (row.employee_id)}
 							{@const e = entryOf(row)}
 							{@const rec = e.record}
@@ -284,7 +348,7 @@
 										{:else if ps === 'none'}
 											<Icon name="mapPinOff" size={14} />{t('attendance.place.none')}
 										{:else if row.status === 'not_yet' || row.status === 'absent'}
-											<span class="tertiary">{t('attendance.place.not_clocked')}</span>
+											<Icon name="mapPin" size={14} />{t('attendance.place.not_clocked')}
 										{:else}
 											<span class="tertiary">–</span>
 										{/if}
@@ -317,13 +381,16 @@
 								</td>
 							</tr>
 						{/each}
+						{/if}
 					</tbody>
 				{/if}
 			{/each}
 		</table>
 	{/if}
+	{/if}
 {/if}
 
+{#if !wide.current}
 <RecordPanel
 	bind:open={panelOpen}
 	entry={panel}
@@ -333,6 +400,7 @@
 	oncorrect={() => panel && openCorrect(panel)}
 	onalfa={(unmark) => panel && openAlfa(panel, unmark)}
 />
+{/if}
 <CorrectDialog bind:open={correctOpen} target={correctTarget} {tz} onsaved={load} />
 <AlfaDialog bind:open={alfaOpen} target={alfaTarget} onsaved={load} />
 
@@ -365,6 +433,7 @@
 		align-items: center;
 		gap: 6px;
 		font-size: var(--text-13);
+		line-height: 18px;
 		color: var(--text-secondary);
 	}
 	.t-label i {
@@ -391,10 +460,11 @@
 		align-items: baseline;
 		gap: 5px;
 		font-size: 20px;
-		font-weight: var(--weight-medium);
+		line-height: 20px;
 	}
 	.t-value small {
 		font-size: var(--text-12);
+		line-height: 16px;
 		font-weight: var(--weight-regular);
 		color: var(--text-secondary);
 	}
@@ -407,20 +477,58 @@
 		padding: 8px 20px;
 		border-bottom: 1px solid var(--border-default);
 	}
+	.filters select:not(.set) {
+		font-weight: var(--weight-regular);
+		color: var(--text-body);
+	}
+	/* Column widths from Figma 04.1 (content + 16px gap). */
 	.w-shift {
-		width: 130px;
+		width: 106px;
 	}
 	.w-time {
-		width: 70px;
+		width: 76px;
 	}
 	.w-place {
-		width: 220px;
+		width: 216px;
 	}
 	.w-status {
-		width: 190px;
+		width: 166px;
 	}
 	.w-act {
-		width: 40px;
+		width: 36px;
+	}
+	/* Figma columns: text at the column start, 16px gap after it. */
+	.daily {
+		table-layout: fixed;
+	}
+	.daily :is(th, td) {
+		padding-right: 16px;
+	}
+	.daily :is(th, td):not(:first-child) {
+		padding-left: 0;
+	}
+	.daily .act {
+		padding-right: 20px;
+	}
+	.group-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text-primary);
+		font: inherit;
+		font-weight: var(--weight-regular);
+		cursor: pointer;
+	}
+	.group-btn :global(svg) {
+		color: var(--icon-secondary);
+	}
+	.group-count {
+		font-weight: var(--weight-regular);
+		font-size: var(--text-13);
+		color: var(--text-secondary);
 	}
 	.who {
 		max-width: 0;
@@ -474,6 +582,7 @@
 		place-items: center;
 		width: 28px;
 		height: 28px;
+		margin: 0 -6px;
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: none;
@@ -523,6 +632,47 @@
 		height: 1px;
 		overflow: hidden;
 		clip: rect(0 0 0 0);
+	}
+	.split {
+		display: grid;
+		grid-template-columns: 400px minmax(0, 1fr);
+		min-height: calc(100vh - 106px);
+	}
+	.split-list {
+		border-right: 1px solid var(--border-default);
+	}
+	.split-group {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 20px;
+		background: var(--bg-muted);
+	}
+	.mini {
+		table-layout: fixed;
+	}
+	.mini td {
+		height: 56px;
+	}
+	.mini :is(th, td) {
+		padding-right: 16px;
+	}
+	.mini :is(th, td):not(:first-child) {
+		padding-left: 0;
+	}
+	.mini .m-time {
+		width: 66px;
+	}
+	.mini .m-status {
+		width: 140px;
+	}
+	.mini tr.selected td {
+		background: var(--bg-muted);
+	}
+	.mini .list-main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 	.phone-list {
 		padding: 4px 16px 16px;

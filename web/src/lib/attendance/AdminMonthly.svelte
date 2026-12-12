@@ -59,7 +59,7 @@
 			.format(new Date(`${current}-15T12:00:00Z`))
 			.replace('.', '');
 		const workDays = Math.max(0, ...(data?.rows ?? []).map((r) => r.counts.scheduled));
-		return t('attendance.monthly.period', { range: `1–${last} ${mon}`, n: workDays });
+		return t(current === thisMonth ? 'attendance.monthly.period_running' : 'attendance.monthly.period', { range: `1–${last} ${mon}`, n: workDays });
 	});
 	const exportUrl = $derived(`/api/v1/attendance/export${qs({ month: current, location_id: location, lang: i18n.locale })}`);
 </script>
@@ -76,7 +76,7 @@
 		value={current}
 		onpick={onnav}
 	/>
-	<a class="dl" href={exportUrl} download><Icon name="download" size={14} />{t('attendance.download')}</a>
+	<a class="dl" href={exportUrl} download><Icon name="download" size={15} />{t('attendance.download')}</a>
 </ViewSwitch>
 
 <div class="filters">
@@ -101,6 +101,7 @@
 	<Empty icon="users" title={t('attendance.monthly.empty')} />
 {:else}
 	<table class="table monthly">
+		<colgroup><col />{#each cols as c (c.key)}<col class="c-col" />{/each}</colgroup>
 		<thead>
 			<tr>
 				<th>{t('attendance.col.name')}</th>
@@ -138,12 +139,12 @@
 		align-items: center;
 		gap: 6px;
 		height: 32px;
-		padding: 0 12px;
+		padding: 0 11px 0 9px;
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-button);
 		background: var(--action-secondary-bg);
 		color: var(--action-secondary-text);
-		font-size: var(--text-13);
+		font-size: var(--text-14);
 		font-weight: var(--weight-medium);
 		text-decoration: none;
 		box-shadow: var(--shadow-xs);
@@ -161,9 +162,24 @@
 	.search-box {
 		width: 220px;
 	}
+	/* Figma 04.5: 86px centred number columns; the last one ends 20px from the edge. */
+	.monthly {
+		table-layout: fixed;
+	}
+	.c-col {
+		width: 86px;
+	}
+	.c-col:last-child {
+		width: 92px;
+	}
 	.c {
-		width: 80px;
+		padding-left: 0;
+		padding-right: 0;
 		text-align: center;
+		white-space: nowrap;
+	}
+	.c:last-child {
+		padding-right: 20px;
 	}
 	.mono {
 		font-family: var(--font-mono);

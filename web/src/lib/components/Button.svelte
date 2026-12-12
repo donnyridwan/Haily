@@ -1,6 +1,7 @@
 <!--
   Tombol (Figma 34:879). Primary = black main action, secondary = thin outline,
-  gray = helper tools (sort, filter), ghost = text only, danger = destructive.
+  gray = helper tools (sort, filter), ghost = text only, danger = destructive,
+  destructive = solid red confirm in a destructive dialog.
   Sizes: sm 28px, md 32px (laptop), lg 44px (phone).
 -->
 <script lang="ts">
@@ -9,7 +10,7 @@
 	import Icon from './Icon.svelte';
 	import type { IconName } from './icons.js';
 
-	type Variant = 'primary' | 'secondary' | 'gray' | 'ghost' | 'danger';
+	type Variant = 'primary' | 'secondary' | 'gray' | 'ghost' | 'danger' | 'destructive';
 	type Size = 'sm' | 'md' | 'lg';
 
 	let {
@@ -34,7 +35,7 @@
 		children?: Snippet;
 	} & HTMLButtonAttributes = $props();
 
-	const iconSize = $derived(size === 'lg' ? 18 : 14);
+	const iconSize = $derived(size === 'lg' ? 18 : size === 'md' ? 15 : 14);
 </script>
 
 {#snippet content()}
@@ -44,11 +45,11 @@
 {/snippet}
 
 {#if href && !disabled}
-	<a {href} class="btn {variant} {size}" class:full>
+	<a {href} class="btn {variant} {size}" class:full class:square={!children && !iconEnd}>
 		{@render content()}
 	</a>
 {:else}
-	<button {type} {disabled} class="btn {variant} {size}" class:full {...rest}>
+	<button {type} {disabled} class="btn {variant} {size}" class:full class:square={!children && !iconEnd} {...rest}>
 		{@render content()}
 	</button>
 {/if}
@@ -81,6 +82,11 @@
 	.full {
 		width: 100%;
 	}
+	/* Icon-only buttons are square in Figma. */
+	.btn.square {
+		padding: 0;
+		aspect-ratio: 1;
+	}
 
 	/* Sizes */
 	.sm {
@@ -88,10 +94,17 @@
 		padding: 0 10px;
 		border-radius: var(--radius-sm);
 	}
+	/* Figma screens: 14px medium label, 15px icon, 9/11px padding beside an icon. */
 	.md {
 		height: 32px;
 		padding: 0 12px;
 		border-radius: var(--radius-button);
+		font-size: var(--text-14);
+		line-height: var(--lh-14);
+		letter-spacing: var(--ls-14);
+	}
+	.md:not(.square):has(> :global(svg:first-child)) {
+		padding: 0 11px 0 9px;
 	}
 	.lg {
 		height: 44px;
@@ -144,6 +157,11 @@
 	}
 	.danger:hover:not(:disabled) {
 		background: var(--tint-red);
+	}
+	.destructive {
+		background: var(--status-red-text);
+		color: var(--text-inverse);
+		box-shadow: var(--shadow-xs);
 	}
 	/* On phone, gray and ghost labels are medium weight (Figma "HP" size). */
 	.lg.gray,

@@ -105,7 +105,8 @@
 		"map_in": "Titik absen masuk",
 		"no_record": "Belum ada absen di tanggal ini.",
 		"note_in": "Catatan masuk",
-		"note_out": "Catatan pulang"
+		"note_out": "Catatan pulang",
+		"map_label": "{distance} dari {place}"
 	},
 	"correct": {
 		"title": "Koreksi absen {name}",
@@ -145,7 +146,8 @@
 		"sick": "Sakit",
 		"total": "Total {n} karyawan",
 		"empty": "Belum ada karyawan aktif.",
-		"overtime": "Lembur"
+		"overtime": "Lembur",
+		"period_running": "{range} · {n} hari kerja berjalan"
 	},
 	"schedule": {
 		"employees": "Karyawan",

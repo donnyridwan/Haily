@@ -76,8 +76,7 @@
 		border-radius: var(--radius-button);
 		background: var(--action-secondary-bg);
 		color: var(--action-secondary-text);
-		font-size: var(--text-13);
-		font-weight: var(--weight-medium);
+		font-size: var(--text-14);
 		box-shadow: var(--shadow-xs);
 		white-space: nowrap;
 		cursor: pointer;

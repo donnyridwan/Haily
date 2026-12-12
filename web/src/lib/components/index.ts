@@ -19,3 +19,4 @@ export { toast } from './toast.svelte.js';
 export { dayStatus, requestTone } from './status.js';
 export { default as PasswordInput } from './PasswordInput.svelte';
 export { default as DateInput } from './DateInput.svelte';
+export { default as TimeInput } from './TimeInput.svelte';

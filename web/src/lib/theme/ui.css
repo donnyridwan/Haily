@@ -210,6 +210,7 @@
 .chip select {
 	/* Figma chips show no dropdown arrow; the whole chip is the control. */
 	appearance: none;
+	field-sizing: content;
 	padding: 0;
 	border: 0;
 	background: transparent;
@@ -337,6 +338,10 @@
 	font-size: var(--text-13);
 	line-height: var(--lh-13);
 }
+.note > svg {
+	flex: none;
+	margin-top: 1px;
+}
 .note[data-tone='yellow'] {
 	background: var(--status-yellow-bg);
 	color: var(--status-yellow-text);
@@ -357,7 +362,7 @@
 /* Tabs as segment buttons */
 .segments {
 	display: inline-flex;
-	gap: 4px;
+	gap: 8px;
 	flex-wrap: wrap;
 }
 .segment {

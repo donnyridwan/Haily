@@ -51,7 +51,7 @@
 	</form>
 	{#snippet footer()}
 		<Button variant="secondary" size="md" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-		<button type="submit" form="deactivate-form" class="danger-btn" disabled={busy}><Icon name="userX" size={15} />{t('employees.deactivate.confirm')}</button>
+		<Button variant="destructive" size="md" icon="userX" type="submit" form="deactivate-form" disabled={busy}>{t('employees.deactivate.confirm')}</Button>
 	{/snippet}
 </Dialog>
 
@@ -83,23 +83,5 @@
 	.opt {
 		font-weight: var(--weight-regular);
 		color: var(--text-secondary);
-	}
-	.danger-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		height: 32px;
-		padding: 0 11px 0 9px;
-		border: 0;
-		border-radius: var(--radius-button);
-		background: var(--status-red-text);
-		color: var(--text-inverse);
-		font-weight: var(--weight-medium);
-		box-shadow: var(--shadow-xs);
-		cursor: pointer;
-	}
-	.danger-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
 	}
 </style>
