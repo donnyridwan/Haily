@@ -95,9 +95,8 @@
 	{/if}
 </section>
 
-<Dialog bind:open={rejectOpen} width={440} title={rejecting ? t('home.reject_title', { name: rejecting.employee_name }) : ''}>
+<Dialog bind:open={rejectOpen} width={440} title={rejecting ? t('home.reject_title', { name: rejecting.employee_name }) : ''} description={rejecting ? requestTitle(rejecting) : undefined}>
 	{#if rejecting}
-		<p class="hint">{requestTitle(rejecting)}</p>
 		<div class="field">
 			<label class="label" for="reject-note">{t('home.reject_reason')} <span class="muted">{t('common.optional')}</span></label>
 			<textarea id="reject-note" class="textarea" maxlength="500" bind:value={note}></textarea>
@@ -215,8 +214,5 @@
 		margin: 0;
 		padding: 16px;
 		color: var(--text-secondary);
-	}
-	.hint {
-		margin: 0;
 	}
 </style>

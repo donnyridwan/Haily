@@ -233,7 +233,7 @@
 	</nav>
 
 	<div class="cols">
-		<div class="main-col">
+		<div class="main-col" class:fill={tab === 'data'}>
 			{#if tab === 'docs'}
 				{#if emp.active && contract && (contract.ended || contract.days <= 60)}
 					<p class="note" data-tone="yellow">
@@ -528,9 +528,9 @@
 		gap: 16px;
 		min-width: 0;
 	}
-	/* Both columns end on the same line, as in Figma 03.5. */
-	.main-col > :global(:last-child),
-	.side-col > :global(:last-child) {
+	/* Figma 03.5: the last card of each column reaches the bottom (data tab only on the left). */
+	.main-col.fill > :global(.card:last-child),
+	.side-col > :global(.card:last-child) {
 		flex: 1;
 	}
 	.note {

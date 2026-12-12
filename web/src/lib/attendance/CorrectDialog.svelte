@@ -58,10 +58,9 @@
 	}
 </script>
 
-<Dialog bind:open title={target ? t('attendance.correct.title', { name: target.name }) : ''} width={480}>
+<Dialog bind:open title={target ? t('attendance.correct.title', { name: target.name }) : ''} width={480} description={target ? t('attendance.correct.sub', { date: formatDateLong(parseDate(target.date), 'UTC'), shift }) : undefined}>
 	{#if target}
 		<form id="correct-form" class="form" onsubmit={save}>
-			<p class="hint sub">{t('attendance.correct.sub', { date: formatDateLong(parseDate(target.date), 'UTC'), shift })}</p>
 			<div class="recorded">
 				<div>
 					<span class="small muted">{t('attendance.correct.recorded_in')}</span>
@@ -111,9 +110,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-	.sub {
-		margin: -6px 0 0;
 	}
 	.recorded {
 		display: grid;

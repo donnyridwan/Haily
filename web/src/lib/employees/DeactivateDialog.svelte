@@ -32,9 +32,8 @@
 	}
 </script>
 
-<Dialog bind:open title={t('employees.deactivate.title', { name: employee?.name ?? '' })} width={460}>
+<Dialog bind:open title={t('employees.deactivate.title', { name: employee?.name ?? '' })} width={460} description={t('employees.deactivate.text', { name: firstName(employee?.name ?? '') })}>
 	<form id="deactivate-form" class="form" onsubmit={submit}>
-		<p class="hint">{t('employees.deactivate.text', { name: firstName(employee?.name ?? '') })}</p>
 		<ul class="list-c">
 			{#each ['c1', 'c2', 'c3'] as k (k)}
 				<li><Icon name="check" size={15} /><span>{t(`employees.deactivate.${k}`)}</span></li>
@@ -61,9 +60,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-	.hint {
-		margin: 0;
 	}
 	.list-c {
 		list-style: none;

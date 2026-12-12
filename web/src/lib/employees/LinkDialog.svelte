@@ -33,12 +33,11 @@
 	}
 </script>
 
-<Dialog bind:open title={invite ? t('employees.link.invite_title', { name }) : t('employees.link.reset_title')} width={480}>
+<Dialog bind:open title={invite ? t('employees.link.invite_title', { name }) : t('employees.link.reset_title')} width={480} description={link ? t(invite ? 'employees.link.invite_text' : 'employees.link.reset_text', { name: first }) : undefined}>
 	{#if link}
-		<p class="hint">{t(invite ? 'employees.link.invite_text' : 'employees.link.reset_text', { name: first })}</p>
 		<div class="link-row">
 			<Icon name={invite ? 'link' : 'key'} size={15} />
-			<span id="invite-url" class="url" aria-label={t('employees.link.url')}>{url}</span>
+			<span id="invite-url" class="url" aria-label={t('employees.link.url')}>{url.replace(/^https?:\/\//, '')}</span>
 			<Button variant="secondary" size="md" icon={copied ? 'check' : 'copy'} onclick={copy}>{copied ? t('common.copied') : t('common.copy')}</Button>
 		</div>
 		<a class="wa" href={waShareUrl(message)} target="_blank" rel="noopener noreferrer">
@@ -56,9 +55,6 @@
 </Dialog>
 
 <style>
-	.hint {
-		margin: 0;
-	}
 	.link-row {
 		display: flex;
 		align-items: center;

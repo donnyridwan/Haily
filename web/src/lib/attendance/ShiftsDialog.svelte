@@ -80,8 +80,7 @@
 	});
 </script>
 
-<Dialog bind:open title={t('attendance.manage_shifts')} width={580}>
-	<p class="hint sub">{t('attendance.shifts.sub')}</p>
+<Dialog bind:open title={t('attendance.manage_shifts')} width={580} description={t('attendance.shifts.sub')}>
 	{#if shifts.length}
 		<ul class="card list shifts">
 			{#each shifts as s (s.id)}
@@ -137,9 +136,6 @@
 </Dialog>
 
 <style>
-	.sub {
-		margin: -6px 0 0;
-	}
 	.shift {
 		display: flex;
 		align-items: center;

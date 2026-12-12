@@ -53,9 +53,8 @@
 	}
 </script>
 
-<Dialog bind:open title={t('employees.docs.upload')} width={500}>
+<Dialog bind:open title={t('employees.docs.upload')} width={500} description={t('employees.docs.dialog_text', { name: employee.name, first: firstName(employee.name) })}>
 	<form id="upload-doc" class="form" onsubmit={submit}>
-		<p class="hint">{t('employees.docs.dialog_text', { name: employee.name, first: firstName(employee.name) })}</p>
 		<input bind:this={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden onchange={(e) => pick(e.currentTarget.files?.[0])} />
 		<button
 			type="button"
@@ -114,9 +113,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-	.hint {
-		margin: 0;
 	}
 	.drop {
 		display: flex;

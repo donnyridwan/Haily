@@ -23,8 +23,7 @@
 	let notify = $state(true);
 </script>
 
-<Dialog bind:open width={480} title={t('payroll.publish_title', { period })}>
-	<p class="sub">{t('payroll.publish_text')}</p>
+<Dialog bind:open width={480} title={t('payroll.publish_title', { period })} description={t('payroll.publish_text')}>
 	<div class="summary">
 		<div>
 			<span class="lbl">{t('payroll.col_employees')}</span>
@@ -49,11 +48,6 @@
 </Dialog>
 
 <style>
-	.sub {
-		margin: -4px 0 0;
-		color: var(--text-secondary);
-		font-size: var(--text-13);
-	}
 	.summary {
 		display: grid;
 		grid-template-columns: 1fr 1fr;

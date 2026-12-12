@@ -51,9 +51,8 @@
 	}
 </script>
 
-<Dialog bind:open title={t('employees.warnings.dialog_title', { name: employee.name })} width={500}>
+<Dialog bind:open title={t('employees.warnings.dialog_title', { name: employee.name })} width={500} description={t('employees.warnings.dialog_text', { name: firstName(employee.name) })}>
 	<form id="issue-warning" class="form" onsubmit={submit} novalidate>
-		<p class="hint">{t('employees.warnings.dialog_text', { name: firstName(employee.name) })}</p>
 		<FormSegments label={t('employees.warnings.level_label')} options={[1, 2, 3].map((n) => ({ value: n, label: t('employees.warnings.level', { n }) }))} bind:value={level} />
 		<div class="two">
 			<label class="field">
@@ -97,9 +96,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-	.hint {
-		margin: 0;
 	}
 	.two {
 		display: grid;

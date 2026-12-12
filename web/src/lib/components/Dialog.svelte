@@ -9,6 +9,7 @@
 	let {
 		open = $bindable(false),
 		title,
+		description,
 		panel = false,
 		width,
 		children,
@@ -17,6 +18,8 @@
 	}: {
 		open?: boolean;
 		title: string;
+		/** One line under the title (Figma dialogs put the explanation in the header). */
+		description?: string;
 		/** Side panel instead of a centered dialog. */
 		panel?: boolean;
 		width?: number;
@@ -44,7 +47,10 @@
 		style:--w={width ? `${width}px` : undefined}
 	>
 		<header>
-			<h2>{title}</h2>
+			<div class="head-text">
+				<h2>{title}</h2>
+				{#if description}<p class="desc">{description}</p>{/if}
+			</div>
 			<button type="button" class="x" onclick={close} aria-label={t('common.close')}><Icon name="x" size={18} /></button>
 		</header>
 		<div class="body">{@render children()}</div>
@@ -87,23 +93,35 @@
 	}
 	header {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 10px;
-		min-height: 56px;
-		padding: 0 20px;
-		border-bottom: 1px solid var(--border-default);
+		padding: 20px 20px 0;
+	}
+	.head-text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
 	}
 	h2 {
-		flex: 1;
 		margin: 0;
-		font-size: var(--text-14);
+		font-size: 16px;
+		line-height: 20px;
 		font-weight: var(--weight-medium);
+	}
+	.desc {
+		margin: 0;
+		font-size: var(--text-13);
+		line-height: var(--lh-13);
+		color: var(--text-secondary);
 	}
 	.x {
 		display: grid;
 		place-items: center;
 		width: 32px;
 		height: 32px;
+		margin: -7px -7px 0 0;
 		border: 0;
 		background: none;
 		color: var(--icon-secondary);
@@ -111,12 +129,15 @@
 		border-radius: var(--radius-md);
 	}
 	.body {
-		padding: 20px;
+		padding: 16px 20px;
 		overflow: auto;
 		flex: 1;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
+	}
+	.body:last-child {
+		padding-bottom: 20px;
 	}
 	footer {
 		display: flex;
@@ -124,6 +145,22 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
+		padding: 0 20px 20px;
+	}
+	/* Side panel (Figma 03.3): 56px header and 64px footer, both with a rule. */
+	.panel header {
+		align-items: center;
+		min-height: 56px;
+		padding: 0 20px;
+		border-bottom: 1px solid var(--border-default);
+	}
+	.panel .x {
+		margin: 0 -7px 0 0;
+	}
+	.panel .body {
+		padding: 20px;
+	}
+	.panel footer {
 		box-sizing: border-box;
 		min-height: 64px;
 		padding: 12px 20px;

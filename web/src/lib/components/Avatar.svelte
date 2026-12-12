@@ -7,7 +7,7 @@
 	const tint = $derived(tints[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % tints.length]);
 </script>
 
-<span class="avatar" style:width="{size}px" style:height="{size}px" style:background="var({tint})" style:font-size="{Math.max(9, size * 0.38)}px">
+<span class="avatar" style:width="{size}px" style:height="{size}px" style:background="var({tint})" style:font-size="{Math.max(9, Math.min(size * 0.38, 10 + size * 0.1))}px">
 	{#if src}<img {src} alt="" />{:else}{initials(name)}{/if}
 </span>
 

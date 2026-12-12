@@ -39,10 +39,9 @@
 	const date = $derived(target ? formatDateLong(parseDate(target.date), 'UTC') : '');
 </script>
 
-<Dialog bind:open title={target ? t(target.unmark ? 'attendance.alfa.unmark_title' : 'attendance.alfa.title', { name: target.name }) : ''} width={440}>
+<Dialog bind:open title={target ? t(target.unmark ? 'attendance.alfa.unmark_title' : 'attendance.alfa.title', { name: target.name }) : ''} width={440} description={target ? t(target.unmark ? 'attendance.alfa.unmark_sub' : 'attendance.alfa.sub', { date }) : undefined}>
 	{#if target}
 		<form id="alfa-form" class="form" onsubmit={save}>
-			<p class="hint sub">{t(target.unmark ? 'attendance.alfa.unmark_sub' : 'attendance.alfa.sub', { date })}</p>
 			{#if !target.unmark}
 				<div class="note"><Icon name="info" size={16} /><span>{t('attendance.alfa.note')}</span></div>
 			{/if}
@@ -66,9 +65,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-	.sub {
-		margin: -6px 0 0;
 	}
 	.label .muted {
 		font-weight: var(--weight-regular);

@@ -13,6 +13,8 @@
 	} = $props();
 
 	const Component = $derived(icons[name]);
+	// Figma's ikon/key is Lucide's key mirrored (ring bottom-left).
+	const mirrored = $derived(name === 'key');
 </script>
 
 <Component
@@ -23,5 +25,6 @@
 	aria-label={label}
 	role={label ? 'img' : undefined}
 	class="icon"
+	style={mirrored ? 'transform: scaleX(-1)' : undefined}
 	focusable="false"
 />
