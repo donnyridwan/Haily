@@ -70,5 +70,9 @@
 	"policy_updated": {
 		"title": "Policy updated",
 		"sub": "{title}"
+	},
+	"survey_open": {
+		"title": "New survey",
+		"sub": "{title}"
 	}
 }

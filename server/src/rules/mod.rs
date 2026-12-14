@@ -3,3 +3,4 @@
 pub mod attendance;
 pub mod leave;
 pub mod payroll;
+pub mod survey;

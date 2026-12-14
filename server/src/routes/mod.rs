@@ -14,6 +14,7 @@ pub mod requests;
 pub mod schedule;
 pub mod settings;
 pub mod setup;
+pub mod surveys;
 pub mod system;
 
 use axum::extract::State;
@@ -41,6 +42,7 @@ pub fn router() -> Router<AppState> {
         .merge(payroll::router())
         .merge(info::router())
         .merge(policies::router())
+        .merge(surveys::router())
         .merge(system::router())
         .merge(app::router())
         .fallback(not_found)

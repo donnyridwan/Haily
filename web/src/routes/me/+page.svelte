@@ -1,5 +1,7 @@
 <!-- Employee home (09.03–09.05): server clock, today's shift, clock button, leave, latest request, announcements. -->
 <script lang="ts">
+	import type { MySurvey } from '#lib/surveys/types.js';
+	let surveys = $state<MySurvey[]>([]);
 	import { onMount } from 'svelte';
 	import { ApiError, get } from '#lib/api/client.js';
 	import { Badge, Button, Icon, dayStatus, requestTone } from '#lib/components/index.js';
@@ -74,6 +76,9 @@
 		get<{ rows: Announcement[]; unread: number }>('/announcements')
 			.then((r) => (news = r))
 			.catch(() => (news = null));
+		get<MySurvey[]>('/surveys')
+			.then((r) => (surveys = r.filter((x) => !x.answered)))
+			.catch(() => (surveys = []));
 		const stop = clock.start();
 		// Re-sync when the phone wakes up: timers pause in the background.
 		const onVisible = () => document.visibilityState === 'visible' && loadToday();
@@ -192,6 +197,18 @@
 			{/if}
 		</a>
 	</div>
+
+	{#each surveys as sv (sv.id)}
+		<a class="card survey" href="/me/surveys/{sv.id}">
+			<span class="sv-icon"><Icon name="message" size={16} /></span>
+			<span class="sv-main">
+				<span class="medium ellipsis">{t('surveys.card_title', { title: sv.title })}</span>
+				<span class="small muted">{t('surveys.card_sub', { n: sv.question_count })}</span>
+			</span>
+			<span class="small medium">{t('surveys.card_go')}</span>
+			<Icon name="chevronRight" size={14} />
+		</a>
+	{/each}
 
 	<div class="section-title">
 		<h2>{t('me_home.announcements')}</h2>
@@ -406,5 +423,29 @@
 	.pad {
 		margin: 0;
 		padding: 14px;
+	}
+	.survey {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 14px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.sv-icon {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		flex: none;
+		border-radius: var(--radius-sm);
+		background: var(--bg-muted);
+		color: var(--icon-secondary);
+	}
+	.sv-main {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
 	}
 </style>

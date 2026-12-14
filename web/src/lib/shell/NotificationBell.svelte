@@ -1,7 +1,7 @@
 <!-- Bell with unread dot; opens the notifications panel (Figma 02.3 / 09.29). -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Icon } from '#lib/components/index.js';
+	import { Icon, type IconName } from '#lib/components/index.js';
 	import { formatAge } from '#lib/format.js';
 	import { t } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
@@ -12,7 +12,7 @@
 	let all = $state(false);
 	const shown = $derived(all ? notifications.rows : notifications.rows.slice(0, 5));
 
-	const ICON: Record<string, 'inbox' | 'flag' | 'file' | 'circleCheck' | 'circleX' | 'megaphone' | 'clock' | 'wallet' | 'shield'> = {
+	const ICON: Record<string, IconName> = {
 		request_new: 'inbox',
 		request_on_behalf: 'inbox',
 		request_approved: 'circleCheck',
@@ -27,6 +27,7 @@
 		announcement: 'megaphone',
 		policy_new: 'file',
 		policy_updated: 'file',
+		survey_open: 'message',
 		payslip_published: 'wallet',
 		payslip_corrected: 'wallet',
 		admin_granted: 'shield'

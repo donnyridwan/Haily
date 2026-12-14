@@ -216,6 +216,16 @@
 		},
 		"asset": {
 			"returned_before_handed": "Tanggal kembali tidak bisa sebelum tanggal diserahkan."
+		},
+		"survey": {
+			"no_questions": "Tambahkan minimal satu pertanyaan.",
+			"choice_options": "Pertanyaan pilihan butuh 2–10 pilihan.",
+			"not_draft": "Survei yang sudah terbit tidak bisa diubah.",
+			"not_open": "Survei ini tidak sedang berjalan.",
+			"closed": "Survei ini sudah ditutup.",
+			"already_answered": "Kamu sudah menjawab survei ini.",
+			"answer_required": "Jawab dulu pertanyaan yang wajib.",
+			"invalid_answer": "Ada jawaban yang tidak valid."
 		}
 	},
 	"gallery": {
@@ -339,6 +349,13 @@
 			"created": "menerbitkan kebijakan",
 			"updated": "mengubah kebijakan",
 			"deleted": "menghapus kebijakan"
+		},
+		"survey": {
+			"created": "membuat survei",
+			"updated": "mengubah survei",
+			"deleted": "menghapus survei",
+			"opened": "menerbitkan survei",
+			"closed": "menutup survei"
 		}
 	},
 	"weekday": {

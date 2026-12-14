@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import PolicyTab from '#lib/policies/PolicyTab.svelte';
+	import SurveyTab from '#lib/surveys/SurveyTab.svelte';
 	import { get, ApiError } from '#lib/api/client.js';
 	import DetailDialog from '#lib/announcements/DetailDialog.svelte';
 	import type { Announcement } from '#lib/announcements/types.js';
@@ -21,7 +22,8 @@
 	let detailOpen = $state(false);
 	let selected = $state<Announcement | null>(null);
 	let policyWrite = $state(false);
-	const TABS = ['announcements', 'policies'] as const;
+	let surveyWrite = $state(false);
+	const TABS = ['announcements', 'policies', 'surveys'] as const;
 	const tab = $derived(TABS.find((x) => x === page.url.searchParams.get('tab')) ?? 'announcements');
 
 	async function load() {
@@ -51,10 +53,12 @@
 			<a class="segment" href={k === 'announcements' ? '/announcements' : `/announcements?tab=${k}`} aria-current={tab === k ? 'page' : undefined}>{t(`announcements.tab_${k}`)}</a>
 		{/each}
 	</nav>
-	<span class="body hide-phone">{t(tab === 'policies' ? 'policies.lead' : 'announcements.lead')}</span>
+	<span class="body hide-phone">{t(tab === 'policies' ? 'policies.lead' : tab === 'surveys' ? 'surveys.lead' : 'announcements.lead')}</span>
 	<span class="spacer"></span>
 	{#if tab === 'policies'}
 		<Button size="md" icon="edit" onclick={() => (policyWrite = true)}>{t('policies.write')}</Button>
+	{:else if tab === 'surveys'}
+		<Button size="md" icon="plus" onclick={() => (surveyWrite = true)}>{t('surveys.create')}</Button>
 	{:else}
 		<Button size="md" icon="edit" onclick={() => (writeOpen = true)}>{t('announcements.write')}</Button>
 	{/if}
@@ -62,6 +66,8 @@
 
 {#if tab === 'policies'}
 	<PolicyTab {locations} bind:writeOpen={policyWrite} />
+{:else if tab === 'surveys'}
+	<SurveyTab {locations} bind:writeOpen={surveyWrite} />
 {:else if error}
 	<div class="content"><p class="note" data-tone="red">{error}</p></div>
 {:else if !rows}

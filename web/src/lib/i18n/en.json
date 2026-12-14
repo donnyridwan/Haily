@@ -216,6 +216,16 @@
 		},
 		"asset": {
 			"returned_before_handed": "The return date cannot be before the hand-over date."
+		},
+		"survey": {
+			"no_questions": "Add at least one question.",
+			"choice_options": "A choice question needs 2–10 options.",
+			"not_draft": "A published survey cannot be changed.",
+			"not_open": "This survey is not open.",
+			"closed": "This survey is closed.",
+			"already_answered": "You have already answered this survey.",
+			"answer_required": "Answer the required questions first.",
+			"invalid_answer": "One of the answers is not valid."
 		}
 	},
 	"gallery": {
@@ -339,6 +349,13 @@
 			"created": "published a policy",
 			"updated": "changed a policy",
 			"deleted": "deleted a policy"
+		},
+		"survey": {
+			"created": "created a survey",
+			"updated": "changed a survey",
+			"deleted": "deleted a survey",
+			"opened": "published a survey",
+			"closed": "closed a survey"
 		}
 	},
 	"weekday": {
