@@ -78,7 +78,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { Button, ErrorMessage, Select, TabButtons, TextInput } from 'frappe-ui';
+import { Button, ErrorMessage, Select, TabButtons } from 'frappe-ui';
 import { get, patch, post, upload } from '#lib/api/client.js';
 import { Avatar, Icon, Modal, PasswordInput, toast, type IconName } from '#lib/components/index.js';
 import { errorOf, typeLabel } from '#lib/employees/labels.js';
