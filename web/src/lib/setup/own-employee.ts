@@ -3,8 +3,8 @@
  * location, so it is made once the first location exists (step 3 or later).
  */
 import { post } from '#lib/api/client.js';
-import { t } from '#lib/i18n/index.svelte.js';
-import { session } from '#lib/session.svelte.js';
+import { t } from '#lib/i18n/index.js';
+import { session } from '#lib/session.js';
 
 const KEY = 'haily.setup.also_employee';
 
