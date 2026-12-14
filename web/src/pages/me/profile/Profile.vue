@@ -2,22 +2,22 @@
 <template>
 	<PageHeader :title="t('profile.title')" />
 	<input ref="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="uploadPhoto" />
-	<div class="flex min-h-full flex-col gap-3 p-4">
+	<Page size="narrow" class="min-h-full">
 		<ErrorMessage v-if="loadError" :message="tError(loadError)" />
-		<div class="flex items-center gap-3">
+		<div class="flex items-center gap-4">
 			<button type="button" class="relative rounded-full" :aria-label="t('profile.photo_change')" @click="photoInput?.click()">
 				<Avatar :name="emp?.name ?? session.user?.name ?? ''" :src="photo" size="3xl" />
 				<span class="absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full border border-outline-gray-2 bg-surface-base text-ink-gray-5"><Icon name="camera" :size="11" /></span>
 			</button>
 			<div class="flex min-w-0 flex-col gap-0.5">
-				<span class="truncate text-lg-medium text-ink-gray-8">{{ emp?.name ?? session.user?.name }}</span>
-				<span v-if="emp" class="truncate text-sm text-ink-gray-5">{{ emp.position }} · {{ emp.location_name }}</span>
+				<span class="truncate text-xl-semibold text-ink-gray-9">{{ emp?.name ?? session.user?.name }}</span>
+				<span v-if="emp" class="truncate text-base text-ink-gray-5">{{ emp.position }} · {{ emp.location_name }}</span>
 			</div>
 		</div>
 
-		<ul class="divide-y divide-outline-gray-1 overflow-hidden rounded-lg border border-outline-gray-2">
+		<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
 			<li v-for="r in rows" :key="r.label">
-				<component :is="r.to ? RouterLink : 'button'" :to="r.to" :type="r.to ? undefined : 'button'" class="flex min-h-[50px] w-full items-center gap-3 px-3.5 text-left text-base text-ink-gray-8 hover:bg-surface-gray-2" @click="r.click?.()">
+				<component :is="r.to ? RouterLink : 'button'" :to="r.to" :type="r.to ? undefined : 'button'" class="-mx-2 flex min-h-[50px] w-[calc(100%+1rem)] items-center gap-3 rounded px-2 text-left text-base text-ink-gray-8 hover:bg-surface-gray-2" @click="r.click?.()">
 					<Icon :name="r.icon" :size="17" class="text-ink-gray-7" />
 					<span class="min-w-0 flex-1 truncate">{{ r.label }}</span>
 					<span v-if="r.meta" class="text-sm text-ink-gray-5">{{ r.meta }}</span>
@@ -26,39 +26,34 @@
 			</li>
 		</ul>
 
-		<section v-if="emp" class="flex flex-col gap-2.5 rounded-lg border border-outline-gray-2 bg-surface-base p-3.5">
-			<h2 class="text-base-medium text-ink-gray-8">{{ t('profile.personal') }}</h2>
-			<dl class="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-				<template v-for="[k, v] in personal" :key="k">
-					<dt class="text-ink-gray-5">{{ t(k) }}</dt>
-					<dd class="break-words text-ink-gray-8">{{ v }}</dd>
-				</template>
-			</dl>
+		<Section v-if="emp" :title="t('profile.personal')">
+			<Fields :items="personal" />
 			<p class="text-sm text-ink-gray-5">
 				{{ t('profile.wrong') }}
 				<RouterLink to="/me/profile/edit" class="inline-flex items-center gap-0.5 font-medium text-ink-blue-6">{{ t('profile.request_change') }}<Icon name="chevronRight" :size="12" /></RouterLink>
 			</p>
-		</section>
+		</Section>
 
-		<section class="flex flex-col gap-2.5 rounded-lg border border-outline-gray-2 bg-surface-base p-3.5">
-			<h2 class="text-base-medium text-ink-gray-8">{{ t('profile.settings') }}</h2>
-			<div class="flex min-h-9 items-center gap-3">
-				<Icon name="globe" :size="17" class="text-ink-gray-7" />
-				<span class="flex-1 text-base text-ink-gray-8">{{ t('language.label') }}</span>
-				<TabButtons :aria-label="t('language.label')" :options="[{ value: 'id', label: 'ID' }, { value: 'en', label: 'EN' }]" :model-value="i18n.locale" @update:model-value="(v) => setLocale(v as Locale)" />
+		<Section :title="t('profile.settings')">
+			<div class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+				<div class="flex min-h-[50px] items-center gap-3">
+					<Icon name="globe" :size="17" class="text-ink-gray-7" />
+					<span class="flex-1 text-base text-ink-gray-8">{{ t('language.label') }}</span>
+					<TabButtons :aria-label="t('language.label')" :options="[{ value: 'id', label: 'ID' }, { value: 'en', label: 'EN' }]" :model-value="i18n.locale" @update:model-value="(v) => setLocale(v as Locale)" />
+				</div>
+				<div class="flex min-h-[50px] items-center gap-3">
+					<Icon :name="theme.resolved === 'dark' ? 'moon' : 'sun'" :size="17" class="text-ink-gray-7" />
+					<span class="flex-1 text-base text-ink-gray-8">{{ t('theme.label') }}</span>
+					<Select class="w-32" :aria-label="t('theme.label')" :options="themes" :empty-text="t('common.no_results')" :model-value="theme.preference" @update:model-value="(v) => setTheme(v as ThemePreference)" />
+				</div>
 			</div>
-			<div class="flex min-h-9 items-center gap-3">
-				<Icon :name="theme.resolved === 'dark' ? 'moon' : 'sun'" :size="17" class="text-ink-gray-7" />
-				<span class="flex-1 text-base text-ink-gray-8">{{ t('theme.label') }}</span>
-				<Select class="w-32" :aria-label="t('theme.label')" :options="themes" :empty-text="t('common.no_results')" :model-value="theme.preference" @update:model-value="(v) => setTheme(v as ThemePreference)" />
-			</div>
-		</section>
+		</Section>
 
-		<span class="flex-1"></span>
-		<Button size="lg" class="w-full !text-ink-red-6" :label="t('profile.sign_out')" @click="signOut">
+		<span class="flex-1 md:hidden"></span>
+		<Button size="lg" class="w-full !text-ink-red-6 md:w-auto md:self-start" :label="t('profile.sign_out')" @click="signOut">
 			<template #prefix><Icon name="logout" :size="18" /></template>
 		</Button>
-	</div>
+	</Page>
 
 	<Modal v-model:open="pwOpen" :title="t('profile.change_password')" size="sm">
 		<form id="me-pw-form" class="flex flex-col gap-4" @submit.prevent="changePassword">
@@ -85,6 +80,7 @@ import { errorOf, typeLabel } from '#lib/employees/labels.js';
 import { formatPhone, latestContractEnd, maskAccount } from '#lib/employees/logic.js';
 import type { Asset, DocumentRow, EmployeeDetail, WarningRow } from '#lib/employees/types.js';
 import { formatDate } from '#lib/format.js';
+import { Fields, Page, Section } from '#lib/layout/index.js';
 import { i18n, t, tError, type Locale } from '#lib/i18n/index.js';
 import type { MyPolicy } from '#lib/policies/types.js';
 import { session } from '#lib/session.js';
@@ -152,15 +148,15 @@ const rows = computed<Row[]>(() => {
 	return list;
 });
 
-const personal = computed<[string, string][]>(() => {
+const personal = computed(() => {
 	const e = emp.value;
 	if (!e) return [];
 	return [
-		['profile.employee_no', e.employee_no || '–'],
-		['profile.join_date', formatDate(e.join_date)],
-		['profile.type', contractEnd.value ? t('profile.contract_until', { date: formatDate(contractEnd.value) }) : typeLabel(e.employment_type)],
-		['profile.phone', formatPhone(e.phone) || e.email || '–'],
-		['profile.bank', [e.bank_name, maskAccount(e.bank_account)].filter(Boolean).join(' ') || '–']
+		{ label: t('profile.employee_no'), value: e.employee_no },
+		{ label: t('profile.join_date'), value: formatDate(e.join_date) },
+		{ label: t('profile.type'), value: contractEnd.value ? t('profile.contract_until', { date: formatDate(contractEnd.value) }) : typeLabel(e.employment_type) },
+		{ label: t('profile.phone'), value: formatPhone(e.phone) || e.email },
+		{ label: t('profile.bank'), value: [e.bank_name, maskAccount(e.bank_account)].filter(Boolean).join(' ') }
 	];
 });
 

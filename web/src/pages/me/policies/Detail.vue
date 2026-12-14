@@ -1,10 +1,10 @@
 <!-- Employee · read a policy and confirm its current version. -->
 <template>
 	<PageHeader :title="t('policies.my_title')" back="/me/policies" :bell="false" />
-	<div class="flex min-h-full flex-col gap-3 p-4">
+	<Page size="narrow" class="min-h-full">
 		<ErrorMessage v-if="error" :message="tError(error)" />
 		<p v-else-if="!item" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-		<template v-else>
+		<article v-else class="flex flex-1 flex-col gap-3">
 			<h2 class="text-2xl-semibold text-ink-gray-8">{{ item.title }}</h2>
 			<p class="text-sm text-ink-gray-5">{{ t('policies.updated', { date: formatDate(isoDate(new Date(item.updated_at), session.tz)), v: item.version }) }}</p>
 			<hr class="border-outline-gray-1" />
@@ -14,16 +14,16 @@
 				<span class="min-w-0 flex-1 truncate">{{ item.attachment_name }}</span>
 				<Icon name="download" :size="16" class="text-ink-gray-5" />
 			</a>
-			<span class="flex-1"></span>
-			<p v-if="item.acked" class="flex items-center justify-center gap-1.5 text-sm text-ink-green-7">
+			<span class="flex-1 md:hidden"></span>
+			<p v-if="item.acked" class="flex items-center justify-center gap-1.5 text-sm md:justify-start text-ink-green-7">
 				<Icon name="circleCheck" :size="15" />{{ t('policies.confirmed') }}
 			</p>
 			<template v-else>
 				<p class="text-sm text-ink-gray-5">{{ t('policies.confirm_hint') }}</p>
-				<Button variant="solid" size="lg" class="w-full" :loading="busy" :label="t('policies.confirm')" @click="confirm" />
+				<Button variant="solid" size="lg" class="w-full md:w-auto md:self-start" :loading="busy" :label="t('policies.confirm')" @click="confirm" />
 			</template>
-		</template>
-	</div>
+		</article>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -35,6 +35,7 @@ import { useGet } from '#lib/api/useGet.js';
 import { Icon, toast } from '#lib/components/index.js';
 import { formatDate, isoDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import type { MyPolicy } from '#lib/policies/types.js';
 import { session } from '#lib/session.js';
 import { notifications } from '#lib/shell/notifications.js';
