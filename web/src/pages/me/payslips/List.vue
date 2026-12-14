@@ -1,14 +1,17 @@
 <!-- Employee · payslips, newest first; slips with an unread notification are marked new. -->
 <template>
 	<PageHeader :title="t('payslips.title')" />
-	<div class="flex min-h-full flex-1 flex-col gap-3 p-4">
+	<Page size="narrow">
 		<ErrorMessage v-if="error" :message="tError(error)" />
 		<p v-else-if="!slips" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-		<Empty v-else-if="!slips.length" class="my-auto" icon="wallet" :title="t('payslips.empty_title')" :text="t('payslips.empty_text')" />
+		<Empty v-else-if="!slips.length" class="py-16" icon="wallet" :title="t('payslips.empty_title')" :text="t('payslips.empty_text')" />
 		<template v-else>
-			<ul class="divide-y divide-outline-gray-1 overflow-hidden rounded-lg border border-outline-gray-2">
-				<li v-for="s in slips" :key="s.period_id" :class="{ 'bg-surface-gray-1': isNew(s) }">
-					<RouterLink :to="`/me/payslips/${s.period_id}`" class="flex min-h-[60px] items-center gap-2.5 px-3.5 py-2 hover:bg-surface-gray-2">
+			<ul class="divide-y divide-outline-gray-1">
+				<li v-for="s in slips" :key="s.period_id">
+					<RouterLink
+						:to="`/me/payslips/${s.period_id}`"
+						:class="['-mx-2 flex min-h-[60px] items-center gap-2.5 rounded px-2 py-2 hover:bg-surface-gray-2', isNew(s) && 'bg-surface-gray-1']"
+					>
 						<span class="grid size-8 flex-none place-items-center rounded bg-surface-gray-2 text-ink-gray-7"><Icon name="wallet" :size="15" /></span>
 						<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 							<span class="flex items-center gap-1.5 text-base-medium text-ink-gray-8">
@@ -24,7 +27,7 @@
 			</ul>
 			<p class="text-p-sm text-ink-gray-5">{{ t('payslips.footnote', { month: upcoming }) }}</p>
 		</template>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -35,6 +38,7 @@ import { useGet } from '#lib/api/useGet.js';
 import { Empty, Icon } from '#lib/components/index.js';
 import { formatDate, formatMonth, isoDate } from '#lib/format.js';
 import { formatRupiah, t, tError } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import type { MySlip } from '#lib/payroll/types.js';
 import { session } from '#lib/session.js';
 import { notifications } from '#lib/shell/notifications.js';

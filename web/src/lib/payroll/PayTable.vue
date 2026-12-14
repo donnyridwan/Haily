@@ -1,11 +1,13 @@
 <!--
-  Pay table of one period. Laptop: name, amounts, reference notes, totals row;
+  Pay table of one period, edge to edge. Laptop: name, amounts, reference notes, sticky totals row;
   phone: one card-like row per employee. Draft rows open the edit panel,
   published rows open the payslip preview.
 -->
 <template>
-	<div class="md:overflow-x-auto">
-		<List :columns="columns" class="list-row-px-3 md:min-w-[860px]">
+	<!-- Scrolls sideways only where 860px does not fit next to the sidebar; from xl the
+	     page scrolls, so the totals row can stick to the bottom. -->
+	<div class="md:max-xl:overflow-x-auto">
+		<List :columns="columns" class="list-row-px-4 md:min-w-[860px] md:list-row-px-5">
 			<ListHeader v-if="!viewport.phone">
 				<ListHeaderCell>{{ t('payroll.col_name') }}</ListHeaderCell>
 				<ListHeaderCell class="justify-end">{{ t('payroll.col_base') }}</ListHeaderCell>
@@ -67,7 +69,7 @@
 					</ListCell>
 				</ListRow>
 			</ListRows>
-			<ListRow v-if="!viewport.phone" class="border-t border-outline-gray-2 py-2.5">
+			<ListRow v-if="!viewport.phone" class="sticky bottom-0 z-[1] border-t border-outline-gray-2 bg-surface-base py-2.5">
 				<ListCell class="whitespace-nowrap text-sm text-ink-gray-5">
 					{{ totals.unfilled && draft ? t('payroll.total_row', { n: rows.length, m: totals.unfilled }) : t('payroll.total_row_all', { n: rows.length }) }}
 				</ListCell>

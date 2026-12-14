@@ -1,6 +1,6 @@
-<!-- Payslip body (admin preview). Reference notes are never printed on a slip. -->
+<!-- Payslip body (admin preview, inside the slip dialog). Reference notes are never printed on a slip. -->
 <template>
-	<div class="flex flex-col gap-3.5 rounded-lg border border-outline-gray-2 p-5">
+	<div class="flex flex-col gap-3.5">
 		<div class="flex items-center gap-2.5">
 			<span class="grid size-8 flex-none place-items-center rounded bg-surface-gray-9 text-xs font-medium text-ink-gray-1">{{ initials(slip.business_name) }}</span>
 			<span class="flex min-w-0 flex-col">
