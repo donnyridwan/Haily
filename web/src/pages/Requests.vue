@@ -3,15 +3,21 @@
   location filters, list + detail. `?id=` opens one request (notifications link here).
 -->
 <template>
-	<PageHeader :title="t('nav.requests')" :count="pendingTotal || undefined">
-		<Button v-if="!laptop" variant="ghost" :aria-label="t('requests.create')" @click="createOpen = true">
+	<PageHeader :title="t('nav.requests')" :count="pendingTotal || undefined" :back="showList ? undefined : '/requests'">
+		<Button v-if="laptop" variant="solid" @click="createOpen = true">
+			<template #prefix><Icon name="plus" /></template>
+			{{ t('requests.create') }}
+		</Button>
+		<Button v-else-if="showList" variant="ghost" :aria-label="t('requests.create')" @click="createOpen = true">
 			<template #icon><Icon name="plus" /></template>
 		</Button>
 	</PageHeader>
 
-	<div class="flex min-h-0 flex-1 flex-col">
-		<div v-if="showList" class="flex flex-wrap items-center gap-2 px-4 pt-4 md:border-b md:border-outline-gray-2 md:px-6 md:py-3">
-			<TabButtons :model-value="tab" @update:model-value="pickTab" :fluid="!laptop" :class="laptop ? '' : 'w-full'" :options="tabs" />
+	<ListPage>
+		<template v-if="showList" #toolbar>
+			<TabButtons :model-value="tab" @update:model-value="pickTab" :options="tabs" />
+		</template>
+		<template v-if="showList" #filters>
 			<template v-if="laptop">
 				<Select class="w-40" :model-value="kind || null" :placeholder="t('requests.filter_type')" :options="kindOptions" :empty-text="t('common.no_results')" @update:model-value="(v) => (kind = (v ?? '') as Kind | '')">
 					<template #prefix><Icon name="layers" :size="14" class="text-ink-gray-5" /></template>
@@ -32,21 +38,14 @@
 				<template #prefix><Icon name="wallet" :size="14" /></template>
 				{{ t('requests.filter_unpaid', { n: inbox.unpaid_reimbursements }) }}
 			</Button>
-			<template v-if="laptop">
-				<span class="flex-1" />
-				<Button variant="solid" @click="createOpen = true">
-					<template #prefix><Icon name="plus" /></template>
-					{{ t('requests.create') }}
-				</Button>
-			</template>
-		</div>
+		</template>
 
-		<div v-if="loadError" class="flex flex-col items-start gap-3 p-4 md:p-6">
+		<div v-if="loadError" class="flex flex-col items-center gap-3 px-4 py-16 text-center">
 			<ErrorMessage :message="tError(loadError)" />
 			<Button variant="subtle" @click="reloadInbox">{{ t('common.retry') }}</Button>
 		</div>
-		<p v-else-if="!inbox" class="p-4 text-p-sm text-ink-gray-5 md:p-6">{{ t('common.loading') }}</p>
-		<div v-else-if="rows.length === 0 && urlId === null" class="grid flex-1 place-items-center px-5 pb-20 pt-5">
+		<p v-else-if="!inbox" class="px-4 py-16 text-center text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+		<div v-else-if="rows.length === 0 && urlId === null" class="grid place-items-center px-5 py-16">
 			<div v-if="tab === 'pending' && !filtered" class="flex flex-col items-center gap-3 text-center">
 				<span class="grid size-[52px] place-items-center rounded-xl bg-surface-green-2 text-ink-green-7"><Icon name="circleCheck" :size="24" /></span>
 				<p class="text-lg-semibold text-ink-gray-8">{{ t('requests.empty_title') }}</p>
@@ -58,12 +57,12 @@
 			</div>
 			<Empty v-else :title="filtered ? t('requests.empty_filtered') : t('requests.empty_done')" />
 		</div>
-		<div v-else class="flex min-h-0 flex-1 max-md:flex-col">
-			<div v-if="showList" class="flex-none md:w-[410px] md:overflow-y-auto md:border-r md:border-outline-gray-2 md:p-2">
-				<List :columns="['auto', 'minmax(0,1fr)']" class="list-row-px-3 max-md:m-4 max-md:overflow-hidden max-md:rounded-lg max-md:border max-md:border-outline-gray-2" :aria-label="t('nav.requests')">
+		<div v-else class="flex min-h-full">
+			<div v-if="showList" class="min-w-0 flex-1 border-outline-gray-1 md:w-[400px] md:flex-none md:border-r">
+				<List :columns="['auto', 'minmax(0,1fr)']" class="list-row-px-4 md:list-row-px-5" :aria-label="t('nav.requests')">
 					<ListRows v-slot="{ item: r }" :items="rows">
-						<ListRow class="!items-start py-3 md:rounded" :class="laptop && r.id === currentId ? 'bg-surface-gray-3' : 'hover:bg-surface-gray-1'">
-							<button type="button" class="absolute inset-0 md:rounded" :aria-label="r.employee_name" :aria-current="r.id === currentId || undefined" @click="open(r.id)" />
+						<ListRow class="!items-start py-3" :class="laptop && r.id === currentId ? 'bg-surface-gray-2' : 'hover:bg-surface-gray-1'">
+							<button type="button" class="absolute inset-0" :aria-label="r.employee_name" :aria-current="r.id === currentId || undefined" @click="open(r.id)" />
 							<ListCell><Avatar :name="r.employee_name" :src="photo(r)" size="lg" /></ListCell>
 							<ListCell class="flex-col !items-stretch gap-0.5">
 								<span class="flex items-baseline gap-1.5">
@@ -89,24 +88,26 @@
 					</ListRows>
 				</List>
 			</div>
-			<section v-if="showDetail" class="min-w-0 flex-1 overflow-y-auto" aria-live="polite">
+			<!-- shortcut: 49px = ListPage toolbar, 132px = header + toolbar + footer; measure again if those change. -->
+			<section v-if="showDetail" class="min-w-0 flex-1 md:sticky md:top-[49px] md:max-h-[calc(100dvh-132px)] md:self-start md:overflow-y-auto" aria-live="polite">
 				<RequestDetail
 					v-if="detail"
 					:detail="detail"
 					:leave-types="leaveTypes"
 					:busy="busy"
 					:location="byEmployee.get(detail.employee_id)?.location_name ?? null"
-					:back="laptop ? undefined : '/requests'"
 					@approve="detail && approve(detail)"
 					@reject="detail && reject(detail)"
 					@cancel="detail && reject(detail, true)"
 					@paid="setPaid"
 				/>
-				<div v-else-if="detailError" class="p-4 md:p-6"><ErrorMessage :message="detailError" /></div>
-				<p v-else-if="currentId !== null" class="p-4 text-p-sm text-ink-gray-5 md:p-6">{{ t('common.loading') }}</p>
+				<div v-else-if="detailError" class="px-5 py-6"><ErrorMessage :message="detailError" /></div>
+				<p v-else-if="currentId !== null" class="px-5 py-6 text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 			</section>
 		</div>
-	</div>
+
+		<template v-if="showList && inbox && rows.length" #footer>{{ t('ui2_requests.count', { n: rows.length }) }}</template>
+	</ListPage>
 
 	<RejectDialog v-model:open="rejectOpen" :row="rejectRow" :cancel="cancelMode" @done="onRejected" />
 	<CreateDialog v-model:open="createOpen" :employees="employees" :leave-types="leaveTypes" :categories="categories" @saved="onCreated" />
@@ -125,6 +126,7 @@ import { t, tError } from '#lib/i18n/index.js';
 import CreateDialog from '#lib/requests/CreateDialog.vue';
 import RejectDialog from '#lib/requests/RejectDialog.vue';
 import RequestDetail from '#lib/requests/RequestDetail.vue';
+import { ListPage } from '#lib/layout/index.js';
 import { inboxSummary, kindLabel, kindTone, requestTitle } from '#lib/requests/logic.js';
 import { KINDS, type Category, type Inbox, type Kind, type LeaveType, type PickEmployee, type RequestDetail as Detail, type RequestRow } from '#lib/requests/types.js';
 import { session } from '#lib/session.js';

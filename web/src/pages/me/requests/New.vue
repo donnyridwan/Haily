@@ -5,20 +5,20 @@
 -->
 <template>
 	<PageHeader :title="kind ? t(`requests.form.title_${kind}`) : t('requests.pick.title')" back="/me/requests" :close="!!kind" :bell="false" />
-	<div v-if="!kind" class="p-4">
-		<TypePicker :left="balance ? formBalance(balance, 0).before : null" />
-	</div>
-	<div v-else-if="loadError" class="flex flex-col items-start gap-3 p-4">
-		<ErrorMessage :message="tError(loadError)" />
-		<Button variant="subtle" @click="load">{{ t('common.retry') }}</Button>
-	</div>
-	<p v-else-if="!loaded || !draft" class="p-4 text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<form v-else class="flex min-h-full flex-col gap-4 p-4" @submit.prevent="submit">
-		<RequestFields v-model:draft="draft" v-model:preview="preview" :leave-types="leaveTypes" :categories="categories" :error="error" uid="me" />
-		<ErrorMessage :message="generalError" />
-		<span class="flex-1" />
-		<Button variant="solid" size="lg" class="w-full" type="submit" :loading="busy" :disabled="!draftComplete(draft, { receiptRequired: true })">{{ t('requests.form.submit') }}</Button>
-	</form>
+	<Page size="narrow" class="min-h-full">
+		<TypePicker v-if="!kind" :left="balance ? formBalance(balance, 0).before : null" />
+		<div v-else-if="loadError" class="flex flex-col items-start gap-3">
+			<ErrorMessage :message="tError(loadError)" />
+			<Button variant="subtle" @click="load">{{ t('common.retry') }}</Button>
+		</div>
+		<p v-else-if="!loaded || !draft" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+		<form v-else class="flex flex-1 flex-col gap-4" @submit.prevent="submit">
+			<RequestFields v-model:draft="draft" v-model:preview="preview" :leave-types="leaveTypes" :categories="categories" :error="error" uid="me" />
+			<ErrorMessage :message="generalError" />
+			<span class="flex-1" />
+			<Button variant="solid" size="lg" class="w-full md:w-auto md:self-start" type="submit" :loading="busy" :disabled="!draftComplete(draft, { receiptRequired: true })">{{ t('requests.form.submit') }}</Button>
+		</form>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -28,6 +28,7 @@ import { Button, ErrorMessage } from 'frappe-ui';
 import { get, upload, ApiError } from '#lib/api/client.js';
 import { isoDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import RequestFields from '#lib/requests/RequestFields.vue';
 import TypePicker from '#lib/requests/TypePicker.vue';
 import { draftComplete, draftFields, emptyDraft, formBalance } from '#lib/requests/logic.js';

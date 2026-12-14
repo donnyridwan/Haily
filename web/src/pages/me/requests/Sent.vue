@@ -1,10 +1,12 @@
 <!-- Employee: request sent (09.21). `?id=` is the new request. -->
 <template>
-	<div class="flex min-h-full flex-col items-center gap-3.5 px-5 pb-5 pt-16 text-center">
+	<Page size="narrow" class="min-h-full items-center pt-16 text-center md:pt-16">
 		<span class="grid size-14 place-items-center rounded-full bg-surface-gray-9 text-ink-gray-1"><Icon name="send" :size="24" /></span>
-		<h1 class="text-2xl-semibold text-ink-gray-8">{{ t('requests.sent.title') }}</h1>
-		<p class="text-p-base text-ink-gray-6">{{ t('requests.sent.text') }}</p>
-		<div v-if="detail" class="flex w-full flex-col gap-2 rounded-lg border border-outline-gray-2 bg-surface-base p-3.5 text-left">
+		<div class="flex flex-col gap-2">
+			<h1 class="text-2xl-semibold text-ink-gray-8">{{ t('requests.sent.title') }}</h1>
+			<p class="text-p-base text-ink-gray-6">{{ t('requests.sent.text') }}</p>
+		</div>
+		<div v-if="detail" class="flex w-full flex-col gap-2 border-y border-outline-gray-1 py-4 text-left">
 			<div class="flex items-center gap-2">
 				<span class="min-w-0 flex-1 truncate text-base-medium text-ink-gray-8">{{ requestTitle(detail) }}</span>
 				<StatusBadge :tone="requestTone(detail.status)" :label="t(`status.${detail.status}`)" />
@@ -12,12 +14,12 @@
 			<span v-if="line" class="text-p-sm text-ink-gray-5">{{ line }}</span>
 			<span class="text-p-sm text-ink-gray-5">{{ t('requests.sent.cancel_hint') }}</span>
 		</div>
-		<span class="flex-1" />
-		<div class="flex w-full flex-col gap-2.5">
-			<Button variant="subtle" size="lg" class="w-full" :route="id ? `/me/requests/${id}` : '/me/requests'">{{ t('requests.sent.view') }}</Button>
-			<Button variant="solid" size="lg" class="w-full" route="/me">{{ t('requests.sent.home') }}</Button>
+		<span class="flex-1 md:hidden" />
+		<div class="flex w-full flex-col gap-2.5 md:flex-row md:justify-center">
+			<Button variant="subtle" size="lg" class="w-full md:w-auto" :route="id ? `/me/requests/${id}` : '/me/requests'">{{ t('requests.sent.view') }}</Button>
+			<Button variant="solid" size="lg" class="w-full md:w-auto" route="/me">{{ t('requests.sent.home') }}</Button>
 		</div>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -28,6 +30,7 @@ import { get } from '#lib/api/client.js';
 import { Icon, StatusBadge, requestTone } from '#lib/components/index.js';
 import { formatDuration } from '#lib/format.js';
 import { t } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import { correctionSummary, overtimeMinutes, pendingBalance, requestTitle, signed } from '#lib/requests/logic.js';
 import type { LeaveType, RequestDetail } from '#lib/requests/types.js';
 
