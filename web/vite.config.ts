@@ -28,6 +28,8 @@ export default defineConfig({
 		vue()
 	],
 	publicDir: 'static',
+	// Found only through ToastProvider's swap; listing it stops a mid-run reload in browser tests.
+	optimizeDeps: { include: ['vue-sonner'] },
 	build: {
 		outDir: demoBase ? 'build-demo' : 'build',
 		emptyOutDir: true,
