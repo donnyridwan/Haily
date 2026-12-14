@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { ErrorMessage, TextInput } from 'frappe-ui';
-import PasswordInput from '#lib/auth/PasswordInput.vue';
+import PasswordInput from '#lib/components/PasswordInput.vue';
 import { t, tError } from '#lib/i18n/index.js';
 import Toggle from '#lib/settings/Toggle.vue';
 import type { AdminDraft } from './types.js';

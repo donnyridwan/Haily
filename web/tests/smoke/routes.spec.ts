@@ -18,7 +18,7 @@ const ROUTES: Route[] = readdirSync(DIR)
 	.flatMap((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8')) as Route[]);
 
 /** frappe-ui defaults that must be replaced through props/i18n. */
-const BANNED = ['Today', 'Now', 'Select time', 'Search shortcuts', 'No results', 'No options', 'Cancel', 'Confirm', 'Close', 'Loading...', 'Select', 'Clear', 'Dismiss', 'Back'];
+const BANNED = ['Today', 'Now', 'Select time', 'Search shortcuts', 'No results', 'No options', 'Cancel', 'Confirm', 'Close', 'Loading...', 'Select', 'Clear', 'Dismiss', 'Back', '(required)', 'Show password', 'Hide password'];
 
 for (const r of ROUTES) {
 	for (const width of [1280, 390]) {

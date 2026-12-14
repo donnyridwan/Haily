@@ -26,7 +26,7 @@ import { useRouter } from 'vue-router';
 import { Button, ErrorMessage, TextInput } from 'frappe-ui';
 import { ApiError, post } from '#lib/api/client.js';
 import AuthLayout from '#lib/auth/AuthLayout.vue';
-import PasswordInput from '#lib/auth/PasswordInput.vue';
+import PasswordInput from '#lib/components/PasswordInput.vue';
 import Icon from '#lib/components/Icon.vue';
 import { t, tError } from '#lib/i18n/index.js';
 import { clientField, session, type SessionInfo } from '#lib/session.js';

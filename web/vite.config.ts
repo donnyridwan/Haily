@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 
@@ -13,7 +14,18 @@ const demoBase = process.env.HAILY_DEMO;
 export default defineConfig({
 	base: demoBase ? `${demoBase}/` : '/',
 	define: { __HAILY_DEMO__: JSON.stringify(!!demoBase) },
-	plugins: [vue()],
+	plugins: [
+		{
+			// frappe-ui's required-field marker has hidden English text; use a translated copy.
+			name: 'haily-required-indicator',
+			enforce: 'pre',
+			resolveId(source, importer) {
+				if (/RequiredIndicator\.vue$/.test(source) && importer?.includes('frappe-ui'))
+					return fileURLToPath(new URL('./src/lib/components/RequiredIndicator.vue', import.meta.url));
+			}
+		},
+		vue()
+	],
 	publicDir: 'static',
 	build: {
 		outDir: demoBase ? 'build-demo' : 'build',

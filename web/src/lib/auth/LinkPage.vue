@@ -41,7 +41,7 @@ import { formatDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
 import { clientField, session, type SessionInfo } from '#lib/session.js';
 import AuthLayout from './AuthLayout.vue';
-import PasswordInput from './PasswordInput.vue';
+import PasswordInput from '#lib/components/PasswordInput.vue';
 
 type Info = { kind: 'invite' | 'reset'; name: string; login: string | null; business_name: string; expires_at: string };
 const props = defineProps<{ token: string }>();
