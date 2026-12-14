@@ -8,17 +8,22 @@
 
 	<LoadError v-if="loadError" :code="loadError" @retry="load" />
 	<p v-else-if="!biz" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<form v-else id="biz-form" class="flex max-w-xl flex-col gap-4" @submit.prevent="save">
-		<TextInput v-model="name" :label="t('settings.business.name')" required maxlength="100" :error="error?.field === 'name' ? tError(error.code) : undefined" />
-		<div class="flex flex-col gap-1.5">
-			<span class="text-xs text-ink-gray-5">{{ t('settings.business.logo') }}</span>
-			<LogoField :src="biz.logo_url" :name="name" :filename="logoName" :busy="logoBusy" removable @file="setLogo" @remove="removeLogo" />
-		</div>
-		<Select v-model="timezone" class="w-full" :label="t('settings.business.timezone')" :options="tzOptions" :empty-text="t('common.no_results')" />
-		<TextInput :model-value="host" :label="t('settings.business.app_address')" :description="t('settings.business.app_address_hint')" readonly>
-			<template #prefix><Icon name="lock" :size="14" class="text-ink-gray-5" /></template>
-		</TextInput>
-		<ErrorMessage v-if="error && error.field !== 'name'" role="alert" :message="tError(error.code)" />
+	<form v-else id="biz-form" class="flex flex-col" @submit.prevent="save">
+		<SettingsRow for="biz-name" :title="t('settings.business.name')">
+			<TextInput id="biz-name" v-model="name" class="w-full md:w-72" required maxlength="100" :error="error?.field === 'name' ? tError(error.code) : undefined" />
+		</SettingsRow>
+		<SettingsRow :title="t('settings.business.logo')">
+			<LogoField class="w-full md:w-96" :src="biz.logo_url" :name="name" :filename="logoName" :busy="logoBusy" removable @file="setLogo" @remove="removeLogo" />
+		</SettingsRow>
+		<SettingsRow :title="t('settings.business.timezone')">
+			<Select v-model="timezone" class="w-full md:w-72" :aria-label="t('settings.business.timezone')" :options="tzOptions" :empty-text="t('common.no_results')" />
+		</SettingsRow>
+		<SettingsRow for="biz-host" :title="t('settings.business.app_address')" :description="t('settings.business.app_address_hint')">
+			<TextInput id="biz-host" class="w-full md:w-72" :model-value="host" readonly>
+				<template #prefix><Icon name="lock" :size="14" class="text-ink-gray-5" /></template>
+			</TextInput>
+		</SettingsRow>
+		<ErrorMessage v-if="error && error.field !== 'name'" class="mt-3" role="alert" :message="tError(error.code)" />
 	</form>
 </template>
 
@@ -31,6 +36,7 @@ import { t, tError } from '#lib/i18n/index.js';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
 import LogoField from '#lib/settings/LogoField.vue';
+import SettingsRow from '#lib/settings/SettingsRow.vue';
 import SettingsTitle from '#lib/settings/SettingsTitle.vue';
 import { TIMEZONES, tzLabelKey } from '#lib/settings/logic.js';
 import type { BusinessSettings } from '#lib/settings/types.js';

@@ -21,10 +21,10 @@
 
 	<LoadError v-if="loadError" :code="loadError" @retry="fetchPage()" />
 	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<div v-else-if="!rows.length" class="rounded-lg border border-outline-gray-2 bg-surface-base"><Empty icon="history" :title="t('settings.activity.empty')" /></div>
+	<Empty v-else-if="!rows.length" icon="history" :title="t('settings.activity.empty')" />
 	<template v-else>
-		<div class="rounded-lg border border-outline-gray-2 bg-surface-base">
-			<List class="list-row-px-4" :columns="{ base: ['minmax(0,1fr)'], md: ['142px', '176px', '186px', 'minmax(0,1fr)'] }">
+		<div class="border-b border-outline-gray-1">
+			<List :columns="{ base: ['minmax(0,1fr)'], md: ['142px', '176px', '186px', 'minmax(0,1fr)'] }">
 				<ListHeader class="max-md:!hidden">
 					<ListHeaderCell>{{ t('settings.activity.col_time') }}</ListHeaderCell>
 					<ListHeaderCell>{{ t('settings.activity.col_actor') }}</ListHeaderCell>

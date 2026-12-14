@@ -5,74 +5,74 @@
 	<LoadError v-if="loadError" :code="loadError" @retry="load" />
 	<p v-else-if="!backups" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 	<template v-else>
-		<SettingsCard icon="database" :title="t('settings.backup.data_title')">
-			<SettingsRow
-				:title="t('settings.backup.daily')"
-				:description="backups.length ? t('settings.backup.daily_last', { when: when(backups[0].created_at), size: formatBytes(backups[0].size, i18n.locale), n: backups.length }) : t('settings.backup.daily_none')"
-			>
-				<StatusBadge tone="green" :label="t('status.active')" />
-			</SettingsRow>
-			<SettingsRow :title="t('settings.backup.now')" :description="t('settings.backup.now_text')">
-				<Button :disabled="creating" :label="t('settings.backup.now')" @click="backupNow"><template #prefix><Icon name="refresh" /></template></Button>
-			</SettingsRow>
-			<SettingsRow :title="t('settings.backup.download')" :description="t('settings.backup.download_text')">
-				<template #below><Checkbox v-model="withPhotos" class="mt-1.5" :label="t('settings.backup.with_photos')" /></template>
-				<Button :label="t('settings.backup.download')" @click="go(`/api/v1/settings/backups/download${withPhotos ? '?photos=true' : ''}`)"><template #prefix><Icon name="download" /></template></Button>
-			</SettingsRow>
-			<details v-if="backups.length" class="border-t border-outline-gray-1 px-4 py-3">
-				<summary class="cursor-pointer text-sm text-ink-gray-7">{{ t('settings.backup.list_title', { n: backups.length }) }}</summary>
-				<ul class="mt-2 flex flex-col gap-1.5">
-					<li v-for="b in backups" :key="b.name" class="flex items-center gap-3 text-sm text-ink-gray-7">
-						<span class="min-w-0 flex-1 truncate">{{ kind(b.name) }}</span>
-						<span class="tabular-nums text-ink-gray-5">{{ when(b.created_at) }}</span>
-						<span class="min-w-16 text-right tabular-nums text-ink-gray-5 max-md:hidden">{{ formatBytes(b.size, i18n.locale) }}</span>
-						<Button variant="ghost" size="sm" :aria-label="t('settings.backup.download_one', { name: kind(b.name) })" @click="go(`/api/v1/settings/backups/download?name=${encodeURIComponent(b.name)}`)">
-							<template #icon><Icon name="download" /></template>
-						</Button>
-					</li>
-				</ul>
-			</details>
-		</SettingsCard>
-
-		<SettingsCard icon="refresh" :title="t('settings.backup.version_title')">
-			<div class="flex flex-col gap-4 px-4 pb-4 pt-3.5">
-				<div class="flex flex-wrap items-center gap-2.5">
-					<span class="text-base text-ink-gray-5">{{ t('settings.backup.installed') }}</span>
-					<span class="font-mono text-base text-ink-gray-8">{{ version ? `v${version.replace(/^v/, '')}` : '–' }}</span>
-					<span class="flex-1"></span>
-					<span v-if="check === 'checking'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.checking') }}</span>
-					<template v-else-if="check === 'done' && release">
-						<StatusBadge v-if="newer" tone="blue" :label="t('settings.backup.available', { v: release.tag_name.replace(/^v/, '') })" />
-						<StatusBadge v-else tone="green" :label="t('settings.backup.up_to_date')" />
-					</template>
-					<span v-else-if="check === 'none'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.no_releases') }}</span>
-					<span v-else-if="check === 'failed'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.check_failed') }}</span>
-					<Button :disabled="check === 'checking'" :label="t('settings.backup.check')" @click="checkUpdate"><template #prefix><Icon name="refresh" /></template></Button>
-				</div>
-				<Note v-if="newer && release">
-					<div class="flex flex-col gap-1">
-						<span class="font-medium text-ink-gray-8">{{ release.name || release.tag_name }}</span>
-						<span v-if="release.body" class="max-h-36 overflow-auto whitespace-pre-line">{{ release.body }}</span>
-						<a :href="release.html_url" target="_blank" rel="noopener noreferrer" class="text-ink-blue-6 underline">{{ t('settings.backup.open_release') }}</a>
-					</div>
-				</Note>
-				<div class="flex flex-col gap-1.5">
-					<span class="text-base-medium text-ink-gray-8">{{ t('settings.backup.update_how') }}</span>
-					<span class="text-p-sm text-ink-gray-5">{{ t('settings.backup.update_text') }}</span>
-					<div class="flex items-center gap-2 rounded border border-outline-gray-2 bg-surface-gray-1 py-1.5 pl-3 pr-1.5">
-						<code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-sm text-ink-gray-8">{{ UPDATE_CMD }}</code>
-						<Button :label="t('common.copy')" @click="copyCmd"><template #prefix><Icon name="copy" /></template></Button>
-					</div>
-				</div>
-				<div class="flex items-center gap-4 border-t border-outline-gray-1 pt-3">
-					<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-						<span class="text-base-medium text-ink-gray-8">{{ t('settings.backup.auto_check') }}</span>
-						<span class="text-p-sm text-ink-gray-5">{{ t('settings.backup.auto_check_text') }}</span>
-					</span>
-					<Toggle v-model:checked="autoCheck" :label="t('settings.backup.auto_check')" @change="setAutoCheck" />
-				</div>
+		<Section :title="t('settings.backup.data_title')">
+			<div>
+				<SettingsRow
+					:title="t('settings.backup.daily')"
+					:description="backups.length ? t('settings.backup.daily_last', { when: when(backups[0].created_at), size: formatBytes(backups[0].size, i18n.locale), n: backups.length }) : t('settings.backup.daily_none')"
+				>
+					<StatusBadge tone="green" :label="t('status.active')" />
+				</SettingsRow>
+				<SettingsRow :title="t('settings.backup.now')" :description="t('settings.backup.now_text')">
+					<Button :disabled="creating" :label="t('settings.backup.now')" @click="backupNow"><template #prefix><Icon name="refresh" /></template></Button>
+				</SettingsRow>
+				<SettingsRow :title="t('settings.backup.download')" :description="t('settings.backup.download_text')">
+					<template #below><Checkbox v-model="withPhotos" class="mt-1.5" :label="t('settings.backup.with_photos')" /></template>
+					<Button :label="t('settings.backup.download')" @click="go(`/api/v1/settings/backups/download${withPhotos ? '?photos=true' : ''}`)"><template #prefix><Icon name="download" /></template></Button>
+				</SettingsRow>
+				<details v-if="backups.length" class="py-3.5">
+					<summary class="cursor-pointer text-base-medium text-ink-gray-8">{{ t('settings.backup.list_title', { n: backups.length }) }}</summary>
+					<ul class="mt-2 divide-y divide-outline-gray-1">
+						<li v-for="b in backups" :key="b.name" class="flex min-h-10 items-center gap-3 text-sm text-ink-gray-7">
+							<span class="min-w-0 flex-1 truncate">{{ kind(b.name) }}</span>
+							<span class="tabular-nums text-ink-gray-5">{{ when(b.created_at) }}</span>
+							<span class="min-w-16 text-right tabular-nums text-ink-gray-5 max-md:hidden">{{ formatBytes(b.size, i18n.locale) }}</span>
+							<Button variant="ghost" size="sm" :aria-label="t('settings.backup.download_one', { name: kind(b.name) })" @click="go(`/api/v1/settings/backups/download?name=${encodeURIComponent(b.name)}`)">
+								<template #icon><Icon name="download" /></template>
+							</Button>
+						</li>
+					</ul>
+				</details>
 			</div>
-		</SettingsCard>
+		</Section>
+
+		<Section :title="t('settings.backup.version_title')">
+			<div>
+				<SettingsRow :title="t('settings.backup.installed')">
+					<template #below><span class="font-mono text-base text-ink-gray-7">{{ version ? `v${version.replace(/^v/, '')}` : '–' }}</span></template>
+					<div class="flex flex-wrap items-center gap-2.5">
+						<span v-if="check === 'checking'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.checking') }}</span>
+						<template v-else-if="check === 'done' && release">
+							<StatusBadge v-if="newer" tone="blue" :label="t('settings.backup.available', { v: release.tag_name.replace(/^v/, '') })" />
+							<StatusBadge v-else tone="green" :label="t('settings.backup.up_to_date')" />
+						</template>
+						<span v-else-if="check === 'none'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.no_releases') }}</span>
+						<span v-else-if="check === 'failed'" class="text-p-sm text-ink-gray-5">{{ t('settings.backup.check_failed') }}</span>
+						<Button :disabled="check === 'checking'" :label="t('settings.backup.check')" @click="checkUpdate"><template #prefix><Icon name="refresh" /></template></Button>
+					</div>
+				</SettingsRow>
+				<div v-if="newer && release" class="border-b border-outline-gray-1 py-3.5">
+					<Note>
+						<div class="flex flex-col gap-1">
+							<span class="font-medium text-ink-gray-8">{{ release.name || release.tag_name }}</span>
+							<span v-if="release.body" class="max-h-36 overflow-auto whitespace-pre-line">{{ release.body }}</span>
+							<a :href="release.html_url" target="_blank" rel="noopener noreferrer" class="text-ink-blue-6 underline">{{ t('settings.backup.open_release') }}</a>
+						</div>
+					</Note>
+				</div>
+				<SettingsRow :title="t('settings.backup.update_how')" :description="t('settings.backup.update_text')">
+					<template #below>
+						<div class="mt-1.5 flex items-center gap-2 rounded border border-outline-gray-2 bg-surface-gray-1 py-1.5 pl-3 pr-1.5">
+							<code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-sm text-ink-gray-8">{{ UPDATE_CMD }}</code>
+							<Button :label="t('common.copy')" @click="copyCmd"><template #prefix><Icon name="copy" /></template></Button>
+						</div>
+					</template>
+				</SettingsRow>
+				<SettingsRow :title="t('settings.backup.auto_check')" :description="t('settings.backup.auto_check_text')">
+					<Toggle v-model:checked="autoCheck" :label="t('settings.backup.auto_check')" @change="setAutoCheck" />
+				</SettingsRow>
+			</div>
+		</Section>
 	</template>
 </template>
 
@@ -83,10 +83,10 @@ import { ApiError, get, patch, post, type Health } from '#lib/api/client.js';
 import { Icon, StatusBadge, toast } from '#lib/components/index.js';
 import { formatClock, formatDate, isoDate } from '#lib/format.js';
 import { i18n, t, tError } from '#lib/i18n/index.js';
+import { Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
 import Note from '#lib/settings/Note.vue';
-import SettingsCard from '#lib/settings/SettingsCard.vue';
 import SettingsRow from '#lib/settings/SettingsRow.vue';
 import SettingsTitle from '#lib/settings/SettingsTitle.vue';
 import Toggle from '#lib/settings/Toggle.vue';

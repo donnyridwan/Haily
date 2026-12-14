@@ -11,7 +11,7 @@
 	<template v-else>
 		<WorkHoursTable v-model:days="days" />
 		<ErrorMessage v-if="error" role="alert" :message="tError(error)" />
-		<Note class="max-w-2xl">{{ t('settings.hours.note') }}</Note>
+		<Note>{{ t('settings.hours.note') }}</Note>
 	</template>
 </template>
 

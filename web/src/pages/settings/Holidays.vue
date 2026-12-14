@@ -1,33 +1,30 @@
 <!-- 11.6 Public holidays: built-in national list plus the business's own days off. -->
 <template>
-	<SettingsTitle :title="t('settings.nav.holidays')" :subtitle="t('settings.holidays.subtitle')" />
+	<SettingsTitle :title="t('settings.nav.holidays')" :subtitle="t('settings.holidays.subtitle')">
+		<Button variant="solid" :label="t('common.add')" @click="openEdit(null)"><template #prefix><Icon name="plus" /></template></Button>
+	</SettingsTitle>
 
-	<LoadError v-if="error" :code="error" @retry="reload" />
-	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<SettingsCard v-else class="max-w-4xl" icon="calendar" :title="t('settings.holidays.card_title', { year })">
-		<template #title>
+	<Section>
+		<div class="flex flex-wrap items-center gap-2">
 			<div class="flex flex-1 items-center gap-1">
 				<Button variant="ghost" :aria-label="t('settings.holidays.prev_year')" @click="year--"><template #icon><Icon name="chevronLeft" :size="14" /></template></Button>
-				<h2 class="whitespace-nowrap text-base-semibold text-ink-gray-8">{{ t('settings.holidays.card_title', { year }) }}</h2>
+				<h2 class="whitespace-nowrap text-lg-semibold text-ink-gray-9">{{ t('settings.holidays.card_title', { year }) }}</h2>
 				<Button variant="ghost" :aria-label="t('settings.holidays.next_year')" @click="year++"><template #icon><Icon name="chevronRight" :size="14" /></template></Button>
 			</div>
-		</template>
-		<template #actions>
-			<div class="flex flex-wrap gap-2 max-md:w-full">
-				<Button :disabled="filling" :label="t('settings.holidays.fill', { year })" @click="fill"><template #prefix><Icon name="refresh" /></template></Button>
-				<Button :label="t('common.add')" @click="openEdit(null)"><template #prefix><Icon name="plus" /></template></Button>
-			</div>
-		</template>
+			<Button :disabled="filling" :label="t('settings.holidays.fill', { year })" @click="fill"><template #prefix><Icon name="refresh" /></template></Button>
+		</div>
 
-		<p v-if="!rows.length" class="px-4 py-6 text-p-sm text-ink-gray-5">{{ t('settings.holidays.empty', { year }) }}</p>
-		<template v-else>
-			<div class="flex min-h-9 items-center gap-3 border-b border-outline-gray-1 px-4 text-sm text-ink-gray-5 max-md:hidden">
+		<LoadError v-if="error" :code="error" @retry="reload" />
+		<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+		<Empty v-else-if="!rows.length" icon="calendar" :title="t('settings.holidays.empty', { year })" />
+		<ul v-else class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+			<li class="flex min-h-9 items-center gap-3 text-sm text-ink-gray-5 max-md:hidden" aria-hidden="true">
 				<span class="flex-1">{{ t('settings.holidays.col_name') }}</span>
 				<span>{{ t('settings.holidays.col_kind') }}</span>
 				<span class="w-[70px] text-right">{{ t('settings.holidays.col_observed') }}</span>
 				<span class="w-7"></span>
-			</div>
-			<div v-for="h in rows" :key="h.id" class="flex min-h-[52px] items-center gap-3 border-b border-outline-gray-1 px-4 py-2">
+			</li>
+			<li v-for="h in rows" :key="h.id" class="flex min-h-[52px] items-center gap-3 py-2">
 				<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span class="text-base-medium text-ink-gray-8">{{ h.name }}</span>
 					<span class="text-sm text-ink-gray-5">{{ formatDate(h.date, { weekday: true }) }}{{ h.location_name ? ` · ${h.location_name}` : '' }}</span>
@@ -35,10 +32,10 @@
 				<span class="whitespace-nowrap text-sm text-ink-gray-5">{{ t(`settings.holidays.kind_${h.kind}`) }}</span>
 				<Toggle v-model:checked="h.observed" :label="`${t('settings.holidays.col_observed')} · ${h.name}`" @change="setObserved(h, $event)" />
 				<Button variant="ghost" :aria-label="`${t('common.edit')} · ${h.name}`" @click="openEdit(h)"><template #icon><Icon name="edit" /></template></Button>
-			</div>
-		</template>
-		<template #foot><p class="text-p-sm text-ink-gray-5">{{ t('settings.holidays.note') }}</p></template>
-	</SettingsCard>
+			</li>
+		</ul>
+		<p class="text-p-sm text-ink-gray-5">{{ t('settings.holidays.note') }}</p>
+	</Section>
 
 	<Modal v-model:open="open" :title="t(edit?.id ? 'settings.holidays.edit_title' : 'settings.holidays.add_title')" size="md">
 		<form v-if="edit" id="holiday-form" class="flex flex-col gap-4" @submit.prevent="save">
@@ -62,12 +59,12 @@ import { computed, ref } from 'vue';
 import { Button, ErrorMessage, Select, TextInput } from 'frappe-ui';
 import { ApiError, del, patch, post } from '#lib/api/client.js';
 import { useGet } from '#lib/api/useGet.js';
-import { Icon, Modal, toast } from '#lib/components/index.js';
+import { Empty, Icon, Modal, toast } from '#lib/components/index.js';
 import { formatDate, isoDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
-import SettingsCard from '#lib/settings/SettingsCard.vue';
 import SettingsTitle from '#lib/settings/SettingsTitle.vue';
 import Toggle from '#lib/settings/Toggle.vue';
 import type { Holiday, Location } from '#lib/settings/types.js';
