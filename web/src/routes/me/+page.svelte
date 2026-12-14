@@ -107,7 +107,7 @@
 	});
 
 	const shiftLabel = (plan: Plan) =>
-		plan.kind === 'shift' ? t('me_home.shift_named', { name: plan.shift_name ?? '' }) : plan.kind === 'default' ? t('me_home.work_hours') : t('me_home.day_off');
+		plan.kind === 'shift' ? t('me_home.shift_named', { name: plan.shift_name ?? '' }) : plan.kind === 'default' ? t('me_home.work_hours') : (plan.holiday ?? t('me_home.day_off'));
 	const short = (iso: string) => formatDate(iso, { year: false });
 </script>
 

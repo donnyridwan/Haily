@@ -112,7 +112,7 @@
 							<a class="day" href="/me/attendance/{day.date}">
 								<span class="list-main">
 									<span class="medium">{formatDate(day.date, { weekday: true, year: false })}</span>
-									{#if day.record?.in_at || day.plan.kind !== 'off'}
+									{#if day.record?.in_at || day.plan.schedule}
 										<span class="times">{formatClock(day.record?.in_at, session.tz)} – {formatClock(day.record?.out_at, session.tz)}</span>
 									{:else}
 										<span class="small muted">{t('attendance.me.not_scheduled')}</span>
@@ -145,7 +145,7 @@
 						<span class="d">{t(`weekday_short.${weekday(day.date)}`)} {Number(day.date.slice(8, 10))}</span>
 						<span class="chip-cell">
 							<span class="shift-chip" style:background={swatch(day.plan, shiftIds)}>
-								{day.plan.kind === 'shift' ? day.plan.shift_name : day.plan.kind === 'off' ? t('attendance.schedule.off') : t('attendance.schedule.default')}
+								{day.plan.kind === 'shift' ? day.plan.shift_name : day.plan.kind === 'holiday' ? day.plan.holiday : day.plan.kind === 'off' ? t('attendance.schedule.off') : t('attendance.schedule.default')}
 							</span>
 						</span>
 						<span class="h">{hours(day.plan.schedule, i18n.locale, ' – ')}</span>

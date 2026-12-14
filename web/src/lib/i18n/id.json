@@ -123,7 +123,8 @@
 			"not_clocked_in": "Belum ada absen masuk.",
 			"out_without_in": "Jam pulang butuh jam masuk.",
 			"photo_deleted": "Foto sudah dihapus otomatis sesuai masa simpan.",
-			"selfie_required": "Ambil selfie dulu untuk absen."
+			"selfie_required": "Ambil selfie dulu untuk absen.",
+			"not_scheduled": "Bukan hari kerja: tidak ada jadwal di tanggal ini."
 		},
 		"auth": {
 			"account_inactive": "Akun ini sudah dinonaktifkan. Hubungi Admin.",
@@ -201,6 +202,12 @@
 		"location_unavailable": "Lokasi tidak bisa dibaca. Coba di tempat terbuka.",
 		"demo": {
 			"readonly": "Ini demo: perubahan tidak disimpan. Pasang HAILY untuk memakainya sungguhan."
+		},
+		"holiday": {
+			"exists": "Hari libur dengan tanggal dan nama ini sudah ada."
+		},
+		"holidays": {
+			"unknown_year": "Daftar libur nasional untuk tahun ini belum tersedia. Tambahkan manual."
 		}
 	},
 	"gallery": {
@@ -306,6 +313,12 @@
 		},
 		"warning": {
 			"issued": "menerbitkan surat peringatan"
+		},
+		"holiday": {
+			"created": "menambah hari libur",
+			"updated": "mengubah hari libur",
+			"deleted": "menghapus hari libur",
+			"filled": "mengisi libur nasional"
 		}
 	},
 	"weekday": {

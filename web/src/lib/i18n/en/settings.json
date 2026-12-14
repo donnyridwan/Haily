@@ -9,7 +9,8 @@
 		"leave": "Leave & reimbursement",
 		"admins": "Admin",
 		"activity": "Activity log",
-		"backup": "Backup & updates"
+		"backup": "Backup & updates",
+		"holidays": "Holidays"
 	},
 	"tz_wib": "WIB · Jakarta (GMT+7)",
 	"tz_wita": "WITA · Makassar (GMT+8)",
@@ -225,5 +226,29 @@
 		"auto_check_text": "This page reads the latest release from GitHub when opened.",
 		"download_one": "Download {name}",
 		"photos_usage": "{n} photos stored · {size}"
+	},
+	"holidays": {
+		"subtitle": "Holidays are not counted as absences and do not use leave allowance.",
+		"card_title": "Holidays {year}",
+		"fill": "Add national holidays {year}",
+		"filled": "{n} holidays added",
+		"col_name": "Date & name",
+		"col_kind": "Type",
+		"col_observed": "Closed",
+		"kind_national": "National",
+		"kind_collective": "Collective leave",
+		"kind_business": "Business only",
+		"note": "National holidays and collective leave come with app updates. Turn the switch off if the business stays open that day.",
+		"add_title": "Add holiday",
+		"edit_title": "Edit holiday",
+		"date": "Date",
+		"name": "Name",
+		"applies": "Applies to",
+		"everyone": "All locations",
+		"delete": "Delete holiday",
+		"deleted": "Holiday deleted",
+		"empty": "No holidays for {year} yet.",
+		"prev_year": "Previous year",
+		"next_year": "Next year"
 	}
 }

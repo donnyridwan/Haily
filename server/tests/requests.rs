@@ -445,3 +445,25 @@ async fn admin_cancels_an_approved_leave_and_the_balance_comes_back() {
     let n = app.get(&sari, "/notifications").await.json();
     assert_eq!(n["rows"][0]["kind"], "request_cancelled");
 }
+
+#[tokio::test]
+async fn leave_skips_holidays() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.post(
+        &admin,
+        "/settings/holidays",
+        json!({ "date": "2026-12-25", "name": "Hari Raya Natal" }),
+    )
+    .await;
+    // Thu 24 - Mon 28 Dec: Fri 25 holiday, Sun 27 off -> Thu, Sat, Mon.
+    let r = leave(&app, &sari, "2026-12-24", "2026-12-28").await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert_eq!(r.json()["days"], 3);
+}

@@ -1125,6 +1125,10 @@ async fn alfa(
     }
     let planner = Planner::load(&state.db, date, date).await?;
     let plan = planner.day(b.employee_id, date);
+    // Days off and observed holidays have nothing to be absent from.
+    if mark && plan.schedule.is_none() {
+        return Err(ApiError::conflict("attendance.not_scheduled"));
+    }
     let now_s = fmt_ts(now);
     let mut tx = state.db.begin().await?;
     let id: i64 = sqlx::query_scalar(

@@ -113,7 +113,12 @@ async fn v11_migration_keeps_requests() {
         fs::copy(src.join(n), dir.join(n)).unwrap();
     }
     let pool = db::connect(&tmp.path().join("haily.db")).await.unwrap();
-    Migrator::new(dir.as_path()).await.unwrap().run(&pool).await.unwrap();
+    Migrator::new(dir.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .unwrap();
     for sql in [
         "INSERT INTO locations (id, name, created_at) VALUES (1, 'Toko', 'x')",
         "INSERT INTO users (id, name, created_at) VALUES (1, 'Rina', 'x')",

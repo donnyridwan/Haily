@@ -539,3 +539,187 @@ async fn employees_cannot_open_each_others_selfies() {
     assert_eq!(app.get(&sari, &path).await.status, StatusCode::OK);
     assert_eq!(app.get(&admin, &path).await.status, StatusCode::OK);
 }
+
+fn day_of(month: &serde_json::Value, date: &str) -> serde_json::Value {
+    month["days"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["date"] == date)
+        .unwrap()
+        .clone()
+}
+
+#[tokio::test]
+async fn holiday_is_off_not_absent() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (emp_id, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let r = app
+        .post(
+            &admin,
+            "/settings/holidays",
+            json!({ "date": "2026-12-09", "name": "Libur uji" }),
+        )
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    app.clock.set(wib(3, 18, 0));
+
+    let month = app.get(&sari, "/me/attendance?month=2026-12").await.json();
+    let day9 = day_of(&month, "2026-12-09");
+    assert_eq!(day9["status"], "off");
+    assert_eq!(day9["plan"]["kind"], "holiday");
+    assert_eq!(day9["plan"]["holiday"], "Libur uji");
+    assert_eq!(
+        month["counts"]["absent"], 3,
+        "Mon, Tue and Thu passed without clock-in"
+    );
+    assert_eq!(
+        month["counts"]["off"], 4,
+        "Sundays 13, 20, 27 and the holiday"
+    );
+
+    assert_eq!(
+        app.post(
+            &admin,
+            "/attendance/alfa",
+            json!({ "employee_id": emp_id, "work_date": "2026-12-09" })
+        )
+        .await
+        .code(),
+        "attendance.not_scheduled"
+    );
+    let list = app.get(&sari, "/holidays?year=2026").await.json();
+    assert_eq!(list[0]["name"], "Libur uji");
+    assert_eq!(list[0]["kind"], "business");
+}
+
+#[tokio::test]
+async fn holiday_yields_to_assigned_shift() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (emp_id, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.post(
+        &admin,
+        "/settings/holidays",
+        json!({ "date": "2026-12-09", "name": "Libur uji" }),
+    )
+    .await;
+    let shift = app
+        .post(
+            &admin,
+            "/shifts",
+            json!({ "name": "Pagi", "start_min": 480, "end_min": 1020 }),
+        )
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.put(
+        &admin,
+        "/schedule",
+        json!({ "cells": [{ "employee_id": emp_id, "work_date": "2026-12-09", "value": shift }] }),
+    )
+    .await;
+    app.clock.set(wib(3, 18, 0));
+    let month = app.get(&sari, "/me/attendance?month=2026-12").await.json();
+    let day9 = day_of(&month, "2026-12-09");
+    assert_eq!(day9["plan"]["kind"], "shift");
+    assert_eq!(day9["status"], "absent");
+}
+
+#[tokio::test]
+async fn unobserved_holiday_is_a_workday() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let id = app
+        .post(
+            &admin,
+            "/settings/holidays",
+            json!({ "date": "2026-12-09", "name": "Cuti bersama uji" }),
+        )
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    let r = app
+        .patch(
+            &admin,
+            &format!("/settings/holidays/{id}"),
+            json!({ "observed": false }),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    app.clock.set(wib(3, 18, 0));
+    let month = app.get(&sari, "/me/attendance?month=2026-12").await.json();
+    assert_eq!(day_of(&month, "2026-12-09")["status"], "absent");
+}
+
+#[tokio::test]
+async fn location_holiday_applies_only_there() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let other = app
+        .post(
+            &admin,
+            "/settings/locations",
+            json!({ "name": "Cabang", "lat": -6.3, "lng": 106.9, "radius_m": 100 }),
+        )
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.post(
+        &admin,
+        "/settings/holidays",
+        json!({ "date": "2026-12-09", "name": "Tutup cabang", "location_id": other }),
+    )
+    .await;
+    app.clock.set(wib(3, 18, 0));
+    let month = app.get(&sari, "/me/attendance?month=2026-12").await.json();
+    assert_eq!(day_of(&month, "2026-12-09")["status"], "absent");
+}
+
+#[tokio::test]
+async fn fill_adds_builtin_holidays_once() {
+    let app = TestApp::new().await;
+    let (admin, _) = app.setup_with_location().await;
+    let r = app
+        .post(&admin, "/settings/holidays/fill", json!({ "year": 2026 }))
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert!(r.json()["added"].as_i64().unwrap() > 10);
+    let list = app.get(&admin, "/holidays?year=2026").await.json();
+    let natal = |name: &str| {
+        list.as_array()
+            .unwrap()
+            .iter()
+            .find(|h| h["name"] == name)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(natal("Hari Raya Natal")["observed"], true);
+    assert_eq!(natal("Cuti bersama Natal")["observed"], false);
+    let again = app
+        .post(&admin, "/settings/holidays/fill", json!({ "year": 2026 }))
+        .await;
+    assert_eq!(again.json()["added"], 0);
+    assert_eq!(
+        app.post(&admin, "/settings/holidays/fill", json!({ "year": 2031 }))
+            .await
+            .code(),
+        "holidays.unknown_year"
+    );
+}

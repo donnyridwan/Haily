@@ -58,6 +58,7 @@ const ALLOWED: Record<string, string> = {
 	'routes/requests/+page.svelte': 'toolbar visually-hidden',
 	'routes/settings/+page.svelte': 'list-item',
 	'routes/settings/activity/+page.svelte': 'chip mono',
+	'routes/settings/holidays/+page.svelte': 's-card-head',
 	'routes/settings/backup/+page.svelte': 'check mono',
 	'routes/setup/FinishScreen.svelte': 'card',
 	'routes/setup/Step6Employees.svelte': 'mono'

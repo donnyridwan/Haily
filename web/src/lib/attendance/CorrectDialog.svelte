@@ -33,7 +33,7 @@
 	const shift = $derived.by(() => {
 		if (!target) return '';
 		const p = target.plan;
-		if (p.kind === 'off') return t('attendance.shift.off');
+		if (p.kind === 'off' || p.kind === 'holiday') return p.holiday ?? t('attendance.shift.off');
 		const name = p.kind === 'shift' ? (p.shift_name ?? '') : t('attendance.shift.default');
 		return `${name} ${hours(p.schedule, i18n.locale)}`;
 	});

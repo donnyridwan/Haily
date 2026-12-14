@@ -4,6 +4,7 @@ pub mod account;
 pub mod app;
 pub mod attendance;
 pub mod employees;
+pub mod holidays;
 pub mod info;
 pub mod payroll;
 pub mod public;
@@ -30,6 +31,7 @@ pub fn router() -> Router<AppState> {
         .merge(account::router())
         .merge(employees::router())
         .merge(settings::router())
+        .merge(holidays::router())
         .merge(schedule::router())
         .merge(attendance::router())
         .merge(requests::router())

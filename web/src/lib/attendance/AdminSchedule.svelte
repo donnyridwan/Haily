@@ -52,7 +52,7 @@
 	const ids = $derived(shifts.map((s) => s.id));
 
 	function label(p: Plan) {
-		if (p.kind === 'off') return t('attendance.schedule.off');
+		if (p.kind === 'off' || p.kind === 'holiday') return p.holiday ?? t('attendance.schedule.off');
 		return p.kind === 'shift' ? (p.shift_name ?? '') : t('attendance.schedule.default');
 	}
 

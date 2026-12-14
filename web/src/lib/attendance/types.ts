@@ -4,10 +4,12 @@ export type Schedule = { start_min: number; end_min: number };
 
 /** What an employee is planned to work on a day. */
 export type Plan = {
-	kind: 'default' | 'shift' | 'off';
+	kind: 'default' | 'shift' | 'off' | 'holiday';
 	shift_id: number | null;
 	shift_name: string | null;
 	schedule: Schedule | null;
+	/** Name of the observed holiday when `kind` is `holiday`. */
+	holiday?: string | null;
 };
 
 export type AttendanceRecord = {

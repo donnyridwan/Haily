@@ -71,3 +71,13 @@ export type LogRow = {
 export type Backup = { name: string; size: number; created_at: string };
 
 export type InviteLink = { kind: string; path: string; expires_at: string };
+
+export type Holiday = {
+	id: number;
+	date: string;
+	name: string;
+	kind: 'national' | 'collective' | 'business';
+	location_id: number | null;
+	location_name: string | null;
+	observed: boolean;
+};

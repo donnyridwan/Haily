@@ -63,7 +63,7 @@
 			{#if badge}<Badge tone={badge.tone} label={badge.label} />{/if}
 			{#if day.missing_out}<Badge tone="blue" label={t('status.not_clocked_out')} />{/if}
 			<span class="spacer"></span>
-			<span class="hint">{shiftLine || t('attendance.me.not_scheduled')}</span>
+			<span class="hint">{shiftLine || day?.plan.holiday || t('attendance.me.not_scheduled')}</span>
 		</div>
 
 		{#each ['in', 'out'] as const as side (side)}

@@ -41,13 +41,14 @@ export function hours(s: Schedule | null | undefined, locale?: Locale, sep = 'â€
 /** Value of a schedule cell for `PUT /schedule`. */
 export function cellValue(plan: Plan): 'default' | 'off' | number {
 	if (plan.kind === 'shift' && plan.shift_id !== null) return plan.shift_id;
+	// A holiday is not an assignment: the cell stays on the default plan.
 	return plan.kind === 'off' ? 'off' : 'default';
 }
 
 /** Background token for a shift (decoration only: cells always show the name). */
 const SWATCHES = ['--tint-purple', '--tint-blue', '--status-yellow-bg', '--tint-green', '--tint-red', '--status-blue-bg', '--accent-purple-soft'];
 export function swatch(plan: Pick<Plan, 'kind' | 'shift_id'>, shiftIds: number[]): string {
-	if (plan.kind === 'off') return 'var(--bg-muted)';
+	if (plan.kind === 'off' || plan.kind === 'holiday') return 'var(--bg-muted)';
 	if (plan.kind !== 'shift' || plan.shift_id === null) return 'var(--bg-subtle)';
 	const i = shiftIds.indexOf(plan.shift_id);
 	return `var(${SWATCHES[(i < 0 ? plan.shift_id : i) % SWATCHES.length]})`;

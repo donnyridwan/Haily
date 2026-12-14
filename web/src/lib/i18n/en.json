@@ -123,7 +123,8 @@
 			"not_clocked_in": "There's no clock-in yet.",
 			"out_without_in": "A clock-out time needs a clock-in time.",
 			"photo_deleted": "The photo was deleted automatically after the retention period.",
-			"selfie_required": "Take a selfie to clock in."
+			"selfie_required": "Take a selfie to clock in.",
+			"not_scheduled": "Not a work day: nothing is scheduled on this date."
 		},
 		"auth": {
 			"account_inactive": "This account has been deactivated. Contact your Admin.",
@@ -201,6 +202,12 @@
 		"location_unavailable": "Your location couldn't be read. Try somewhere open.",
 		"demo": {
 			"readonly": "This is a demo: changes are not saved. Install HAILY to use it for real."
+		},
+		"holiday": {
+			"exists": "A holiday with this date and name already exists."
+		},
+		"holidays": {
+			"unknown_year": "The national holiday list for this year is not available yet. Add the days by hand."
 		}
 	},
 	"gallery": {
@@ -306,6 +313,12 @@
 		},
 		"warning": {
 			"issued": "issued a warning letter"
+		},
+		"holiday": {
+			"created": "added a holiday",
+			"updated": "changed a holiday",
+			"deleted": "deleted a holiday",
+			"filled": "added national holidays"
 		}
 	},
 	"weekday": {

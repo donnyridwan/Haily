@@ -9,7 +9,8 @@
 		"leave": "Cuti & reimbursement",
 		"admins": "Admin",
 		"activity": "Log aktivitas",
-		"backup": "Cadangan & pembaruan"
+		"backup": "Cadangan & pembaruan",
+		"holidays": "Hari libur"
 	},
 	"tz_wib": "WIB · Jakarta (GMT+7)",
 	"tz_wita": "WITA · Makassar (GMT+8)",
@@ -225,5 +226,29 @@
 		"auto_check_text": "Halaman ini membaca rilis terbaru dari GitHub saat dibuka.",
 		"download_one": "Unduh {name}",
 		"photos_usage": "Tersimpan {n} foto · {size}"
+	},
+	"holidays": {
+		"subtitle": "Tanggal merah tidak dihitung \"tidak hadir\" dan tidak memotong jatah cuti.",
+		"card_title": "Hari libur {year}",
+		"fill": "Isi libur nasional {year}",
+		"filled": "{n} hari libur ditambahkan",
+		"col_name": "Tanggal & nama",
+		"col_kind": "Jenis",
+		"col_observed": "Usaha libur",
+		"kind_national": "Nasional",
+		"kind_collective": "Cuti bersama",
+		"kind_business": "Khusus usaha",
+		"note": "Daftar libur nasional dan cuti bersama ikut pembaruan aplikasi. Matikan sakelar kalau usaha tetap buka di hari itu.",
+		"add_title": "Tambah hari libur",
+		"edit_title": "Ubah hari libur",
+		"date": "Tanggal",
+		"name": "Nama",
+		"applies": "Berlaku untuk",
+		"everyone": "Semua lokasi",
+		"delete": "Hapus hari libur",
+		"deleted": "Hari libur dihapus",
+		"empty": "Belum ada hari libur untuk {year}.",
+		"prev_year": "Tahun sebelumnya",
+		"next_year": "Tahun berikutnya"
 	}
 }

@@ -84,7 +84,7 @@
 	}
 
 	function shiftName(plan: DailyRow['plan']): string {
-		if (plan.kind === 'off') return t('attendance.shift.off');
+		if (plan.kind === 'off' || plan.kind === 'holiday') return plan.holiday ?? t('attendance.shift.off');
 		return plan.kind === 'shift' ? (plan.shift_name ?? '') : t('attendance.shift.default');
 	}
 

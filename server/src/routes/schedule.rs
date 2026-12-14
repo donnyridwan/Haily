@@ -38,6 +38,8 @@ pub struct Planned {
     pub shift_id: Option<i64>,
     pub shift_name: Option<String>,
     pub schedule: Option<Schedule>,
+    /// Name of the observed holiday when the day is off for that reason.
+    pub holiday: Option<String>,
 }
 
 #[derive(Clone, sqlx::FromRow, Serialize)]
@@ -53,6 +55,9 @@ pub struct Planner {
     hours: HashMap<i64, Option<Schedule>>,
     shifts: HashMap<i64, Shift>,
     assigned: HashMap<(i64, Date), Option<i64>>,
+    /// Observed holidays by date: `(location_id or None for everyone, name)`.
+    holidays: HashMap<Date, Vec<(Option<i64>, String)>>,
+    locations: HashMap<i64, i64>,
 }
 
 impl Planner {
@@ -73,6 +78,22 @@ impl Planner {
         .bind(fmt_date(end))
         .fetch_all(db)
         .await?;
+        let holiday_rows: Vec<(String, Option<i64>, String)> = sqlx::query_as(
+            "SELECT date, location_id, name FROM holidays WHERE observed = 1 AND date BETWEEN ? AND ? ORDER BY id",
+        )
+        .bind(fmt_date(start))
+        .bind(fmt_date(end))
+        .fetch_all(db)
+        .await?;
+        let mut holidays: HashMap<Date, Vec<(Option<i64>, String)>> = HashMap::new();
+        for (d, loc, name) in holiday_rows {
+            if let Some(d) = parse_date(&d) {
+                holidays.entry(d).or_default().push((loc, name));
+            }
+        }
+        let locations: Vec<(i64, i64)> = sqlx::query_as("SELECT id, location_id FROM employees")
+            .fetch_all(db)
+            .await?;
         Ok(Self {
             hours: hours
                 .into_iter()
@@ -91,6 +112,8 @@ impl Planner {
                 .into_iter()
                 .filter_map(|(e, d, s)| parse_date(&d).map(|d| ((e, d), s)))
                 .collect(),
+            holidays,
+            locations: locations.into_iter().collect(),
         })
     }
 
@@ -101,6 +124,7 @@ impl Planner {
                 shift_id: None,
                 shift_name: None,
                 schedule: None,
+                holiday: None,
             },
             Some(Some(id)) => match self.shifts.get(id) {
                 Some(s) => Planned {
@@ -111,8 +135,30 @@ impl Planner {
                         start_min: s.start_min as i32,
                         end_min: s.end_min as i32,
                     }),
+                    holiday: None,
                 },
-                None => self.default_day(date),
+                None => self.unassigned_day(employee_id, date),
+            },
+            None => self.unassigned_day(employee_id, date),
+        }
+    }
+
+    /// An assigned shift wins over a holiday; otherwise an observed holiday for
+    /// everyone or for the employee's location makes the day off.
+    fn unassigned_day(&self, employee_id: i64, date: Date) -> Planned {
+        let loc = self.locations.get(&employee_id).copied();
+        let holiday = self.holidays.get(&date).and_then(|hs| {
+            hs.iter()
+                .find(|(l, _)| l.is_none() || *l == loc)
+                .map(|(_, n)| n.clone())
+        });
+        match holiday {
+            Some(name) => Planned {
+                kind: "holiday",
+                shift_id: None,
+                shift_name: None,
+                schedule: None,
+                holiday: Some(name),
             },
             None => self.default_day(date),
         }
@@ -125,6 +171,7 @@ impl Planner {
             shift_id: None,
             shift_name: None,
             schedule,
+            holiday: None,
         }
     }
 }

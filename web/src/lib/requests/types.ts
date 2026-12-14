@@ -38,7 +38,7 @@ export type RequestRow = {
 	created_at: string;
 };
 
-export type Planned = { kind: string; shift_id: number | null; shift_name: string | null; schedule: { start_min: number; end_min: number } | null };
+export type Planned = { kind: string; shift_id: number | null; shift_name: string | null; schedule: { start_min: number; end_min: number } | null; holiday?: string | null };
 
 export type RequestDetail = RequestRow & {
 	balance?: Balance;
