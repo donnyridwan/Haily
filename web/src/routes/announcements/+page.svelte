@@ -1,5 +1,7 @@
-<!-- Announcements · list (Figma 07.1), write panel (07.2), empty state (07.3). -->
+<!-- Announcements · list (Figma 07.1), write panel (07.2), empty state (07.3); policies tab (11.7). -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import PolicyTab from '#lib/policies/PolicyTab.svelte';
 	import { get, ApiError } from '#lib/api/client.js';
 	import DetailDialog from '#lib/announcements/DetailDialog.svelte';
 	import type { Announcement } from '#lib/announcements/types.js';
@@ -18,6 +20,9 @@
 	let writeOpen = $state(false);
 	let detailOpen = $state(false);
 	let selected = $state<Announcement | null>(null);
+	let policyWrite = $state(false);
+	const TABS = ['announcements', 'policies'] as const;
+	const tab = $derived(TABS.find((x) => x === page.url.searchParams.get('tab')) ?? 'announcements');
 
 	async function load() {
 		error = null;
@@ -41,12 +46,23 @@
 <PageHeader title={t('announcements.title')} count={rows?.length || undefined} />
 
 <div class="toolbar">
-	<span class="body">{t('announcements.lead')}</span>
+	<nav class="segments" aria-label={t('announcements.title')}>
+		{#each TABS as k (k)}
+			<a class="segment" href={k === 'announcements' ? '/announcements' : `/announcements?tab=${k}`} aria-current={tab === k ? 'page' : undefined}>{t(`announcements.tab_${k}`)}</a>
+		{/each}
+	</nav>
+	<span class="body hide-phone">{t(tab === 'policies' ? 'policies.lead' : 'announcements.lead')}</span>
 	<span class="spacer"></span>
-	<Button size="md" icon="edit" onclick={() => (writeOpen = true)}>{t('announcements.write')}</Button>
+	{#if tab === 'policies'}
+		<Button size="md" icon="edit" onclick={() => (policyWrite = true)}>{t('policies.write')}</Button>
+	{:else}
+		<Button size="md" icon="edit" onclick={() => (writeOpen = true)}>{t('announcements.write')}</Button>
+	{/if}
 </div>
 
-{#if error}
+{#if tab === 'policies'}
+	<PolicyTab {locations} bind:writeOpen={policyWrite} />
+{:else if error}
 	<div class="content"><p class="note" data-tone="red">{error}</p></div>
 {:else if !rows}
 	<div class="content"><p class="hint">{t('common.loading')}</p></div>

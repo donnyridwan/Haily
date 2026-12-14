@@ -33,5 +33,8 @@
 	"reads_title": "Dibaca {n} dari {total}",
 	"reads_none": "Belum ada karyawan yang dituju.",
 	"read": "Sudah dibaca",
-	"unread": "Belum dibaca"
+	"unread": "Belum dibaca",
+	"tab_announcements": "Pengumuman",
+	"tab_policies": "Kebijakan",
+	"tab_surveys": "Survei"
 }

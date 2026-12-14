@@ -62,5 +62,13 @@
 	"probation_ending": {
 		"title": "{name}'s probation ends soon",
 		"sub": "Ends {date}"
+	},
+	"policy_new": {
+		"title": "New policy",
+		"sub": "{title}"
+	},
+	"policy_updated": {
+		"title": "Policy updated",
+		"sub": "{title}"
 	}
 }

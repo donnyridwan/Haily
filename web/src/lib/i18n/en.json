@@ -334,6 +334,11 @@
 			"created": "recorded an asset",
 			"updated": "changed an asset",
 			"deleted": "deleted an asset"
+		},
+		"policy": {
+			"created": "published a policy",
+			"updated": "changed a policy",
+			"deleted": "deleted a policy"
 		}
 	},
 	"weekday": {

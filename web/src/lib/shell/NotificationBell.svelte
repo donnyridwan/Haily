@@ -25,6 +25,8 @@
 		probation_ending: 'clock',
 		warning_issued: 'file',
 		announcement: 'megaphone',
+		policy_new: 'file',
+		policy_updated: 'file',
 		payslip_published: 'wallet',
 		payslip_corrected: 'wallet',
 		admin_granted: 'shield'

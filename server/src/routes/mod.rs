@@ -8,6 +8,7 @@ pub mod employees;
 pub mod holidays;
 pub mod info;
 pub mod payroll;
+pub mod policies;
 pub mod public;
 pub mod requests;
 pub mod schedule;
@@ -39,6 +40,7 @@ pub fn router() -> Router<AppState> {
         .merge(requests::router())
         .merge(payroll::router())
         .merge(info::router())
+        .merge(policies::router())
         .merge(system::router())
         .merge(app::router())
         .fallback(not_found)

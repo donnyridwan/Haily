@@ -46,5 +46,6 @@
 	},
 	"assets": "My assets",
 	"assets_count": "{n} items",
-	"assets_empty": "You hold no assets."
+	"assets_empty": "You hold no assets.",
+	"policies": "Company policies"
 }

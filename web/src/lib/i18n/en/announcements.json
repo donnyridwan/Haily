@@ -33,5 +33,8 @@
 	"reads_title": "Read by {n} of {total}",
 	"reads_none": "No employees in this audience yet.",
 	"read": "Read",
-	"unread": "Unread"
+	"unread": "Unread",
+	"tab_announcements": "Announcements",
+	"tab_policies": "Policies",
+	"tab_surveys": "Surveys"
 }

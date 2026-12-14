@@ -62,5 +62,13 @@
 	"probation_ending": {
 		"title": "Masa percobaan {name} segera berakhir",
 		"sub": "Berakhir {date}"
+	},
+	"policy_new": {
+		"title": "Kebijakan baru",
+		"sub": "{title}"
+	},
+	"policy_updated": {
+		"title": "Kebijakan diperbarui",
+		"sub": "{title}"
 	}
 }

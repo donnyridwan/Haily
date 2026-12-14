@@ -334,6 +334,11 @@
 			"created": "mencatat barang",
 			"updated": "mengubah catatan barang",
 			"deleted": "menghapus catatan barang"
+		},
+		"policy": {
+			"created": "menerbitkan kebijakan",
+			"updated": "mengubah kebijakan",
+			"deleted": "menghapus kebijakan"
 		}
 	},
 	"weekday": {

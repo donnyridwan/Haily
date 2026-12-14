@@ -46,5 +46,6 @@
 	},
 	"assets": "Barang saya",
 	"assets_count": "{n} barang",
-	"assets_empty": "Tidak ada barang yang kamu pegang."
+	"assets_empty": "Tidak ada barang yang kamu pegang.",
+	"policies": "Kebijakan perusahaan"
 }
