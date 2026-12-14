@@ -1,6 +1,6 @@
 <!-- 09.09 clock-in recorded, or 09.10 recorded with a flag (off-site, no location, low accuracy). -->
 <template>
-	<div class="flex min-h-full flex-col gap-3.5 px-4 pb-4 pt-12 text-center">
+	<div class="flex flex-1 flex-col gap-3.5 px-4 pb-4 pt-12 text-center md:pt-8">
 		<span class="grid size-14 place-items-center self-center rounded-full" :class="flagged ? 'bg-surface-amber-2 text-ink-amber-7' : 'bg-surface-gray-9 text-ink-gray-1'" aria-hidden="true">
 			<Icon :name="flagged ? 'triangle' : 'check'" :size="26" />
 		</span>
@@ -27,25 +27,25 @@
 			:pins="[{ lat, lng, tone: 'red' }]"
 		/>
 
-		<dl class="divide-y divide-outline-gray-1 rounded-6 border border-outline-gray-2 bg-surface-base text-left text-base">
-			<div v-for="row in rows" :key="row.label" class="flex min-h-[42px] items-center justify-between gap-3 px-3.5">
+		<dl class="divide-y divide-outline-gray-1 border-y border-outline-gray-1 text-left text-base">
+			<div v-for="row in rows" :key="row.label" class="flex min-h-[42px] items-center justify-between gap-3">
 				<dt class="text-ink-gray-5">{{ row.label }}</dt>
 				<dd class="text-right text-ink-gray-8">{{ row.value }}</dd>
 			</div>
 		</dl>
 
 		<template v-if="flagged">
-			<div v-if="savedNote" class="flex flex-col gap-2 rounded-6 border border-outline-gray-2 bg-surface-base p-3 text-left">
+			<div v-if="savedNote" class="flex flex-col gap-1 text-left">
 				<span class="text-p-sm text-ink-gray-5">{{ t('clock.note.label') }}</span>
 				<span class="text-base text-ink-gray-8">{{ savedNote }}</span>
 			</div>
-			<form v-else class="flex flex-col gap-2 rounded-6 border border-outline-gray-2 bg-surface-base p-3 text-left" @submit.prevent="saveNote">
+			<form v-else class="flex flex-col gap-2 text-left" @submit.prevent="saveNote">
 				<Textarea v-model="note" :label="t('clock.note.label')" :placeholder="t('clock.note.placeholder')" :maxlength="300" :rows="3" :error="error" />
 				<Button type="submit" variant="subtle" :loading="busy" :disabled="!note.trim()" :label="t('clock.note.send')" />
 			</form>
 		</template>
 
-		<span class="flex-1"></span>
+		<span class="flex-1 md:hidden"></span>
 		<Button :variant="flagged ? 'solid' : 'subtle'" size="lg" class="w-full" route="/me" :label="t('clock.result.back_home')" />
 	</div>
 </template>

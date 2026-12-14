@@ -1,25 +1,27 @@
 <!-- 11.12 Employee asks to correct a past day's clock-in or clock-out. -->
 <template>
 	<PageHeader :title="t('requests.correction.title')" :back="`/me/attendance/${date}`" close :bell="false" />
-	<p v-if="day === undefined" class="p-4 text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<form v-else class="flex min-h-full flex-col gap-4 p-4" @submit.prevent="submit">
-		<div class="flex flex-col gap-1.5">
-			<span class="text-xs text-ink-gray-5">{{ t('requests.correction.which') }}</span>
-			<TabButtons v-model="which" :options="whichOptions" fluid :aria-label="t('requests.correction.which')" />
-		</div>
-		<div class="grid grid-cols-2 gap-2.5">
-			<TextInput :label="t('requests.form.date')" :model-value="formatDate(date, { weekday: true, year: false })" disabled>
-				<template #prefix><Icon name="calendar" :size="14" /></template>
-			</TextInput>
-			<TextInput v-model="time" type="time" required :label="t(which === 'in' ? 'requests.correction.time_in' : 'requests.correction.time_out')" :error="errFor('time')" />
-		</div>
-		<Textarea v-model="reason" :label="t('common.reason')" :maxlength="1000" :rows="3" :error="errFor('reason')" />
-		<AttachmentField v-model:file="file" :label="t('requests.correction.proof')" />
-		<Alert :description="t('requests.correction.now', { text: recorded })" />
-		<ErrorMessage v-if="generalError" :message="generalError" role="alert" />
-		<span class="flex-1"></span>
-		<Button type="submit" variant="solid" size="lg" class="w-full" :loading="busy" :disabled="!time || !reason.trim()" :label="t('requests.form.submit')" />
-	</form>
+	<Page size="narrow" class="min-h-full md:min-h-0">
+		<p v-if="day === undefined" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+		<form v-else class="flex flex-1 flex-col gap-4" @submit.prevent="submit">
+			<div class="flex flex-col gap-1.5">
+				<span class="text-xs text-ink-gray-5">{{ t('requests.correction.which') }}</span>
+				<TabButtons v-model="which" :options="whichOptions" fluid :aria-label="t('requests.correction.which')" />
+			</div>
+			<div class="grid grid-cols-2 gap-2.5">
+				<TextInput :label="t('requests.form.date')" :model-value="formatDate(date, { weekday: true, year: false })" disabled>
+					<template #prefix><Icon name="calendar" :size="14" /></template>
+				</TextInput>
+				<TextInput v-model="time" type="time" required :label="t(which === 'in' ? 'requests.correction.time_in' : 'requests.correction.time_out')" :error="errFor('time')" />
+			</div>
+			<Textarea v-model="reason" :label="t('common.reason')" :maxlength="1000" :rows="3" :error="errFor('reason')" />
+			<AttachmentField v-model:file="file" :label="t('requests.correction.proof')" />
+			<Alert :description="t('requests.correction.now', { text: recorded })" />
+			<ErrorMessage v-if="generalError" :message="generalError" role="alert" />
+			<span class="flex-1 md:hidden"></span>
+			<Button type="submit" variant="solid" size="lg" class="w-full md:w-auto md:self-start" :loading="busy" :disabled="!time || !reason.trim()" :label="t('requests.form.submit')" />
+		</form>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -35,6 +37,7 @@ import { formatDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
 import AttachmentField from '#lib/requests/AttachmentField.vue';
 import { correctionSummary } from '#lib/requests/logic.js';
+import { Page } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
 

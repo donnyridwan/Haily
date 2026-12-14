@@ -1,73 +1,74 @@
 <!-- Employee attendance: history by month (09.11) and my shift schedule (09.13). -->
 <template>
 	<PageHeader :title="t('attendance.title')" />
-	<div class="flex flex-col gap-3 p-4">
+	<Page size="narrow">
 		<TabButtons :model-value="tab" :options="tabs" fluid :aria-label="t('attendance.me.tabs')" @update:model-value="nav({ tab: $event === 'schedule' ? 'schedule' : undefined })" />
 
 		<Alert v-if="error" theme="red" :description="tError(error)" :primary-action="{ label: t('common.retry'), onClick: retry }" />
 
 		<template v-if="tab === 'history'">
-			<div class="flex items-center gap-2">
-				<Button variant="subtle" size="md" :aria-label="t('attendance.nav.prev_month')" @click="nav({ month: shiftMonth(month, -1) })">
-					<template #icon><Icon name="chevronLeft" /></template>
-				</Button>
-				<span class="flex-1 text-center text-base font-medium text-ink-gray-8">{{ formatMonth(month) }}</span>
-				<Button variant="subtle" size="md" :aria-label="t('attendance.nav.next_month')" :disabled="month >= thisMonth" @click="nav({ month: shiftMonth(month, 1) })">
-					<template #icon><Icon name="chevronRight" /></template>
-				</Button>
-			</div>
-
-			<template v-if="view">
-				<div class="grid grid-cols-4 divide-x divide-outline-gray-2 rounded-6 border border-outline-gray-2 bg-surface-base">
-					<div v-for="s in summary" :key="s.label" class="flex min-w-0 flex-col gap-0.5 p-2.5">
-						<span class="text-lg font-medium text-ink-gray-9">{{ s.value }}</span>
-						<span class="text-xs text-ink-gray-5">{{ s.label }}</span>
+			<div class="flex flex-col gap-2">
+				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+					<div class="flex items-center gap-1">
+						<Button variant="ghost" :aria-label="t('attendance.nav.prev_month')" @click="nav({ month: shiftMonth(month, -1) })">
+							<template #icon><Icon name="chevronLeft" /></template>
+						</Button>
+						<span class="min-w-[124px] text-center text-base font-medium text-ink-gray-8">{{ formatMonth(month) }}</span>
+						<Button variant="ghost" :aria-label="t('attendance.nav.next_month')" :disabled="month >= thisMonth" @click="nav({ month: shiftMonth(month, 1) })">
+							<template #icon><Icon name="chevronRight" /></template>
+						</Button>
 					</div>
+					<ul v-if="view" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+						<li v-for="s in summary" :key="s.label" class="flex items-baseline gap-1">
+							<span class="text-base font-medium tabular-nums text-ink-gray-9">{{ s.value }}</span>
+							<span class="text-ink-gray-5">{{ s.label }}</span>
+						</li>
+					</ul>
 				</div>
-				<ul v-if="view.days.length" class="divide-y divide-outline-gray-1 overflow-hidden rounded-6 border border-outline-gray-2 bg-surface-base">
-					<li v-for="day in view.days" :key="day.date">
-						<RouterLink :to="`/me/attendance/${day.date}`" class="flex min-h-[54px] items-center gap-2.5 px-3.5 py-1.5 hover:bg-surface-gray-1">
-							<span class="flex min-w-0 flex-1 flex-col">
-								<span class="text-base font-medium text-ink-gray-8">{{ formatDate(day.date, { weekday: true, year: false }) }}</span>
-								<span v-if="day.record?.in_at || day.plan.schedule" class="font-mono text-xs tabular-nums text-ink-gray-5">
-									{{ formatClock(day.record?.in_at, session.tz) }} – {{ formatClock(day.record?.out_at, session.tz) }}
+
+				<template v-if="view">
+					<ul v-if="view.days.length" class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+						<li v-for="day in view.days" :key="day.date">
+							<RouterLink :to="`/me/attendance/${day.date}`" class="-mx-2 flex min-h-[54px] items-center gap-2.5 rounded-4 px-2 py-1.5 hover:bg-surface-gray-1">
+								<span class="flex min-w-0 flex-1 flex-col">
+									<span class="text-base font-medium text-ink-gray-8">{{ formatDate(day.date, { weekday: true, year: false }) }}</span>
+									<span v-if="day.record?.in_at || day.plan.schedule" class="font-mono text-xs tabular-nums text-ink-gray-5">
+										{{ formatClock(day.record?.in_at, session.tz) }} – {{ formatClock(day.record?.out_at, session.tz) }}
+									</span>
+									<span v-else class="text-sm text-ink-gray-5">{{ t('attendance.me.not_scheduled') }}</span>
 								</span>
-								<span v-else class="text-sm text-ink-gray-5">{{ t('attendance.me.not_scheduled') }}</span>
-							</span>
-							<StatusBadge v-if="day.missing_out" tone="blue" :label="t('status.not_clocked_out')" />
-							<StatusBadge v-else :tone="dayStatus(day.status).tone" :label="t(dayStatus(day.status).key)" />
-							<Icon name="chevronRight" :size="14" class="text-ink-gray-5" />
-						</RouterLink>
-					</li>
-				</ul>
-				<div v-else class="rounded-6 border border-outline-gray-2 bg-surface-base"><Empty icon="calendar" :title="t('attendance.me.empty_month')" /></div>
-			</template>
-			<p v-else-if="!error" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+								<StatusBadge v-if="day.missing_out" tone="blue" :label="t('status.not_clocked_out')" />
+								<StatusBadge v-else :tone="dayStatus(day.status).tone" :label="t(dayStatus(day.status).key)" />
+								<Icon name="chevronRight" :size="14" class="text-ink-gray-5" />
+							</RouterLink>
+						</li>
+					</ul>
+					<Empty v-else icon="calendar" :title="t('attendance.me.empty_month')" />
+				</template>
+				<p v-else-if="!error" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+			</div>
 		</template>
 
 		<template v-else-if="weeks">
-			<template v-for="(week, w) in weeks" :key="week.start">
-				<p class="text-sm font-medium text-ink-gray-5">
-					{{ t(w === 0 ? 'attendance.me.this_week' : 'attendance.me.next_week', { range: shortRange(week.start, addDays(week.start, 6), short) }) }}
-				</p>
-				<ul class="divide-y divide-outline-gray-1 overflow-hidden rounded-6 border border-outline-gray-2 bg-surface-base">
-					<li
-						v-for="day in week.days"
-						:key="day.date"
-						class="grid min-h-[38px] grid-cols-3 items-center gap-2 px-3.5"
-						:class="day.date === todayIso ? 'bg-surface-gray-1 font-medium text-ink-gray-8' : 'text-ink-gray-7'"
-					>
-						<span class="text-sm">{{ t(`weekday_short.${weekday(day.date)}`) }} {{ Number(day.date.slice(8, 10)) }}</span>
-						<span class="text-center">
-							<span class="inline-block max-w-full truncate rounded-4 px-2 py-0.5 align-middle text-xs font-medium text-ink-gray-8" :class="chip(day.plan)">{{ planName(day.plan) }}</span>
-						</span>
-						<span class="text-right font-mono text-xs tabular-nums text-ink-gray-5">{{ hours(day.plan.schedule, i18n.locale, ' – ') }}</span>
+			<Section v-for="(week, w) in weeks" :key="week.start" :title="t(w === 0 ? 'attendance.me.this_week' : 'attendance.me.next_week', { range: shortRange(week.start, addDays(week.start, 6), short) })">
+				<ul class="divide-y divide-outline-gray-1">
+					<li v-for="day in week.days" :key="day.date">
+						<div
+							class="-mx-2 grid min-h-[40px] grid-cols-3 items-center gap-2 rounded-4 px-2"
+							:class="day.date === todayIso ? 'bg-surface-gray-2 font-medium text-ink-gray-8' : 'text-ink-gray-7'"
+						>
+							<span class="text-sm">{{ t(`weekday_short.${weekday(day.date)}`) }} {{ Number(day.date.slice(8, 10)) }}</span>
+							<span class="text-center">
+								<span class="inline-block max-w-full truncate rounded-4 px-2 py-0.5 align-middle text-xs font-medium text-ink-gray-8" :class="chip(day.plan)">{{ planName(day.plan) }}</span>
+							</span>
+							<span class="text-right font-mono text-xs tabular-nums text-ink-gray-5">{{ hours(day.plan.schedule, i18n.locale, ' – ') }}</span>
+						</div>
 					</li>
 				</ul>
-			</template>
+			</Section>
 		</template>
 		<p v-else-if="!error" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -81,6 +82,7 @@ import { hours, shiftMonth, shortRange, swatch, weekday } from '#lib/attendance/
 import { Empty, Icon, StatusBadge, dayStatus } from '#lib/components/index.js';
 import { addDays, formatClock, formatDate, formatMonth, isoDate } from '#lib/format.js';
 import { i18n, t, tError } from '#lib/i18n/index.js';
+import { Page, Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
 

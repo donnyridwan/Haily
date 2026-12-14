@@ -6,53 +6,56 @@
 <template>
 	<PageHeader v-if="step !== 'done'" :title="title" back="/me" :close="step === 'camera'" :bell="false" />
 
-	<div v-if="loadError" class="flex flex-col gap-4 p-4">
-		<Alert theme="red" :description="tError(loadError)" />
-		<Button variant="solid" size="lg" class="w-full" :label="t('common.retry')" @click="load" />
-	</div>
-	<p v-else-if="step === 'loading' || !today" class="p-4 text-p-sm text-ink-gray-5" aria-busy="true">{{ t('common.loading') }}</p>
-	<ClockExplain v-else-if="step === 'explain'" :business="business" :retention="retention" @continue="start" />
-	<ClockDenied v-else-if="step === 'denied'" :code="cameraCode" :business="business" :can-skip="!today.rules.require_selfie" @retry="retryCamera" @skip="send" />
-	<div v-else-if="step === 'camera'" class="flex min-h-full flex-col gap-3 p-4">
-		<div class="relative">
-			<Camera :key="cameraKey" @photo="onPhoto" @error="onCameraError" />
-			<span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-4 bg-surface-base px-2 py-1 font-mono text-xs tabular-nums text-ink-gray-8">
-				<Icon name="clock" :size="13" />{{ t('clock.camera.server_time', { time: formatTime(clock.now, today.timezone) }) }}
-			</span>
-			<span class="absolute bottom-[92px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface-gray-9 px-2.5 py-1 text-sm font-medium text-ink-gray-1">
-				{{ t('clock.camera.hint') }}
-			</span>
+	<!-- Phone: the steps fill the screen (buttons at the bottom). Laptop: a narrow centred column. -->
+	<div class="mx-auto flex min-h-full w-full max-w-md flex-col md:min-h-0 md:py-4">
+		<div v-if="loadError" class="flex flex-col gap-4 p-4">
+			<Alert theme="red" :description="tError(loadError)" />
+			<Button variant="solid" size="lg" class="w-full" :label="t('common.retry')" @click="load" />
 		</div>
-		<div class="flex items-center gap-2.5 rounded-6 border border-outline-gray-2 bg-surface-base p-3" aria-live="polite">
-			<span class="grid size-8 flex-none place-items-center rounded-4" :class="locTone">
-				<Icon :name="position && !position.ok ? 'mapPinOff' : 'mapPin'" :size="16" />
-			</span>
-			<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-				<span class="text-base font-medium text-ink-gray-8">{{ locText[0] }}</span>
-				<span class="text-sm text-ink-gray-5">{{ locText[1] }}</span>
-			</span>
-			<Button v-if="position && !position.ok" variant="subtle" :label="t('common.retry')" @click="locate" />
+		<p v-else-if="step === 'loading' || !today" class="p-4 text-p-sm text-ink-gray-5" aria-busy="true">{{ t('common.loading') }}</p>
+		<ClockExplain v-else-if="step === 'explain'" :business="business" :retention="retention" @continue="start" />
+		<ClockDenied v-else-if="step === 'denied'" :code="cameraCode" :business="business" :can-skip="!today.rules.require_selfie" @retry="retryCamera" @skip="send" />
+		<div v-else-if="step === 'camera'" class="flex flex-1 flex-col gap-3 p-4">
+			<div class="relative">
+				<Camera :key="cameraKey" @photo="onPhoto" @error="onCameraError" />
+				<span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-4 bg-surface-base px-2 py-1 font-mono text-xs tabular-nums text-ink-gray-8">
+					<Icon name="clock" :size="13" />{{ t('clock.camera.server_time', { time: formatTime(clock.now, today.timezone) }) }}
+				</span>
+				<span class="absolute bottom-[92px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface-gray-9 px-2.5 py-1 text-sm font-medium text-ink-gray-1">
+					{{ t('clock.camera.hint') }}
+				</span>
+			</div>
+			<div class="flex items-center gap-2.5 rounded-6 border border-outline-gray-2 bg-surface-base p-3" aria-live="polite">
+				<span class="grid size-8 flex-none place-items-center rounded-4" :class="locTone">
+					<Icon :name="position && !position.ok ? 'mapPinOff' : 'mapPin'" :size="16" />
+				</span>
+				<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+					<span class="text-base font-medium text-ink-gray-8">{{ locText[0] }}</span>
+					<span class="text-sm text-ink-gray-5">{{ locText[1] }}</span>
+				</span>
+				<Button v-if="position && !position.ok" variant="subtle" :label="t('common.retry')" @click="locate" />
+			</div>
 		</div>
-	</div>
-	<div v-else-if="step === 'sending' || step === 'failed'" class="flex min-h-full flex-col items-center gap-3 p-4 text-center" :aria-busy="step === 'sending'">
-		<img v-if="photoUrl" class="mt-6 h-[200px] w-40 rounded-6 object-cover" :src="photoUrl" :alt="t('clock.result.photo_alt')" />
-		<p v-if="step === 'sending'" class="text-base font-medium text-ink-gray-8">{{ t('clock.sending') }}</p>
-		<template v-else>
-			<h2 class="text-3xl font-medium text-ink-gray-9">{{ t('clock.failed') }}</h2>
-			<p class="text-p-base text-ink-gray-5" role="alert">{{ tError(sendError) }}</p>
-			<span class="flex-1"></span>
-			<Button v-if="finished" variant="solid" size="lg" class="w-full" route="/me" :label="t('clock.result.back_home')" />
+		<div v-else-if="step === 'sending' || step === 'failed'" class="flex flex-1 flex-col items-center gap-3 p-4 text-center" :aria-busy="step === 'sending'">
+			<img v-if="photoUrl" class="mt-6 h-[200px] w-40 rounded-6 object-cover" :src="photoUrl" :alt="t('clock.result.photo_alt')" />
+			<p v-if="step === 'sending'" class="text-base font-medium text-ink-gray-8">{{ t('clock.sending') }}</p>
 			<template v-else>
-				<Button variant="solid" size="lg" class="w-full" :label="t('clock.send_again')" @click="send">
-					<template #prefix><Icon name="refresh" /></template>
-				</Button>
-				<Button variant="subtle" size="lg" class="w-full" :label="t('clock.retake')" @click="retake">
-					<template #prefix><Icon name="camera" /></template>
-				</Button>
+				<h2 class="text-3xl font-medium text-ink-gray-9">{{ t('clock.failed') }}</h2>
+				<p class="text-p-base text-ink-gray-5" role="alert">{{ tError(sendError) }}</p>
+				<span class="flex-1 md:hidden"></span>
+				<Button v-if="finished" variant="solid" size="lg" class="w-full" route="/me" :label="t('clock.result.back_home')" />
+				<template v-else>
+					<Button variant="solid" size="lg" class="w-full" :label="t('clock.send_again')" @click="send">
+						<template #prefix><Icon name="refresh" /></template>
+					</Button>
+					<Button variant="subtle" size="lg" class="w-full" :label="t('clock.retake')" @click="retake">
+						<template #prefix><Icon name="camera" /></template>
+					</Button>
+				</template>
 			</template>
-		</template>
+		</div>
+		<ClockResult v-else-if="step === 'done' && result" :result="result" :today="today" :action="action" :photo-url="photoUrl" :name="(session.user?.name ?? '').split(' ')[0]" />
 	</div>
-	<ClockResult v-else-if="step === 'done' && result" :result="result" :today="today" :action="action" :photo-url="photoUrl" :name="(session.user?.name ?? '').split(' ')[0]" />
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,7 @@
 <!-- 09.12 one day of my attendance: status, clock-in and clock-out with selfie and place. -->
 <template>
 	<PageHeader :title="date ? formatDate(date, { weekday: true }) : t('attendance.title')" :back="back" :bell="false" />
-	<div class="flex min-h-full flex-col gap-3 p-4">
+	<Page size="narrow" class="min-h-full md:min-h-0">
 		<Alert v-if="error" theme="red" :description="tError(error)" />
 		<p v-else-if="day === undefined" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 		<p v-else-if="day === null" class="text-p-sm text-ink-gray-5">{{ t('attendance.me.day_not_found') }}</p>
@@ -13,28 +13,30 @@
 				<span class="text-p-sm text-ink-gray-5">{{ shiftLine || day.plan.holiday || t('attendance.me.not_scheduled') }}</span>
 			</div>
 
-			<div v-for="p in punches" :key="p.side" class="flex gap-3 rounded-6 border border-outline-gray-2 bg-surface-base p-3">
-				<PhotoThumb v-if="day.record && p.at" :src="`/api/v1/attendance/records/${day.record.id}/photo/${p.side}`" :has="p.hasPhoto" :alt="p.label" compact />
-				<span v-else class="grid h-[74px] w-[72px] flex-none place-items-center rounded-4 bg-surface-gray-2 text-ink-gray-5"><Icon name="camera" :size="18" /></span>
-				<span class="flex min-w-0 flex-col gap-1">
-					<span class="text-p-sm text-ink-gray-5">{{ p.label }}</span>
-					<span class="font-mono text-3xl tabular-nums text-ink-gray-9">{{ p.at ? formatClock(p.at, session.tz) : '–' }}</span>
-					<span v-if="p.state !== 'empty'" class="inline-flex items-center gap-1.5 text-sm text-ink-gray-7">
-						<Icon :name="p.state === 'none' ? 'mapPinOff' : 'mapPin'" :size="13" class="flex-none" :class="PLACE_TONE[p.state]" />
-						<span>{{ p.place }}</span>
+			<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+				<li v-for="p in punches" :key="p.side" class="flex gap-3 py-3">
+					<PhotoThumb v-if="day.record && p.at" :src="`/api/v1/attendance/records/${day.record.id}/photo/${p.side}`" :has="p.hasPhoto" :alt="p.label" compact />
+					<span v-else class="grid h-[74px] w-[72px] flex-none place-items-center rounded-4 bg-surface-gray-2 text-ink-gray-5"><Icon name="camera" :size="18" /></span>
+					<span class="flex min-w-0 flex-col gap-1">
+						<span class="text-p-sm text-ink-gray-5">{{ p.label }}</span>
+						<span class="font-mono text-3xl tabular-nums text-ink-gray-9">{{ p.at ? formatClock(p.at, session.tz) : '–' }}</span>
+						<span v-if="p.state !== 'empty'" class="inline-flex items-center gap-1.5 text-sm text-ink-gray-7">
+							<Icon :name="p.state === 'none' ? 'mapPinOff' : 'mapPin'" :size="13" class="flex-none" :class="PLACE_TONE[p.state]" />
+							<span>{{ p.place }}</span>
+						</span>
+						<span v-else class="text-sm text-ink-gray-5">{{ t('attendance.me.not_punched') }}</span>
 					</span>
-					<span v-else class="text-sm text-ink-gray-5">{{ t('attendance.me.not_punched') }}</span>
-				</span>
-			</div>
+				</li>
+			</ul>
 
 			<Alert v-if="day.record?.corrected" :description="t('attendance.me.corrected')" />
 			<Alert :description="canCorrect ? t('requests.correction.hint') : t('attendance.me.retention', { n: today?.rules.photo_retention_days ?? 90 })" />
 			<template v-if="canCorrect">
-				<span class="flex-1"></span>
-				<Button variant="solid" size="lg" class="w-full" :route="`/me/attendance/${date}/correct`" :label="t('requests.correction.button')" />
+				<span class="flex-1 md:hidden"></span>
+				<Button variant="solid" size="lg" class="w-full md:w-auto md:self-start" :route="`/me/attendance/${date}/correct`" :label="t('requests.correction.button')" />
 			</template>
 		</template>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -49,6 +51,7 @@ import { hours } from '#lib/attendance/week.js';
 import { Icon, StatusBadge, dayStatus, type BadgeTone } from '#lib/components/index.js';
 import { addDays, formatClock, formatDate, isoDate } from '#lib/format.js';
 import { i18n, t, tError } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
 

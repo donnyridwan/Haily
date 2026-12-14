@@ -1,7 +1,7 @@
 <!-- Employee home (09.03–09.05): server clock, today's shift, clock button, leave, latest request, surveys, announcements. -->
 <template>
 	<PageHeader :title="firstName ? t('me_home.greeting', { name: firstName }) : t('nav.home')" />
-	<div class="flex flex-col gap-3 p-4">
+	<Page size="narrow">
 		<Alert v-if="error" theme="red" :description="tError(error)" :primary-action="{ label: t('common.retry'), onClick: loadToday }" />
 		<div v-else-if="!today" class="grid min-h-[200px] place-items-center rounded-6 border border-outline-gray-2 bg-surface-base" aria-busy="true">
 			<span class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</span>
@@ -48,57 +48,54 @@
 			<Alert v-if="today.yesterday_missing_out" theme="blue" :description="t('me_home.missing_out')" />
 		</template>
 
-		<div class="grid grid-cols-2 gap-2.5">
-			<RouterLink to="/me/requests" class="flex min-w-0 flex-col gap-1 rounded-6 border border-outline-gray-2 bg-surface-base p-3 hover:bg-surface-gray-1">
-				<span class="text-sm text-ink-gray-5">{{ t('me_home.leave_balance') }}</span>
-				<span class="flex items-baseline gap-1">
-					<span class="text-4xl font-medium text-ink-gray-9">{{ balance?.balance.remaining ?? '–' }}</span>
+		<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+			<li>
+				<RouterLink to="/me/requests" :class="ROW">
+					<span :class="ICON"><Icon name="calendar" :size="16" /></span>
+					<span class="min-w-0 flex-1 text-base text-ink-gray-8">{{ t('me_home.leave_balance') }}</span>
+					<span class="text-base font-medium text-ink-gray-9">{{ balance?.balance.remaining ?? '–' }}</span>
 					<span class="text-sm text-ink-gray-5">{{ t('me_home.days_unit') }}</span>
-				</span>
-			</RouterLink>
-			<RouterLink
-				:to="latest ? `/me/requests/${latest.id}` : '/me/requests'"
-				class="flex min-w-0 flex-col items-start gap-1 rounded-6 border border-outline-gray-2 bg-surface-base p-3 hover:bg-surface-gray-1"
-			>
-				<span class="text-sm text-ink-gray-5">{{ t('me_home.latest_request') }}</span>
-				<template v-if="latest">
-					<span class="w-full truncate text-sm font-medium text-ink-gray-8">{{
-						t('me_home.request_title', { kind: t(`request_kind.${latest.kind}`), range: shortRange(latest.start_date, latest.end_date, short) })
-					}}</span>
-					<StatusBadge :tone="requestTone(latest.status)" :label="t(`status.${latest.status}`)" />
-				</template>
-				<span v-else-if="requests || requestsError" class="text-sm text-ink-gray-5">{{ t('me_home.no_request') }}</span>
-			</RouterLink>
-		</div>
+					<Icon name="chevronRight" :size="14" class="flex-none text-ink-gray-5" />
+				</RouterLink>
+			</li>
+			<li>
+				<RouterLink :to="latest ? `/me/requests/${latest.id}` : '/me/requests'" :class="ROW">
+					<span :class="ICON"><Icon name="inbox" :size="16" /></span>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span class="text-sm text-ink-gray-5">{{ t('me_home.latest_request') }}</span>
+						<span v-if="latest" class="truncate text-base font-medium text-ink-gray-8">{{
+							t('me_home.request_title', { kind: t(`request_kind.${latest.kind}`), range: shortRange(latest.start_date, latest.end_date, short) })
+						}}</span>
+						<span v-else-if="requests || requestsError" class="text-base text-ink-gray-7">{{ t('me_home.no_request') }}</span>
+					</span>
+					<StatusBadge v-if="latest" :tone="requestTone(latest.status)" :label="t(`status.${latest.status}`)" />
+					<Icon name="chevronRight" :size="14" class="flex-none text-ink-gray-5" />
+				</RouterLink>
+			</li>
+			<li v-for="sv in surveys" :key="sv.id">
+				<RouterLink :to="`/me/surveys/${sv.id}`" :class="ROW">
+					<span :class="ICON"><Icon name="message" :size="16" /></span>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span class="truncate text-base font-medium text-ink-gray-8">{{ t('surveys.card_title', { title: sv.title }) }}</span>
+						<span class="text-sm text-ink-gray-5">{{ t('surveys.card_sub', { n: sv.question_count }) }}</span>
+					</span>
+					<span class="text-sm font-medium text-ink-gray-8">{{ t('surveys.card_go') }}</span>
+					<Icon name="chevronRight" :size="14" class="flex-none text-ink-gray-5" />
+				</RouterLink>
+			</li>
+		</ul>
 
-		<RouterLink
-			v-for="sv in surveys"
-			:key="sv.id"
-			:to="`/me/surveys/${sv.id}`"
-			class="flex items-center gap-3 rounded-6 border border-outline-gray-2 bg-surface-base px-3.5 py-3 hover:bg-surface-gray-1"
-		>
-			<span class="grid size-7 flex-none place-items-center rounded-4 bg-surface-gray-2 text-ink-gray-5"><Icon name="message" :size="16" /></span>
-			<span class="flex min-w-0 flex-1 flex-col">
-				<span class="truncate text-base font-medium text-ink-gray-8">{{ t('surveys.card_title', { title: sv.title }) }}</span>
-				<span class="text-sm text-ink-gray-5">{{ t('surveys.card_sub', { n: sv.question_count }) }}</span>
-			</span>
-			<span class="text-sm font-medium text-ink-gray-8">{{ t('surveys.card_go') }}</span>
-			<Icon name="chevronRight" :size="14" class="text-ink-gray-5" />
-		</RouterLink>
-
-		<div class="flex items-center gap-1.5 pt-1">
-			<h2 class="text-lg font-medium text-ink-gray-8">{{ t('me_home.announcements') }}</h2>
-			<Badge v-if="news?.unread" theme="blue" :label="t('me_home.new_count', { n: news.unread })" />
-			<span class="flex-1"></span>
-			<RouterLink to="/me/info" class="inline-flex items-center gap-0.5 text-sm font-medium text-ink-gray-8">
-				{{ t('me_home.all') }}<Icon name="chevronRight" :size="14" />
-			</RouterLink>
-		</div>
-		<div class="overflow-hidden rounded-6 border border-outline-gray-2 bg-surface-base">
-			<ul v-if="news?.rows.length" class="divide-y divide-outline-gray-1">
+		<Section :title="t('me_home.announcements')">
+			<template #actions>
+				<Badge v-if="news?.unread" theme="blue" :label="t('me_home.new_count', { n: news.unread })" />
+				<RouterLink to="/me/info" class="inline-flex items-center gap-0.5 text-sm font-medium text-ink-gray-8">
+					{{ t('me_home.all') }}<Icon name="chevronRight" :size="14" />
+				</RouterLink>
+			</template>
+			<ul v-if="news?.rows.length" class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
 				<li v-for="a in news.rows.slice(0, 3)" :key="a.id">
-					<RouterLink :to="`/me/info/${a.id}`" class="flex gap-2.5 p-3 hover:bg-surface-gray-1">
-						<span class="grid size-7 flex-none place-items-center rounded-4 bg-surface-gray-2 text-ink-gray-7"><Icon name="megaphone" :size="14" /></span>
+					<RouterLink :to="`/me/info/${a.id}`" :class="[ROW, 'items-start']">
+						<span :class="ICON"><Icon name="megaphone" :size="14" /></span>
 						<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 							<span class="flex min-w-0 items-center gap-1.5">
 								<span v-if="!a.read" class="size-[7px] flex-none rounded-full bg-surface-blue-6" :title="t('me_home.unread')"></span>
@@ -110,9 +107,9 @@
 					</RouterLink>
 				</li>
 			</ul>
-			<p v-else class="p-3.5 text-p-sm text-ink-gray-5">{{ t(news ? 'me_home.no_announcements' : 'common.loading') }}</p>
-		</div>
-	</div>
+			<p v-else class="text-p-sm text-ink-gray-5">{{ t(news ? 'me_home.no_announcements' : 'common.loading') }}</p>
+		</Section>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -128,11 +125,16 @@ import { hours, shortRange } from '#lib/attendance/week.js';
 import { Icon, StatusBadge, dayStatus, requestTone, type BadgeTone } from '#lib/components/index.js';
 import { addDays, formatAge, formatClock, formatDate, isoDate } from '#lib/format.js';
 import { formatTime, i18n, t, tError } from '#lib/i18n/index.js';
+import { Page, Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
 import type { MySurvey } from '#lib/surveys/types.js';
 
 type Req = { id: number; kind: string; status: string; start_date: string; end_date: string; created_at: string };
+// Rows bleed 8px past the column so the hover background does not touch the text.
+const ROW = '-mx-2 flex items-center gap-3 rounded-4 px-2 py-3 hover:bg-surface-gray-1';
+const ICON = 'grid size-7 flex-none place-items-center rounded-4 bg-surface-gray-2 text-ink-gray-7';
+
 type Announcement = { id: number; title: string; body: string; created_at: string; read: boolean };
 
 const clock = reactive(new ServerClock());

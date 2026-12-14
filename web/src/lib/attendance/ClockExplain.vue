@@ -1,6 +1,6 @@
 <!-- 09.06: why the camera and location are needed, shown before the first clock-in. -->
 <template>
-	<div class="flex min-h-full flex-col gap-4 px-5 pb-5 pt-7">
+	<div class="flex flex-1 flex-col gap-4 px-5 pb-5 pt-7">
 		<div class="flex justify-center gap-3.5 pb-1.5 pt-2.5" aria-hidden="true">
 			<span v-for="icon in (['camera', 'mapPin'] as const)" :key="icon" class="grid size-14 place-items-center rounded-7 bg-surface-gray-2 text-ink-gray-7">
 				<Icon :name="icon" :size="26" />
@@ -8,8 +8,8 @@
 		</div>
 		<h2 class="text-3xl font-medium text-ink-gray-9">{{ t('clock.explain.title') }}</h2>
 		<p class="text-p-base text-ink-gray-7">{{ t('clock.explain.lead') }}</p>
-		<ul class="divide-y divide-outline-gray-1 rounded-6 border border-outline-gray-2 bg-surface-base">
-			<li v-for="row in rows" :key="row.icon" class="flex items-start gap-3 px-3.5 py-3 text-ink-gray-7">
+		<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+			<li v-for="row in rows" :key="row.icon" class="flex items-start gap-3 py-3 text-ink-gray-7">
 				<Icon :name="row.icon" :size="18" class="mt-0.5 flex-none" />
 				<span class="flex flex-col gap-0.5">
 					<span class="text-base font-medium text-ink-gray-8">{{ t(row.title) }}</span>
@@ -17,7 +17,7 @@
 				</span>
 			</li>
 		</ul>
-		<span class="flex-1"></span>
+		<span class="flex-1 md:hidden"></span>
 		<Button variant="solid" size="lg" class="w-full" :label="t('clock.explain.allow')" @click="emit('continue')" />
 	</div>
 </template>
