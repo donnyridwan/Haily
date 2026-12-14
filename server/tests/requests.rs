@@ -650,3 +650,119 @@ async fn correction_window_and_fields_are_checked() {
         "validation.invalid"
     );
 }
+
+async fn profile_change(app: &TestApp, auth: &Auth, fields: &[(&str, &str)]) -> common::Res {
+    let mut all = vec![("kind", "profile")];
+    all.extend_from_slice(fields);
+    app.upload(auth, "/me/requests", &all, None).await
+}
+
+#[tokio::test]
+async fn profile_change_updates_on_approval() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (emp_id, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.patch(
+        &admin,
+        &format!("/employees/{emp_id}"),
+        json!({ "address": "Jl. Melati 12" }),
+    )
+    .await;
+    let r = profile_change(
+        &app,
+        &sari,
+        &[
+            ("address", "Jl. Kenanga 4, Cimahi"),
+            ("bank_name", "BCA"),
+            ("bank_account", "7745 0921"),
+            ("reason", "Pindah kos"),
+        ],
+    )
+    .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    let id = r.json()["id"].as_i64().unwrap();
+    let d = app.get(&admin, &format!("/requests/{id}")).await.json();
+    assert_eq!(d["kind"], "profile");
+    assert_eq!(d["payload"]["changes"]["address"]["from"], "Jl. Melati 12");
+    assert_eq!(
+        d["payload"]["changes"]["address"]["to"],
+        "Jl. Kenanga 4, Cimahi"
+    );
+    assert_eq!(
+        d["payload"]["changes"]["bank_name"]["from"],
+        serde_json::Value::Null
+    );
+
+    let r = app
+        .post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    let e = app
+        .get(&admin, &format!("/employees/{emp_id}"))
+        .await
+        .json();
+    assert_eq!(e["address"], "Jl. Kenanga 4, Cimahi");
+    assert_eq!(e["bank_account"], "7745 0921");
+    let logged: String = sqlx::query_scalar(
+        "SELECT details FROM activity_log WHERE action = 'employee.updated' ORDER BY id DESC LIMIT 1",
+    )
+    .fetch_one(&app.state.db)
+    .await
+    .unwrap();
+    assert!(
+        logged.contains("Jl. Melati 12"),
+        "old value kept in the log: {logged}"
+    );
+}
+
+#[tokio::test]
+async fn profile_change_rejects_disallowed_field() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    assert_eq!(
+        profile_change(&app, &sari, &[("position", "Manajer")])
+            .await
+            .code(),
+        "request.field_not_allowed"
+    );
+    assert_eq!(
+        profile_change(&app, &sari, &[("reason", "tidak ada")])
+            .await
+            .code(),
+        "request.no_changes"
+    );
+    assert_eq!(
+        profile_change(&app, &sari, &[("phone", "12")]).await.code(),
+        "validation.invalid"
+    );
+}
+
+#[tokio::test]
+async fn profile_change_phone_taken_keeps_pending() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let id = profile_change(&app, &sari, &[("phone", "0813 7777 8888")])
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.add_employee(&admin, loc, "Joko", "081377778888").await;
+    let r = app
+        .post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    assert_eq!(r.code(), "employee.phone_taken");
+    let d = app.get(&admin, &format!("/requests/{id}")).await.json();
+    assert_eq!(d["status"], "pending");
+}

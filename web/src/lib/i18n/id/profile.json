@@ -32,5 +32,16 @@
 	"docs_empty_text": "Dokumen dari Admin, seperti kontrak kerja dan KTP, muncul di sini.",
 	"warnings_note": "SP otomatis kedaluwarsa setelah masa berlakunya lewat. SP tidak memotong gaji.",
 	"warnings_empty": "Tidak ada surat peringatan",
-	"warnings_empty_text": "Kamu belum pernah menerima surat peringatan."
+	"warnings_empty_text": "Kamu belum pernah menerima surat peringatan.",
+	"wrong": "Ada yang salah?",
+	"request_change": "Ajukan perubahan data",
+	"change": {
+		"title": "Ajukan perubahan data",
+		"contact": "Kontak",
+		"emergency": "Kontak darurat",
+		"bank": "Rekening",
+		"note": "Data berubah setelah disetujui Admin. Nama, jabatan, dan gaji hanya bisa diubah Admin.",
+		"reason": "Keterangan",
+		"proof": "Bukti"
+	}
 }

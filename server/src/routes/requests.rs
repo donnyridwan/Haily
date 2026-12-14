@@ -520,6 +520,52 @@ async fn insert(
     .await?)
 }
 
+/// Employee asks to change their own contact or bank data (v1.1). Only the
+/// fields in `PROFILE_FIELDS` are accepted; anything else is for the admin.
+async fn validate_profile(
+    state: &AppState,
+    employee_id: i64,
+    form: &files::Form,
+) -> ApiResult<NewRequest> {
+    use crate::routes::employees::{PROFILE_FIELDS, clean_profile_value, current_profile};
+    let allowed =
+        |k: &str| matches!(k, "kind" | "reason") || PROFILE_FIELDS.iter().any(|(f, _)| *f == k);
+    if !form.fields.keys().all(|k| allowed(k)) {
+        return Err(ApiError::validation("kind", "request.field_not_allowed"));
+    }
+    let current = current_profile(&state.db, employee_id).await?;
+    let mut changes = serde_json::Map::new();
+    for ((field, max), from) in PROFILE_FIELDS.iter().zip(current) {
+        let Some(raw) = form.fields.get(*field) else {
+            continue;
+        };
+        let to = clean_profile_value(field, *max, raw)?;
+        if to != from {
+            changes.insert(field.to_string(), json!({ "from": from, "to": to }));
+        }
+    }
+    if changes.is_empty() {
+        return Err(ApiError::validation("kind", "request.no_changes"));
+    }
+    let reason = optional_text(form.text("reason"), "reason", 1000)?.unwrap_or_default();
+    let today = local_date(state.clock.now(), &business(&state.db).await?.timezone);
+    Ok(NewRequest {
+        kind: "profile".into(),
+        leave_type_id: None,
+        start: today,
+        end: today,
+        start_min: None,
+        end_min: None,
+        amount: None,
+        category_id: None,
+        reason,
+        days: 0,
+        over_quota: false,
+        balance: None,
+        payload: Some(json!({ "changes": changes })),
+    })
+}
+
 /// Employee asks to fix one side of a past day's attendance (v1.1).
 async fn validate_correction(
     state: &AppState,
@@ -597,6 +643,7 @@ async fn create_mine(
     let mut form = files::read_form(mp, files::MAX_DOCUMENT).await?;
     let r = match field(&form, "kind") {
         Some("correction") => validate_correction(&state, emp.employee_id, &form).await?,
+        Some("profile") => validate_profile(&state, emp.employee_id, &form).await?,
         _ => validate(&state.db, emp.employee_id, &form, None).await?,
     };
     let att = store_attachment(&state, &mut form).await?;
@@ -737,6 +784,24 @@ async fn decide(
     let mut tx = state.db.begin().await?;
     if let Some(c) = &correction {
         crate::routes::attendance::write_correction(&mut tx, c, admin.id, &row.reason, now).await?;
+    }
+    if approve && row.kind == "profile" {
+        let changes = row
+            .payload
+            .as_ref()
+            .and_then(|p| p.0["changes"].as_object().cloned())
+            .unwrap_or_default();
+        // A failure (phone taken since) drops the transaction: the request stays pending.
+        crate::routes::employees::apply_profile(&mut tx, row.employee_id, &changes).await?;
+        activity::log(
+            &mut tx,
+            now,
+            Some(admin.id),
+            "employee.updated",
+            Some(("employee", row.employee_id)),
+            json!({ "request_id": id, "changes": changes }),
+        )
+        .await?;
     }
     sqlx::query("UPDATE requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
         .bind(status)

@@ -32,5 +32,16 @@
 	"docs_empty_text": "Documents from your Admin, such as your employment contract and ID card, appear here.",
 	"warnings_note": "Warnings expire automatically after their validity period. Warnings don't reduce pay.",
 	"warnings_empty": "No warning letters",
-	"warnings_empty_text": "You have never received a warning letter."
+	"warnings_empty_text": "You have never received a warning letter.",
+	"wrong": "Something wrong?",
+	"request_change": "Request a change",
+	"change": {
+		"title": "Request a data change",
+		"contact": "Contact",
+		"emergency": "Emergency contact",
+		"bank": "Bank account",
+		"note": "Your data changes once an admin approves. Only an admin can change your name, position and pay.",
+		"reason": "Note",
+		"proof": "Proof"
+	}
 }

@@ -323,6 +323,86 @@ async fn create(
     }))
 }
 
+/// Employee data an employee may ask to change, with the admin form's length limits.
+pub const PROFILE_FIELDS: [(&str, usize); 7] = [
+    ("phone", 30),
+    ("address", 300),
+    ("emergency_name", 100),
+    ("emergency_phone", 30),
+    ("bank_name", 60),
+    ("bank_account", 40),
+    ("bank_holder", 100),
+];
+
+/// Clean one requested value with the same rules as the admin form (empty clears).
+pub fn clean_profile_value(
+    field: &'static str,
+    max: usize,
+    raw: &str,
+) -> ApiResult<Option<String>> {
+    let v = optional_text(Some(raw), field, max)?;
+    match (field, v) {
+        ("phone", Some(p)) => normalize_phone(&p)
+            .map(Some)
+            .ok_or(ApiError::invalid("phone")),
+        (_, v) => Ok(v),
+    }
+}
+
+/// Current values of the fields in `PROFILE_FIELDS`, in the same order.
+pub async fn current_profile(
+    db: &sqlx::SqlitePool,
+    employee_id: i64,
+) -> ApiResult<Vec<Option<String>>> {
+    use sqlx::Row;
+    let row = sqlx::query(
+        "SELECT u.phone, e.address, e.emergency_name, e.emergency_phone, e.bank_name, e.bank_account, e.bank_holder
+         FROM employees e JOIN users u ON u.id = e.user_id WHERE e.id = ?",
+    )
+    .bind(employee_id)
+    .fetch_optional(db)
+    .await?
+    .ok_or_else(ApiError::not_found)?;
+    (0..PROFILE_FIELDS.len())
+        .map(|i| row.try_get::<Option<String>, _>(i).map_err(Into::into))
+        .collect()
+}
+
+/// Write approved profile changes (`{field: {"from", "to"}}`). A phone that is taken now fails.
+pub async fn apply_profile(
+    tx: &mut sqlx::SqliteConnection,
+    employee_id: i64,
+    changes: &serde_json::Map<String, Value>,
+) -> ApiResult<()> {
+    for (field, _) in PROFILE_FIELDS {
+        let Some(change) = changes.get(field) else {
+            continue;
+        };
+        let to = change["to"].as_str();
+        if field == "phone" {
+            let c = Checked {
+                phone: to.map(str::to_string),
+                email: None,
+            };
+            sqlx::query("UPDATE users SET phone = ? WHERE id = (SELECT user_id FROM employees WHERE id = ?)")
+                .bind(to)
+                .bind(employee_id)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| duplicate_contact(e, &c))?;
+        } else {
+            // Field names come from the fixed list above, never from the request.
+            let sql = format!("UPDATE employees SET {field} = ? WHERE id = ?");
+            sqlx::query(sqlx::AssertSqlSafe(sql))
+                .bind(to)
+                .bind(employee_id)
+                .execute(&mut *tx)
+                .await?;
+        }
+    }
+    Ok(())
+}
+
 fn duplicate_contact(e: sqlx::Error, c: &Checked) -> ApiError {
     if let sqlx::Error::Database(d) = &e
         && d.is_unique_violation()

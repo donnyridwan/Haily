@@ -168,7 +168,9 @@
 				<dt>{t('profile.bank')}</dt>
 				<dd>{[emp.bank_name, maskAccount(emp.bank_account)].filter(Boolean).join(' ') || '–'}</dd>
 			</dl>
-			<p class="small muted m0">{t('profile.ask_admin')}</p>
+			<p class="small muted m0">
+				{t('profile.wrong')} <a class="change-link" href="/me/profile/edit">{t('profile.request_change')}<Icon name="chevronRight" size={12} /></a>
+			</p>
 		</section>
 	{/if}
 
@@ -330,5 +332,13 @@
 		font-weight: var(--weight-medium);
 		box-shadow: var(--shadow-xs);
 		cursor: pointer;
+	}
+	.change-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		color: var(--link-text);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
 	}
 </style>

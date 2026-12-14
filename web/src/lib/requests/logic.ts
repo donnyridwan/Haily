@@ -1,6 +1,7 @@
 /** Display helpers for requests. Business rules (work days, balance) come from the server. */
 import type { BadgeTone } from '#lib/components/Badge.svelte';
 import type { IconName } from '#lib/components/icons.js';
+import { formatPhone } from '#lib/employees/logic.js';
 import { formatDate, formatHM, isoDate, addDays, formatClock } from '#lib/format.js';
 import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
 import { PROFILE_FIELDS, type Balance, type CorrectionPayload, type Draft, type FormKind, type Kind, type ProfilePayload, type RequestRow } from './types.js';
@@ -82,8 +83,8 @@ export function profileChanges(row: { payload?: RequestRow['payload'] }): { fiel
 	return PROFILE_FIELDS.filter((f) => f in changes).map((f) => ({
 		field: f,
 		label: t(`requests.profile_field.${f}`),
-		from: changes[f]?.from || '–',
-		to: changes[f]?.to || '–'
+		from: (f === 'phone' ? formatPhone(changes[f]?.from) : changes[f]?.from) || '–',
+		to: (f === 'phone' ? formatPhone(changes[f]?.to) : changes[f]?.to) || '–'
 	}));
 }
 
