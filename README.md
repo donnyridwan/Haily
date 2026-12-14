@@ -91,7 +91,7 @@ bila ada versi baru.
 
 ```
 server/   Rust (Axum + SQLite): API, juga menyajikan web dan APK
-web/      SvelteKit (SPA): satu kode untuk laptop, HP, dan APK
+web/      Vue 3 + frappe-ui (SPA): satu kode untuk laptop, HP, dan APK
 mobile/   Capacitor (Android)
 deploy/   Dockerfile, docker-compose, install.sh
 docs/     PRD, desain, rancangan teknis

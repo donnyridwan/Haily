@@ -7,12 +7,12 @@ The project owner writes in Indonesian. Reply to them in Indonesian. Code, ident
 ## Read first
 - Product requirements (Indonesian): `docs/prd.md`
 - Technical design and build order: `docs/superpowers/specs/2026-12-10-haily-technical-design.md` — this is the source of truth for architecture decisions.
-- Design index (Figma file, node IDs per screen, components, ID↔EN terms): `docs/design/README.md`
-- Design tokens (light + dark): `docs/design/tokens.css`
+- Design index (ID↔EN terms; the Figma file is history, no longer the reference): `docs/design/README.md`
+- UI rebuild on frappe-ui: `docs/superpowers/specs/2026-12-14-haily-frappe-ui-design.md`
 
 ## Stack (decided — don't swap without asking)
 - `server/`: Rust, Axum, sqlx with SQLite (WAL), tokio. Single binary that also serves the built SPA, the mobile live-update bundle, and the APK file.
-- `web/`: SvelteKit with `adapter-static` (SPA), TypeScript. One codebase for laptop admin, mobile web, and the APK.
+- `web/`: Vue 3 + vue-router + [frappe-ui](https://ui.frappe.io/) (Tailwind 3 preset), Vite SPA, TypeScript. One codebase for laptop admin, mobile web, and the APK.
 - `mobile/`: Capacitor Android shell around the same web build, `@capgo/capacitor-updater` (manual mode, self-hosted: bundles come from each business's own server), small Kotlin plugin for mock-location detection.
 - `deploy/`: Dockerfile (multi-arch amd64/arm64), `docker-compose.yml` with `haily` + `cloudflared` (Cloudflare Tunnel), `install.sh`.
 
@@ -21,7 +21,7 @@ The project owner writes in Indonesian. Reply to them in Indonesian. Code, ident
 - Money is integer Rupiah (`i64`). Timestamps stored in UTC; day boundaries use the business time zone.
 - No dependency on email, SMS, push services, or other third parties for core features. Accounts are created by invite links and passwords reset by admin-generated links.
 - All UI text goes through i18n (`web/src/lib/i18n/id.json` default, `en.json`). The server returns error codes, not sentences.
-- Components use CSS variables from the tokens only — no raw colors. Support light, dark, and system themes.
+- Colors only through frappe-ui semantic tokens (`text-ink-*`, `bg-surface-*`, `border-outline-*`) — no raw colors or palette classes. Support light, dark, and system themes.
 - Statuses are always shown with a word, never color alone.
 - Payroll is manual by design (no tax/BPJS calculation). "Reference notes" never change amounts.
 - Activity log is append-only.
@@ -29,26 +29,26 @@ The project owner writes in Indonesian. Reply to them in Indonesian. Code, ident
 - Back up the database automatically before running migrations.
 
 ## Design fidelity
-Build screens to match the Trackly page in Figma (`docs/design/README.md`). If the Figma MCP server is available, fetch the screen by node ID before building it. Laptop reference width is 1280, phone 390. Tables on laptop become cards on phone.
+Screens use frappe-ui components and patterns (Frappe HR / CRM style); Figma is no longer the reference. Laptop reference width is 1280, phone 390 (one breakpoint: Tailwind `md`, 768px). Admin tables become cards on phone; the employee area is a 480px phone column on every screen.
 
 ## Conventions (from M0)
-- Web imports use SvelteKit 3 subpath imports with explicit extensions: `#lib/i18n/index.svelte.js`, `#lib/components/index.js` (no `$lib`).
+- Web imports use subpath imports with explicit extensions: `#lib/i18n/index.js`, `#lib/components/index.js`; Vue files keep `.vue`.
 - Component tests run in Chromium (vitest browser mode). In a cloud session set `CHROMIUM_PATH=/opt/pw-browsers/chromium`.
-- `web/src/lib/theme/tokens.css` must stay identical to `docs/design/tokens.css` (tested). Change both together.
-- A test fails if a component or route contains a raw color (`#hex`, `rgb()`...). Add a token instead.
+- Pages live in `web/src/pages/` and are listed in `web/src/router.ts` (URLs must not change). Shared state modules are Vue `reactive()` singletons (`session`, `i18n`, `theme`, `app`).
+- `lib/theme/colors.spec.ts` fails on raw colors (`#hex`, `rgb()`, `bg-blue-500`, `[#…]`). Use a frappe token class.
 - The server adds the sha256 of the SPA's inline bootstrap script to the CSP at startup; restart the server after rebuilding the web app in debug.
-- Base components live in `web/src/lib/components/`; the gallery is at `/dev/components`.
+- Use frappe-ui components directly; HAILY's own (`Modal`, `StatusBadge`, `MoneyInput`, `Camera`, `MapView`, `Icon`…) live in `web/src/lib/components/`; the gallery is at `/dev/components`. Do not use frappe `DatePicker`/`TimePicker`/`Dialog` (untranslatable English); use `TextInput type="date"` and `Modal`.
 
 ## Conventions (from M1–M9)
 - i18n: shared strings in `i18n/id.json` / `en.json`; screen strings in `i18n/<lang>/<area>.json`, read as `t('<area>.key')`. Both languages must have the same keys and placeholders (tested).
-- Every signed-in screen starts with `#lib/shell/PageHeader.svelte`. Shared page classes are in `web/src/lib/theme/ui.css` (`.table` turns into cards on phone via `td[data-label]`).
+- Every signed-in screen starts with `#lib/shell/PageHeader.vue` (it renders frappe-ui's desktop or mobile header into the shell).
 - Dates/times: `#lib/format.js` (`YYYY-MM-DD` dates, minutes-after-midnight times, RFC 3339 UTC timestamps).
-- Android app mode (`#lib/app/native.svelte.js`): the web bundle runs from `https://localhost`, calls the business server with a Bearer token (`setApiBase`/`setBearer`); `<img src="/api/v1/...">` GETs are proxied natively, so markup is the same as on the web. Raise `MIN_APK_VERSION` (server `routes/app.rs`) together with `versionCode` (`mobile/android/app/build.gradle`) when the web app needs a native change.
+- Android app mode (`#lib/app/native.js`): the web bundle runs from `https://localhost`, calls the business server with a Bearer token (`setApiBase`/`setBearer`); `<img src="/api/v1/...">` GETs are proxied natively, so markup is the same as on the web. Raise `MIN_APK_VERSION` (server `routes/app.rs`) together with `versionCode` (`mobile/android/app/build.gradle`) when the web app needs a native change.
 - Server: dynamic SQL goes through `sqlx::AssertSqlSafe`; optional JSON bodies are `JsonBody<T>` with `#[serde(default)]` fields (not `Option<JsonBody>`).
 - Load test: `tools/loadtest/clockin.mjs` (see its README); keep p95 < 1 s for 100 clock-ins in 5 min on one core.
 - `haily restore <zip>` restores a Settings backup (used by `deploy/install.sh restore`).
+- Smoke test (`web/tests/smoke`, run in CI): every route listed in `tests/smoke/routes/*.json` opens on the demo build at 1280 and 390 without script errors, overflow, or frappe-ui English text. Add new routes there.
 - Screenshot regression (`web/tests/visual`, run in CI): `npm run build:demo && npm run visual` compares the main screens (demo data, 1280/390, light/dark) with committed baselines. After an intended UI change, update them with `npm run visual -- -u` and look at the new images before committing. Baselines come from CI's Chromium: if only the local browser differs, take the `visual-diff` artifact's actual images.
-- A local class with the same name as a global one (`ui.css`, `settings.css`) also gets the global rules; `lib/theme/classes.spec.ts` fails on new overlaps. Rename the local class, or list it there when it deliberately restyles the shared class.
 
 ## How to work
 - Follow the build order (M0 → M9) in the technical design. Each milestone should leave the app runnable and testable by a real user.

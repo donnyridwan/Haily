@@ -1,6 +1,8 @@
 # HAILY — Desain
 
-Sumber kebenaran desain ada di Figma:
+> **Sejak 14 Desember 2026 Figma bukan lagi acuan.** Tampilan dibangun ulang dengan komponen dan pola [frappe-ui](https://ui.frappe.io/) (lihat `docs/superpowers/specs/2026-12-14-haily-frappe-ui-design.md`); warna memakai token frappe-ui. Halaman ini tetap berguna untuk daftar istilah ID↔EN dan riwayat desain.
+
+Sumber desain lama ada di Figma:
 
 - File: `JNdFjAreICfOeiLakvgKcE` — https://www.figma.com/design/JNdFjAreICfOeiLakvgKcE/
 - Gaya yang dipakai: **Trackly**. Page Rackwise, Teera, dan Searchable hanya eksplorasi lama; abaikan.
@@ -17,7 +19,7 @@ Kalau server MCP Figma tersedia di sesi Claude Code, pakai `get_design_context` 
 
 ## Token
 
-- Warna, radius, dan tipografi: [`tokens.css`](tokens.css), diekspor dari koleksi variabel "HRIS Tema" (mode `Trackly` = terang, `Trackly Dark` = gelap).
+- Warna, radius, dan tipografi lama: `tokens.css` (sudah dihapus; lihat riwayat git), diekspor dari koleksi variabel "HRIS Tema" (mode `Trackly` = terang, `Trackly Dark` = gelap).
 - Font: **Inter** untuk teks, **Space Mono** untuk angka, jam, nominal, dan kode. Space Mono tidak punya Medium, jadi pakai Regular (Bold untuk penekanan).
 - Ukuran layar acuan: laptop 1280×832, HP 390×844.
 

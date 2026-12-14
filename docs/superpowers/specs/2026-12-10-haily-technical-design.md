@@ -35,8 +35,8 @@ Pola produknya sama seperti Ente Photos atau Immich: server dipasang sendiri, ak
 | Bagian | Dipilih | Alternatif | Alasan |
 |---|---|---|---|
 | Server | **Rust (Axum) + SQLite** | Go + SQLite; PHP/Laravel + MySQL | Satu biner kecil, RAM sangat rendah, stabil berbulan-bulan tanpa diurus. SQLite cukup untuk <100 karyawan dan cadangannya cukup satu file. Laravel + MySQL jauh lebih berat. |
-| Tampilan | **Svelte (SvelteKit, mode SPA statis)** | Leptos/Dioxus (Rust → WASM) | Unduhan awal kecil dan cepat di HP murah. WASM dari Rust biasanya lebih besar dan ekosistem komponennya masih tipis. |
-| APK | **Capacitor** membungkus tampilan Svelte yang sama | Tauri 2; Kotlin native; Flutter | Satu kode tampilan untuk web + APK. Capacitor punya plugin live update yang bisa di-host sendiri (`@capgo/capacitor-updater`). Plugin updater resmi Tauri belum mendukung Android. Kotlin/Flutter berarti membangun ~40 layar HP dua kali. |
+| Tampilan | **Vue 3 + frappe-ui (SPA statis, Vite)** — sejak 14 Des 2026; sebelumnya SvelteKit | Svelte; Leptos/Dioxus (Rust → WASM) | Pemilik memilih tampilan Frappe UI (lihat `2026-12-14-haily-frappe-ui-design.md`). Unduhan awal karyawan dijaga ≤ 250 KB gzip. |
+| APK | **Capacitor** membungkus tampilan web yang sama | Tauri 2; Kotlin native; Flutter | Satu kode tampilan untuk web + APK. Capacitor punya plugin live update yang bisa di-host sendiri (`@capgo/capacitor-updater`). Plugin updater resmi Tauri belum mendukung Android. Kotlin/Flutter berarti membangun ~40 layar HP dua kali. |
 | Akses dari internet | **Cloudflare Tunnel** (container `cloudflared`) | Port forwarding + Caddy; Tailscale Funnel | HTTPS otomatis, tidak perlu IP publik atau buka port (umum untuk koneksi di belakang NAT ISP). Catatan jujur: lalu lintas melewati Cloudflare, data tetap tersimpan di server usaha. |
 
 Alasan memilih APK: karyawan cukup mengetuk ikon tanpa membuka browser. Bukan karena butuh fitur native berat. Bonus dari APK: deteksi GPS palsu.
@@ -48,7 +48,7 @@ Alasan memilih APK: karyawan cukup mengetuk ikon tanpa membuka browser. Bukan ka
  ┌───────────────────┐      ┌───────────────────┐
  │ Capacitor shell   │      │ Browser           │
  │ ┌───────────────┐ │      │ ┌───────────────┐ │
- │ │ Svelte SPA    │ │      │ │ Svelte SPA    │ │
+ │ │ Vue SPA       │ │      │ │ Vue SPA       │ │
  │ └───────────────┘ │      │ └───────────────┘ │
  └─────────┬─────────┘      └─────────┬─────────┘
            └────── HTTPS (Cloudflare Tunnel) ──────┐
@@ -73,9 +73,9 @@ Alasan memilih APK: karyawan cukup mengetuk ikon tanpa membuka browser. Bukan ka
 ```
 server/          Rust (Axum, sqlx/SQLite, tokio)
   migrations/    migrasi SQL berurutan
-web/             SvelteKit (adapter-static, TypeScript)
+web/             Vue 3 + frappe-ui (Vite SPA, TypeScript)
   src/lib/i18n/  id.json, en.json
-  src/lib/theme/ tokens.css (dari docs/design/tokens.css)
+  src/pages/     halaman per URL (src/router.ts)
 mobile/          proyek Capacitor Android + plugin kecil (Kotlin) untuk deteksi GPS palsu
 deploy/          Dockerfile, docker-compose.yml, install.sh, .env.example
 docs/            PRD, desain, rancangan ini, panduan pemasangan
@@ -154,7 +154,7 @@ Pemberitahuan hanya di dalam aplikasi, tanpa layanan luar. Contohnya pengajuan b
   - Pilihan bahasa (ID/EN) disimpan per pengguna. Bawaannya mengikuti bahasa usaha (ID).
   - Format: Rupiah, tanggal, dan jam mengikuti bahasa (ID: `Rp4.350.000`, `08.00`; EN: `Rp4,350,000`, `08:00`).
 - **Tema:**
-  - Variabel CSS dari `docs/design/tokens.css` (terang + gelap).
+  - Token semantik frappe-ui (`surface-*`, `ink-*`, `outline-*`), terang + gelap lewat `data-theme`.
   - Pilihan Terang / Gelap / Ikuti sistem disimpan per pengguna.
   - Komponen hanya memakai token, tidak pernah warna mentah.
 
@@ -231,9 +231,9 @@ Mengikuti urutan di PRD. Setiap tahap menghasilkan aplikasi yang bisa dicoba ora
   - build APK (Android SDK di GitHub Actions; keystore dari secrets) → dilampirkan ke rilis dan dimasukkan ke image.
 
 ## 8. Diserahkan ke pembangun
-- Pilihan library rinci: PDF, xlsx, pemrosesan gambar, router dan komponen Svelte. Utamakan yang kecil, terawat, dan berlisensi bebas.
+- Pilihan library rinci: PDF, xlsx, pemrosesan gambar, router dan komponen tampilan. Utamakan yang kecil, terawat, dan berlisensi bebas.
 - Kolom rinci tiap tabel dan bentuk API.
-- Ikon: nama ikon di Figma mengikuti gaya Lucide, jadi pakai `lucide-svelte` dengan pemetaan nama yang paling dekat.
+- Ikon: Lucide lewat kelas `lucide-*` dari preset frappe-ui (`web/src/lib/components/icons.ts`).
 
 ## 9. Pertanyaan yang masih terbuka
 1. **Domain dan merek dagang** untuk "HAILY". Sudah ada aplikasi kesehatan bernama Haily (bidang berbeda). Domain dan PDKI kelas software perlu dicek.
