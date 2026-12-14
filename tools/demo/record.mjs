@@ -192,6 +192,34 @@ for (const [who, fields, decision] of decided) {
 await multipart(owner, '/announcements', { title: 'Jadwal libur Natal dan Tahun Baru', body: 'Toko tutup 25 Desember dan 1 Januari. Tanggal 24 dan 31 Desember toko tutup lebih awal pukul 15.00.' });
 await multipart(owner, '/announcements', { title: 'Seragam baru', body: 'Seragam baru bisa diambil di gudang mulai Senin. Ukuran sesuai data yang sudah dikirim.' });
 
+// v1.1: holidays, probation, assets, company policies and surveys.
+await post(owner, '/settings/holidays/fill', { year: Number(TODAY.slice(0, 4)) });
+await call(owner, 'PATCH', `/employees/${emp.lukman.id}`, { probation_end: day(9) });
+await post(owner, `/employees/${emp.rina.id}/assets`, { name: 'Seragam kasir · 2 stel', note: 'Ukuran M', handed_on: '2023-03-01' });
+await post(owner, `/employees/${emp.rina.id}/assets`, { name: 'Kunci loker 14', handed_on: '2023-03-01' });
+await post(owner, `/employees/${emp.agus.id}/assets`, { name: 'Laptop kantor', note: 'Lenovo ThinkPad, SN 8812', handed_on: '2024-05-02' });
+const rules = await multipart(owner, '/policies', { title: 'Peraturan jam kerja', body: 'Jam kerja Senin–Sabtu pukul 08.00–17.00 dengan istirahat satu jam. Terlambat lebih dari 10 menit dicatat. Izin tidak masuk dikabari paling lambat pukul 07.00.' });
+await multipart(owner, '/policies', { title: 'Seragam dan kerapian', body: 'Seragam dipakai setiap hari kerja. Rambut rapi dan kuku pendek untuk kasir.' });
+await post(emp.rina.token, `/policies/${rules.id}/ack`);
+await post(emp.agus.token, `/policies/${rules.id}/ack`);
+const survey = await post(owner, '/surveys', {
+	title: 'Ukuran seragam 2027',
+	description: 'Bantu kami memesan seragam baru dengan ukuran yang pas.',
+	anonymous: false,
+	closes_on: day(10),
+	questions: [
+		{ kind: 'choice', prompt: 'Ukuran baju', options: ['S', 'M', 'L', 'XL'], required: true },
+		{ kind: 'scale', prompt: 'Seberapa nyaman seragam yang sekarang?', required: true },
+		{ kind: 'text', prompt: 'Saran lain', required: false }
+	]
+});
+await post(owner, `/surveys/${survey.id}/open`);
+const surveyQs = (await get(owner, `/surveys/${survey.id}`)).questions.map((q) => q.id);
+for (const [who, size, score, note] of [['agus', 'L', '4', 'Bahan lebih adem.'], ['dewi', 'M', '3', ''], ['bayu', 'XL', '5', '']])
+	await post(emp[who].token, `/surveys/${survey.id}/responses`, {
+		answers: [{ question_id: surveyQs[0], value: size }, { question_id: surveyQs[1], value: score }, ...(note ? [{ question_id: surveyQs[2], value: note }] : [])]
+	});
+
 // Last month's payroll, published to employees.
 const period = await post(owner, '/payroll/periods', monthBefore);
 const SALARY = { rina: 3_600_000, agus: 5_200_000, nur: 3_400_000, bayu: 3_500_000, dewi: 4_800_000, fajar: 2_900_000, maya: 3_400_000, lukman: 1_800_000 };
@@ -310,6 +338,10 @@ await crawl(
 		'/payroll',
 		`/payroll/${period.id}`,
 		'/announcements',
+		'/announcements?tab=policies',
+		'/announcements?tab=surveys',
+		`/announcements/surveys/${survey.id}`,
+		'/requests?id=1',
 		'/settings',
 		'/settings/business',
 		'/settings/locations',
@@ -318,6 +350,7 @@ await crawl(
 		'/settings/leave',
 		'/settings/admins',
 		'/settings/activity',
+		'/settings/holidays',
 		'/settings/backup'
 	],
 	[
@@ -328,7 +361,10 @@ await crawl(
 		...ids.map((id) => `/employees/${id}/leave-balance`),
 		...announcements.map((a) => `/announcements/${a.id}`),
 		...announcements.map((a) => `/announcements/${a.id}/reads`),
-		...ids.map((id) => `/payroll/periods/${period.id}/slips/${id}`)
+		...ids.map((id) => `/payroll/periods/${period.id}/slips/${id}`),
+		...ids.map((id) => `/employees/${id}/assets`),
+		`/policies/${rules.id}/acks`,
+		'/requests?status=all'
 	]
 );
 
@@ -349,9 +385,17 @@ await crawl(
 		'/me/info',
 		...announcements.map((a) => `/me/info/${a.id}`),
 		'/me/profile',
-		'/me/profile/documents'
+		'/me/profile/documents',
+		'/me/profile/warnings',
+		'/me/profile/assets',
+		'/me/profile/edit',
+		'/me/policies',
+		`/me/policies/${rules.id}`,
+		`/me/surveys/${survey.id}`,
+		'/me/requests/new?kind=leave',
+		'/me/requests/new?kind=reimbursement'
 	],
-	['/me/today', '/me/leave-balance', '/me/schedule']
+	['/me/today', '/me/leave-balance', '/me/schedule', '/reimbursement-categories']
 );
 await browser.close();
 

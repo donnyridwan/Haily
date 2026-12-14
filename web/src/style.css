@@ -9,3 +9,7 @@ body,
 body {
 	@apply bg-surface-base text-ink-gray-8;
 }
+
+.font-mono {
+	font-variant-numeric: tabular-nums;
+}

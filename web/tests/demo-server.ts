@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
@@ -7,8 +7,9 @@ export const BUILD = join(import.meta.dirname, '..', 'build-demo');
 // https, or the app shows its "opened without HTTPS" warning.
 export const ORIGIN = 'https://demo.test';
 export const BASE = '/Haily/';
-// The fixtures were recorded on this day; "x hours ago" and today's attendance depend on it.
-export const NOW = new Date('2026-12-12T05:00:00Z');
+// Noon in Jakarta on the day the fixtures were recorded; "x hours ago" and today's attendance depend on it.
+const recorded: string = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'src', 'lib', 'demo', 'fixtures.json'), 'utf8')).recorded;
+export const NOW = new Date(`${recorded}T05:00:00Z`);
 
 export async function serveDemo(page: Page) {
 	await page.route(`${ORIGIN}/**`, async (route) => {

@@ -1,7 +1,7 @@
 // Screenshot of one screen of the demo build (temporary helper for the Vue rebuild).
 // usage: node shot.mjs <role> <path> <width> <out.png> [dark]
 import { chromium } from 'playwright';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 const [role, path, width, out, dark] = process.argv.slice(2);
 const BUILD = new URL('../build-demo', import.meta.url).pathname, ORIGIN = 'https://demo.test', BASE = '/Haily/';
@@ -10,7 +10,8 @@ const page = await b.newPage({ viewport: { width: +width, height: 844 }, deviceS
 const errs = [];
 page.on('pageerror', (e) => errs.push('pageerror ' + e.message));
 page.on('console', (m) => m.type() === 'error' && errs.push('console ' + m.text()));
-await page.clock.setFixedTime(new Date('2026-12-12T05:00:00Z'));
+const recorded = JSON.parse(readFileSync(new URL('../src/lib/demo/fixtures.json', import.meta.url), 'utf8')).recorded;
+await page.clock.setFixedTime(new Date(`${recorded}T05:00:00Z`));
 await page.addInitScript((r) => localStorage.setItem('haily.demo.role', r), role);
 await page.route(`${ORIGIN}/**`, async (route) => {
 	const p = new URL(route.request().url()).pathname;
