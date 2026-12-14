@@ -10,15 +10,14 @@
 		</Button>
 	</PageHeader>
 
-	<div class="flex flex-col gap-3 p-4 md:p-6">
-		<div class="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+	<ListPage>
+		<template #toolbar>
 			<TabButtons v-model="filter.status" :class="viewport.phone ? 'w-full' : ''" :fluid="viewport.phone" :aria-label="t('employees.title')" :options="statusOptions">
 				<template #suffix="{ button }">
 					<span class="text-ink-gray-5">{{ button.value === 'active' ? activeCount : inactiveCount }}</span>
 				</template>
 			</TabButtons>
-			<span class="flex-1 max-md:hidden"></span>
-			<TextInput v-model="filter.q" type="search" class="md:w-56" :placeholder="t('employees.search')" :aria-label="t('employees.search')">
+			<TextInput v-model="filter.q" type="search" class="max-md:w-full md:w-56" :placeholder="t('employees.search')" :aria-label="t('employees.search')">
 				<template #prefix><Icon name="search" :size="14" class="text-ink-gray-5" /></template>
 				<template v-if="viewport.phone" #suffix>
 					<button type="button" class="grid place-items-center text-ink-gray-5" :aria-label="t('employees.sort')" :aria-expanded="showFilters" @click="showFilters = !showFilters">
@@ -26,28 +25,32 @@
 					</button>
 				</template>
 			</TextInput>
-			<div v-if="!viewport.phone || showFilters" class="grid grid-cols-2 gap-2 md:flex">
+		</template>
+		<template v-if="!viewport.phone || showFilters" #filters>
+			<div class="grid grid-cols-2 gap-2 max-md:w-full md:flex">
 				<Select v-model="locationFilter" class="md:w-44" :aria-label="t('employees.filter_location')" :options="locationOptions" :empty-text="t('common.no_results')" />
 				<Select v-model="typeFilter" class="md:w-44" :aria-label="t('employees.filter_type')" :options="typeOptions" :empty-text="t('common.no_results')" />
 				<Select v-model="filter.sort" class="col-span-2 md:w-40" :aria-label="t('employees.sort')" :options="sortOptions" :empty-text="t('common.no_results')" />
 			</div>
+		</template>
+
+		<div v-if="error || !rows || !visible.length" class="grid min-h-80 place-items-center p-4">
+			<LoadError v-if="error" :code="error" @retry="load" />
+			<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+			<Empty v-else-if="!rows.length" icon="users" :title="t('employees.empty_title')" :text="t('employees.empty_text')">
+				<Button variant="solid" class="mt-2" @click="addOpen = true">
+					<template #prefix><Icon name="userPlus" :size="14" /></template>
+					{{ t('employees.add') }}
+				</Button>
+			</Empty>
+			<Empty v-else-if="filtered" icon="search" :title="t('employees.no_match')" :text="t('employees.no_match_text')" />
+			<Empty v-else icon="userX" :title="t('employees.empty_inactive')" :text="t('employees.empty_inactive_text')" />
 		</div>
 
-		<LoadError v-if="error" :code="error" @retry="load" />
-		<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-		<Empty v-else-if="!rows.length" icon="users" :title="t('employees.empty_title')" :text="t('employees.empty_text')">
-			<Button variant="solid" class="mt-2" @click="addOpen = true">
-				<template #prefix><Icon name="userPlus" :size="14" /></template>
-				{{ t('employees.add') }}
-			</Button>
-		</Empty>
-		<Empty v-else-if="!visible.length && filtered" icon="search" :title="t('employees.no_match')" :text="t('employees.no_match_text')" />
-		<Empty v-else-if="!visible.length" icon="userX" :title="t('employees.empty_inactive')" :text="t('employees.empty_inactive_text')" />
-
-		<!-- Phone: one list of cards (name, position · location, one status word). -->
-		<ul v-else-if="viewport.phone" class="divide-y divide-outline-gray-1 overflow-hidden rounded-lg border border-outline-gray-2">
+		<!-- Phone: one divided list (name, position · location, one status word). -->
+		<ul v-else-if="viewport.phone" class="divide-y divide-outline-gray-1">
 			<li v-for="r in visible" :key="r.id">
-				<RouterLink :to="`/employees/${r.id}`" class="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-gray-2">
+				<RouterLink :to="`/employees/${r.id}`" class="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-gray-2">
 					<Avatar :name="r.name" :src="photo(r)" size="md" />
 					<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 						<span class="truncate text-base-medium text-ink-gray-8">{{ r.name }}</span>
@@ -59,7 +62,7 @@
 		</ul>
 
 		<!-- Laptop: table grouped per location. -->
-		<List v-else class="-mx-3 list-row-px-3" :columns="['minmax(0,1fr)', '136px', '126px', '140px', '186px', '150px', '32px']">
+		<List v-else class="list-row-px-5" :columns="['minmax(0,1fr)', '136px', '126px', '140px', '186px', '150px', '32px']">
 			<ListHeader>
 				<ListHeaderCell>{{ t('employees.col.name') }}</ListHeaderCell>
 				<ListHeaderCell>{{ t('employees.col.position') }}</ListHeaderCell>
@@ -79,10 +82,10 @@
 					</button>
 				</template>
 				<template v-if="!collapsed[g.id]">
-					<ListRow v-for="r in g.rows" :key="r.id" class="h-12 rounded hover:bg-surface-gray-1">
+					<ListRow v-for="r in g.rows" :key="r.id" class="h-12 hover:bg-surface-gray-1">
 						<ListCell class="gap-2">
 							<Avatar :name="r.name" :src="photo(r)" size="sm" />
-							<RouterLink :to="`/employees/${r.id}`" class="truncate text-base text-ink-gray-8 after:absolute after:inset-0 after:rounded hover:underline">{{ r.name }}</RouterLink>
+							<RouterLink :to="`/employees/${r.id}`" class="truncate text-base text-ink-gray-8 after:absolute after:inset-0 hover:underline">{{ r.name }}</RouterLink>
 						</ListCell>
 						<ListCell class="truncate text-base text-ink-gray-7">{{ r.position }}</ListCell>
 						<ListCell><StatusBadge :tone="typeTone(r.employment_type)" :label="typeLabel(r.employment_type)" /></ListCell>
@@ -98,7 +101,9 @@
 				</template>
 			</ListGroup>
 		</List>
-	</div>
+
+		<template v-if="rows?.length" #footer>{{ t('ui2_employees.count', { n: visible.length }) }}</template>
+	</ListPage>
 
 	<AddEmployeePanel v-model:open="addOpen" :locations="locations ?? []" @created="(r) => (load(), r.invite && showLink(r.name, r.invite))" />
 	<LinkDialog v-model:open="linkOpen" :link="link" :name="linkName" />
@@ -113,6 +118,7 @@ import { List, ListCell, ListGroup, ListHeader, ListHeaderCell, ListRow } from '
 import { post } from '#lib/api/client.js';
 import { useGet } from '#lib/api/useGet.js';
 import { Avatar, Empty, Icon, StatusBadge, toast, type BadgeTone } from '#lib/components/index.js';
+import { ListPage } from '#lib/layout/index.js';
 import AddEmployeePanel from '#lib/employees/AddEmployeePanel.vue';
 import { accountBadge, createLink, errorOf, today, typeLabel, typeTone } from '#lib/employees/labels.js';
 import LinkDialog from '#lib/employees/LinkDialog.vue';

@@ -1,15 +1,15 @@
-<!-- 11.4 Assets an employee holds: records only (no stock or prices). -->
+<!-- 11.4 Assets an employee holds (profile tab section): records only (no stock or prices). -->
 <template>
-	<ProfileCard icon="layers" :title="t('employees.assets.title')" :count="held" flush>
-		<template #right>
+	<Section :title="t('employees.assets.title')">
+		<template #actions>
 			<Button variant="solid" @click="openEdit(null)">
 				<template #prefix><Icon name="plus" :size="14" /></template>
 				{{ t('employees.assets.add') }}
 			</Button>
 		</template>
-		<LoadError v-if="loadError" class="m-4" :code="loadError" @retry="load" />
+		<LoadError v-if="loadError" :code="loadError" @retry="load" />
 		<Empty v-else-if="!rows.length" icon="layers" :title="t('employees.assets.empty')" :text="t('employees.assets.empty_text')" />
-		<List v-else class="list-row-px-4" :columns="{ base: ['minmax(0,1fr)', 'auto', '32px'], md: ['minmax(0,1fr)', '140px', '110px', '130px', '32px'] }">
+		<List v-else :columns="{ base: ['minmax(0,1fr)', 'auto', '32px'], md: ['minmax(0,1fr)', '140px', '110px', '130px', '32px'] }">
 			<ListHeader v-if="!viewport.phone">
 				<ListHeaderCell>{{ t('employees.assets.col_name') }}</ListHeaderCell>
 				<ListHeaderCell>{{ t('employees.assets.col_note') }}</ListHeaderCell>
@@ -35,7 +35,7 @@
 				</ListCell>
 			</ListRow>
 		</List>
-	</ProfileCard>
+	</Section>
 
 	<Modal v-model:open="open" size="md" :title="t(edit?.id ? 'employees.assets.edit_title' : 'employees.assets.add_title')">
 		<form v-if="edit" id="asset-form" class="flex flex-col gap-4" @submit.prevent="save">
@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { Button, ErrorMessage, TextInput } from 'frappe-ui';
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow } from 'frappe-ui/list';
 import { del, get, patch, post } from '#lib/api/client.js';
@@ -66,10 +66,10 @@ import { Empty, Icon, Modal, StatusBadge, toast } from '#lib/components/index.js
 import { formatDate } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
 import { viewport } from '#lib/viewport.js';
+import { Section } from '#lib/layout/index.js';
 import LoadError from '#lib/settings/LoadError.vue';
 import { errorOf, today } from './labels.js';
 import Menu, { type MenuItem } from './Menu.vue';
-import ProfileCard from './ProfileCard.vue';
 import type { Asset } from './types.js';
 
 const props = defineProps<{ employeeId: number }>();
@@ -91,8 +91,6 @@ async function load() {
 	}
 }
 watch(() => props.employeeId, load, { immediate: true });
-
-const held = computed(() => rows.value.filter((a) => !a.returned_on).length);
 
 function menuFor(a: Asset): MenuItem[] {
 	return [

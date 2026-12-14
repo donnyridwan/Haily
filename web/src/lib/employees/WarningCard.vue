@@ -1,6 +1,6 @@
-<!-- One warning letter (employee profile on laptop, "my warnings" on phone). -->
+<!-- One warning letter: a row of the profile's divided list, or a card on "my warnings" (phone). -->
 <template>
-	<article :class="['flex flex-col rounded-lg border border-outline-gray-2 bg-surface-base', phone ? 'gap-2 p-3.5' : 'gap-2.5 p-4']">
+	<article :class="['flex flex-col', phone ? 'gap-2 rounded-lg border border-outline-gray-2 bg-surface-base p-3.5' : 'gap-2.5 py-4']">
 		<div class="flex items-center gap-2">
 			<span class="rounded bg-surface-gray-9 px-2 py-0.5 text-sm font-medium text-ink-gray-1">{{ t('employees.warnings.level', { n: w.level }) }}</span>
 			<StatusBadge :tone="w.active ? 'amber' : 'gray'" :label="t(w.active ? 'employees.warnings.active' : 'employees.warnings.expired')" />
