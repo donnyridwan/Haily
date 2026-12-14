@@ -1,6 +1,6 @@
 # HAILY — Rombak tampilan dengan Vue 3 + Frappe UI
 
-Tanggal: 14 Desember 2026. Status: menunggu persetujuan pemilik.
+Tanggal: 14 Desember 2026. Status: disetujui pemilik (14 Des 2026).
 
 ## 1. Maksud dan alasan
 
@@ -180,10 +180,8 @@ bila perlu (mis. `StatusBadge` = `Badge` + kata status; `MoneyInput` untuk Rupia
 
 ## 6. Figma
 
-Figma (halaman Trackly) tidak lagi menjadi acuan piksel selama rombakan; acuannya contoh
-Frappe UI. Figma diperbarui **setelah** kode selesai, dari tangkapan layar build demo.
-*(Keputusan saya — mendesain ulang 60+ frame dulu menunda rombakan tanpa banyak manfaat,
-karena tampilan kini ditentukan library.)*
+Figma tidak disentuh sama sekali (keputusan pemilik, 14 Des 2026). Acuan tampilan adalah
+contoh Frappe UI; `docs/design/README.md` diberi catatan bahwa Figma tidak lagi menjadi acuan.
 
 ## 7. Yang diserahkan ke pembangun
 - Pemetaan komponen per layar dan nama berkas/folder halaman.
