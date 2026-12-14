@@ -23,7 +23,7 @@ import type { Location } from './types.js';
 const props = withDefaults(defineProps<{ locations: Location[]; value: string; all?: boolean }>(), { all: true });
 const emit = defineEmits<{ change: [value: string] }>();
 const options = computed(() => [
-	...(props.all ? [{ value: '', label: `${t('common.location_filter')}: ${t('common.all')}` }] : []),
+	...(props.all ? [{ value: '', label: `${t('common.location_filter')} ${t('common.all')}` }] : []),
 	...props.locations.map((l) => ({ value: String(l.id), label: l.name }))
 ]);
 </script>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clockOffset, distanceM, flagList, formatMeters, placeCheck, placeState, serverNow, tsMinutes, getMockFlag } from './clock.js';
-import { cellValue, daysInMonth, hours, isOvernight, shiftMonth, shortRange, swatch, weekDates, weekday } from './week.js';
+import { cellValue, daysInMonth, hours, isOvernight, planLabel, shiftMonth, shortRange, swatch, weekDates, weekday } from './week.js';
+import { i18n } from '#lib/i18n/index.js';
 import { groupRows, matches, type Filters } from './daily.js';
 import type { DailyRow, Plan } from './types.js';
 
@@ -93,10 +94,19 @@ describe('week and month', () => {
 		expect(cellValue(p('default'))).toBe('default');
 	});
 
+	it('names a planned day, holidays by their own name', () => {
+		i18n.locale = 'id';
+		const sched = { start_min: 480, end_min: 1020 };
+		expect(planLabel({ kind: 'shift', shift_id: 1, shift_name: 'Pagi', schedule: sched }, true)).toBe('Pagi 08.00–17.00');
+		expect(planLabel({ kind: 'default', shift_id: null, shift_name: null, schedule: sched })).toBe('Jam kerja');
+		expect(planLabel({ kind: 'holiday', shift_id: null, shift_name: null, schedule: null, holiday: 'Natal' }, true)).toBe('Natal');
+		expect(planLabel({ kind: 'off', shift_id: null, shift_name: null, schedule: null })).toBe('Libur');
+	});
+
 	it('gives each shift a stable decoration color', () => {
-		expect(swatch({ kind: 'shift', shift_id: 9 }, [9, 3])).toBe('var(--tint-purple)');
-		expect(swatch({ kind: 'shift', shift_id: 3 }, [9, 3])).toBe('var(--tint-blue)');
-		expect(swatch({ kind: 'off', shift_id: null }, [])).toBe('var(--bg-muted)');
+		expect(swatch({ kind: 'shift', shift_id: 9 }, [9, 3])).toBe('bg-surface-violet-2');
+		expect(swatch({ kind: 'shift', shift_id: 3 }, [9, 3])).toBe('bg-surface-blue-2');
+		expect(swatch({ kind: 'off', shift_id: null }, [])).toBe('bg-surface-gray-2');
 	});
 });
 
