@@ -1,0 +1,10 @@
+[
+	{ "path": "/me/requests", "role": "employee" },
+	{ "path": "/me/requests/new", "role": "employee" },
+	{ "path": "/me/requests/new?kind=leave", "role": "employee" },
+	{ "path": "/me/requests/1", "role": "employee" },
+	{ "path": "/me/requests/7", "role": "employee" },
+	{ "path": "/me/requests/new/sent", "role": "employee" },
+	{ "path": "/requests", "role": "admin" },
+	{ "path": "/requests?id=3", "role": "admin" }
+]

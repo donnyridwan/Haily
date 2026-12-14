@@ -1,7 +1,7 @@
 <!-- Optional proof file (image or PDF) for correction and data-change requests. -->
 <template>
 	<div class="flex flex-col gap-1.5">
-		<span class="text-xs text-ink-gray-5">{{ label }} <span class="text-ink-gray-4">{{ t('common.optional') }}</span></span>
+		<span class="text-sm leading-tighter text-ink-gray-6">{{ label }} <span v-if="optional" class="text-ink-gray-4">{{ t('common.optional') }}</span></span>
 		<input ref="input" class="sr-only" type="file" accept="image/*,application/pdf" :aria-label="label" tabindex="-1" @change="pick" />
 		<div v-if="file" class="flex h-[62px] items-center gap-2.5 rounded border border-outline-gray-2 p-2.5">
 			<span class="grid size-10 flex-none place-items-center overflow-hidden rounded-sm bg-surface-gray-2 text-ink-gray-5">
@@ -31,7 +31,7 @@ import { t } from '#lib/i18n/index.js';
 import { fileSize } from './logic.js';
 
 const file = defineModel<File | null>('file', { default: null });
-defineProps<{ label: string }>();
+withDefaults(defineProps<{ label: string; optional?: boolean }>(), { optional: true });
 const input = useTemplateRef<HTMLInputElement>('input');
 const url = ref<string | null>(null);
 

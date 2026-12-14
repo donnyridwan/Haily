@@ -86,3 +86,6 @@ export type Draft = {
 	reason: string;
 	file: File | null;
 };
+
+/** Employee choice in the admin's "create on behalf" dialog. */
+export type PickEmployee = { id: number; name: string; position: string; active: boolean };

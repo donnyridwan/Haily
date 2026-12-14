@@ -15,7 +15,10 @@ import {
 	signed,
 	visualKind,
 	correctionSummary,
-	profileChanges
+	profileChanges,
+	inboxSummary,
+	myRequestMeta,
+	againHref
 } from './logic.js';
 import type { RequestRow } from './types.js';
 
@@ -149,5 +152,55 @@ describe('correction and data-change requests', () => {
 			{ field: 'bank_account', label: 'Nomor rekening', from: '2231', to: '7745' }
 		]);
 		expect(requestTitle(row)).toBe('Perubahan data · alamat & nomor rekening');
+	});
+});
+
+describe('list lines', () => {
+	const row = {
+		id: 5,
+		kind: 'leave',
+		status: 'pending',
+		employee_name: 'Rina Wulandari',
+		reason: 'Liburan',
+		attachment_name: null,
+		over_quota: false,
+		on_behalf: false,
+		decided_by_name: 'Budi',
+		decision_note: null,
+		paid_at: null,
+		days: 3,
+		start_date: '2026-12-22',
+		end_date: '2026-12-24',
+		start_min: null,
+		end_min: null,
+		created_at: '2026-12-10T01:00:00Z'
+	} as unknown as RequestRow;
+	const now = new Date('2026-12-10T03:00:00Z');
+
+	it('inbox: pending rows show the reason, over-quota rows warn', () => {
+		expect(inboxSummary(row)).toEqual({ text: 'Liburan' });
+		expect(inboxSummary({ ...row, kind: 'reimbursement', attachment_name: 'nota.jpg' })).toEqual({ text: 'Liburan · Ada foto nota' });
+		expect(inboxSummary({ ...row, over_quota: true })).toEqual({ text: 'Melebihi sisa cuti.', warn: true });
+	});
+
+	it('inbox: decided rows say who decided', () => {
+		expect(inboxSummary({ ...row, status: 'approved' }).text).toBe('Disetujui Budi');
+		expect(inboxSummary({ ...row, status: 'approved', kind: 'reimbursement' }).text).toBe('Disetujui Budi · belum dibayar');
+		expect(inboxSummary({ ...row, status: 'rejected', decision_note: 'Stok opname' }).text).toBe('Ditolak: Stok opname');
+		expect(inboxSummary({ ...row, status: 'cancelled' }).text).toBe('Dibatalkan oleh Rina');
+		expect(inboxSummary({ ...row, status: 'approved', on_behalf: true }).text).toBe('Dibuat Budi atas nama Rina');
+	});
+
+	it('my list: days and when, or what happened', () => {
+		expect(myRequestMeta(row, 'Asia/Jakarta', now)).toBe('3 hari · diajukan hari ini');
+		expect(myRequestMeta({ ...row, status: 'rejected', decision_note: 'Stok opname' }, 'Asia/Jakarta', now)).toBe('Stok opname');
+		expect(myRequestMeta({ ...row, status: 'cancelled' }, 'Asia/Jakarta', now)).toBe('Dibatalkan sendiri');
+		expect(myRequestMeta({ ...row, kind: 'reimbursement', status: 'approved', paid_at: '2026-12-11T00:00:00Z' }, 'Asia/Jakarta', now)).toBe('22 Des · dibayar');
+	});
+
+	it('request again opens the matching form', () => {
+		expect(againHref(row)).toBe('/me/requests/new?kind=leave&from=5');
+		expect(againHref({ ...row, kind: 'correction' })).toBe('/me/attendance/2026-12-22/correct');
+		expect(againHref({ ...row, kind: 'profile' })).toBe('/me/profile/edit');
 	});
 });

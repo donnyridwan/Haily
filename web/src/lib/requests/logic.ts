@@ -2,7 +2,7 @@
 import type { BadgeTone } from '#lib/components/status.js';
 import type { IconName } from '#lib/components/icons.js';
 import { formatPhone } from '#lib/employees/logic.js';
-import { formatDate, formatHM, isoDate, addDays, formatClock } from '#lib/format.js';
+import { formatDate, formatDuration, formatHM, isoDate, addDays, formatClock } from '#lib/format.js';
 import { formatRupiah, t } from '#lib/i18n/index.js';
 import { PROFILE_FIELDS, type Balance, type CorrectionPayload, type Draft, type FormKind, type Kind, type ProfilePayload, type RequestRow } from './types.js';
 
@@ -216,4 +216,46 @@ export function pendingBalance(b: Balance, days: number, status: string): { befo
 	if (status !== 'pending') return null;
 	const after = b.remaining - b.pending;
 	return { before: after + days, after };
+}
+
+const firstName = (name: string) => name.split(' ')[0];
+
+/** Second line of an admin inbox row; `warn` marks an over-quota request. */
+export function inboxSummary(r: RequestRow): { text: string; warn?: boolean } {
+	if (r.status === 'pending') {
+		if (r.over_quota) return { text: t('requests.list.over_quota'), warn: true };
+		const extra = r.attachment_name ? (r.kind === 'reimbursement' ? t('requests.list.receipt') : t('requests.list.attached')) : '';
+		return { text: [r.reason, extra].filter(Boolean).join(' · ') };
+	}
+	if (r.on_behalf) return { text: t('requests.list.on_behalf', { admin: r.decided_by_name ?? '', name: firstName(r.employee_name) }) };
+	if (r.status === 'cancelled') return { text: t('requests.list.cancelled', { name: firstName(r.employee_name) }) };
+	if (r.status === 'rejected') return { text: r.decision_note ? t('requests.list.rejected_note', { note: r.decision_note }) : t('requests.list.rejected', { name: r.decided_by_name ?? '' }) };
+	const name = r.decided_by_name ?? '';
+	if (r.kind === 'reimbursement') return { text: t(r.paid_at ? 'requests.list.approved_paid' : 'requests.list.approved_unpaid', { name }) };
+	return { text: t('requests.list.approved', { name }) };
+}
+
+/** Second line of a row in the employee's own list. */
+export function myRequestMeta(r: RequestRow, tz: string, now: Date = new Date()): string {
+	if (r.status === 'cancelled') return t('requests.my.cancelled_by_you');
+	switch (r.kind) {
+		case 'overtime':
+			return formatDuration(overtimeMinutes(r.start_min ?? 0, r.end_min ?? 0));
+		case 'reimbursement': {
+			const date = shortRange(r.start_date, r.start_date);
+			if (r.status !== 'approved') return date;
+			return `${date} · ${(r.paid_at ? t('status.paid') : t('status.unpaid')).toLocaleLowerCase()}`;
+		}
+		default:
+			if (r.status === 'pending') return t('requests.my.days_submitted', { n: r.days, when: dayWord(r.created_at, tz, now) });
+			if (r.status === 'rejected' && r.decision_note) return r.decision_note;
+			return r.reason || (r.attachment_name ? t('requests.list.attached') : t('common.days', { n: r.days }));
+	}
+}
+
+/** Where "request again" leads: corrections and data changes have their own forms. */
+export function againHref(r: Pick<RequestRow, 'id' | 'kind' | 'start_date'>): string {
+	if (r.kind === 'correction') return `/me/attendance/${r.start_date}/correct`;
+	if (r.kind === 'profile') return '/me/profile/edit';
+	return `/me/requests/new?kind=${r.kind}&from=${r.id}`;
 }
