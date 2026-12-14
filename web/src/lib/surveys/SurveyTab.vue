@@ -1,13 +1,13 @@
 <!-- Announcements · Surveys tab: list and the builder panel (drafts open in the builder, others go to results). -->
 <template>
-	<LoadError v-if="error" :code="error" @retry="reload" />
-	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+	<div v-if="error" class="p-4 md:p-5"><LoadError :code="error" @retry="reload" /></div>
+	<p v-else-if="!rows" class="px-4 py-10 text-center text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 	<Empty v-else-if="!rows.length" icon="message" :title="t('surveys.empty_title')" :text="t('surveys.empty_text')">
 		<Button variant="solid" :label="t('surveys.create')" @click="writeOpen = true">
 			<template #prefix><Icon name="plus" :size="14" /></template>
 		</Button>
 	</Empty>
-	<List v-else class="list-row-px-3" :columns="{ base: ['minmax(0,1fr)', 'auto'], md: ['minmax(0,1fr)', '170px', '130px', '190px'] }">
+	<List v-else class="list-row-px-4 md:list-row-px-5" :columns="{ base: ['minmax(0,1fr)', 'auto'], md: ['minmax(0,1fr)', '170px', '130px', '190px'] }">
 		<ListHeader v-if="!viewport.phone">
 			<ListHeaderCell>{{ t('surveys.col_title') }}</ListHeaderCell>
 			<ListHeaderCell class="max-md:hidden">{{ t('surveys.col_audience') }}</ListHeaderCell>
@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { Button, Checkbox, ErrorMessage, Select, TextInput, Textarea } from 'frappe-ui';
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from 'frappe-ui/list';
@@ -94,10 +94,12 @@ import { toBody } from './logic.js';
 import type { AdminSurvey, Draft, QuestionKind, SurveyDetail } from './types.js';
 
 const writeOpen = defineModel<boolean>('writeOpen', { default: false });
+const count = defineModel<number | undefined>('count');
 const props = defineProps<{ locations: { id: number; name: string }[] }>();
 const router = useRouter();
 
 const { data: rows, error, reload } = useGet<AdminSurvey[]>('/surveys');
+watchEffect(() => (count.value = rows.value?.length));
 const draft = ref<Draft | null>(null);
 const editId = ref<number | null>(null);
 const formError = ref<ApiError | null>(null);

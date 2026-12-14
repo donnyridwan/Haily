@@ -1,19 +1,16 @@
 <!-- "Pengajuan menunggu" with quick approve / reject (reject asks for an optional reason). -->
 <template>
-	<section class="overflow-hidden rounded-lg border border-outline-gray-2 bg-surface-base">
-		<header class="flex h-12 items-center gap-2 border-b border-outline-gray-1 px-4">
-			<Icon name="inbox" class="text-ink-gray-6" />
-			<h2 class="text-base-medium text-ink-gray-8">{{ t('home.pending_title') }}</h2>
+	<Section :title="t('home.pending_title')">
+		<template #actions>
 			<Badge v-if="total" theme="gray" :label="String(total)" />
-			<span class="flex-1" />
 			<RouterLink to="/requests" class="flex items-center gap-0.5 text-sm font-medium text-ink-gray-7 hover:text-ink-gray-9">
 				{{ t('home.inbox') }}<Icon name="chevronRight" :size="14" />
 			</RouterLink>
-		</header>
-		<p v-if="!visible.length" class="p-4 text-base text-ink-gray-5">{{ t('home.no_pending') }}</p>
+		</template>
+		<p v-if="!visible.length" class="border-y border-outline-gray-1 py-3 text-base text-ink-gray-5">{{ t('home.no_pending') }}</p>
 		<template v-else>
-			<ul class="divide-y divide-outline-gray-1">
-				<li v-for="r in visible" :key="r.id" class="flex min-h-16 items-center gap-2.5 px-4 py-2.5">
+			<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+				<li v-for="r in visible" :key="r.id" class="flex min-h-16 items-center gap-2.5 px-1 py-2.5">
 					<Avatar :name="r.employee_name" :src="r.has_photo ? `/api/v1/employees/${r.employee_id}/photo` : null" />
 					<RouterLink to="/requests" class="flex min-w-0 flex-1 flex-col gap-0.5">
 						<span class="truncate text-base text-ink-gray-8"><span class="font-medium">{{ r.employee_name }}</span> · {{ requestTitle(r) }}</span>
@@ -40,11 +37,11 @@
 					</Button>
 				</li>
 			</ul>
-			<RouterLink v-if="more > 0" to="/requests" class="block border-t border-outline-gray-1 bg-surface-gray-1 px-4 py-4 text-center text-sm text-ink-gray-5 hover:text-ink-gray-7">
+			<RouterLink v-if="more > 0" to="/requests" class="text-sm text-ink-gray-5 hover:text-ink-gray-7">
 				{{ rest.length ? t('home.more_requests', { n: more, list: rest.map(requestShort).join(', ') }) : t('home.more_requests_plain', { n: more }) }}
 			</RouterLink>
 		</template>
-	</section>
+	</Section>
 
 	<Modal v-model:open="rejectOpen" size="md" :title="rejecting ? t('home.reject_title', { name: rejecting.employee_name }) : ''" :description="rejecting ? requestTitle(rejecting) : undefined">
 		<Textarea v-model="note" :label="`${t('home.reject_reason')} ${t('common.optional')}`" :description="t('home.reject_help')" :rows="3" maxlength="500" />
@@ -67,6 +64,7 @@ import { ApiError, post } from '#lib/api/client.js';
 import { Avatar, Icon, Modal, toast } from '#lib/components/index.js';
 import { formatAge } from '#lib/format.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import { requestShort, requestTitle } from './request.js';
 import type { RequestRow } from './types.js';

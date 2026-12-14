@@ -1,27 +1,27 @@
 <!-- Announcements: list, write panel and detail; policies and surveys tabs (`?tab=`). -->
 <template>
-	<PageHeader :title="t('announcements.title')" :count="rows?.length || undefined">
+	<PageHeader :title="t('announcements.title')" :count="count || undefined">
 		<Button variant="solid" :label="viewport.phone ? undefined : t(WRITE[tab].label)" :aria-label="t(WRITE[tab].label)" @click="openWrite">
 			<template v-if="viewport.phone" #icon><Icon :name="WRITE[tab].icon" :size="16" /></template>
 			<template v-else #prefix><Icon :name="WRITE[tab].icon" :size="14" /></template>
 		</Button>
 	</PageHeader>
-	<div class="flex flex-col gap-4 p-4 md:p-6">
-		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+	<ListPage>
+		<template #toolbar>
 			<TabButtons :aria-label="t('announcements.title')" :options="tabOptions" :model-value="tab" />
-			<span class="text-p-sm text-ink-gray-5 max-md:hidden">{{ t(LEAD[tab]) }}</span>
-		</div>
+			<span class="text-p-sm text-ink-gray-5 max-lg:hidden">{{ t(LEAD[tab]) }}</span>
+		</template>
 
-		<PolicyTab v-if="tab === 'policies'" v-model:write-open="policyWrite" :locations="locations" />
-		<SurveyTab v-else-if="tab === 'surveys'" v-model:write-open="surveyWrite" :locations="locations" />
-		<LoadError v-else-if="error" :code="error" @retry="reload" />
-		<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+		<PolicyTab v-if="tab === 'policies'" v-model:write-open="policyWrite" v-model:count="tabCount" :locations="locations" />
+		<SurveyTab v-else-if="tab === 'surveys'" v-model:write-open="surveyWrite" v-model:count="tabCount" :locations="locations" />
+		<div v-else-if="error" class="p-4 md:p-5"><LoadError :code="error" @retry="reload" /></div>
+		<p v-else-if="!rows" class="px-4 py-10 text-center text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 		<Empty v-else-if="!rows.length" icon="megaphone" :title="t('announcements.empty_title')" :text="t('announcements.empty_text')">
 			<Button variant="solid" :label="t('announcements.write')" @click="writeOpen = true">
 				<template #prefix><Icon name="edit" :size="14" /></template>
 			</Button>
 		</Empty>
-		<List v-else class="list-row-px-3" :columns="{ base: ['minmax(0,1fr)'], md: ['minmax(0,1fr)', '170px', '170px', '190px'] }">
+		<List v-else class="list-row-px-4 md:list-row-px-5" :columns="{ base: ['minmax(0,1fr)'], md: ['minmax(0,1fr)', '170px', '170px', '190px'] }">
 			<ListHeader v-if="!viewport.phone">
 				<ListHeaderCell>{{ t('announcements.col_title') }}</ListHeaderCell>
 				<ListHeaderCell class="max-md:hidden">{{ t('announcements.col_audience') }}</ListHeaderCell>
@@ -52,7 +52,8 @@
 				</ListRow>
 			</ListRows>
 		</List>
-	</div>
+		<template v-if="count" #footer>{{ t(`ui2_home.count_${tab}`, { n: count }) }}</template>
+	</ListPage>
 
 	<WritePanel v-model:open="writeOpen" :locations="locations" @published="reload" />
 	<DetailDialog v-model:open="detailOpen" :item="selected" @deleted="reload" />
@@ -70,6 +71,7 @@ import WritePanel from '#lib/announcements/WritePanel.vue';
 import { useGet } from '#lib/api/useGet.js';
 import { Empty, Icon, type IconName } from '#lib/components/index.js';
 import { t } from '#lib/i18n/index.js';
+import { ListPage } from '#lib/layout/index.js';
 import PolicyTab from '#lib/policies/PolicyTab.vue';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
@@ -98,6 +100,9 @@ const { data, error, reload } = useGet<{ rows: Announcement[] }>('/announcements
 const rows = computed(() => data.value?.rows ?? null);
 const locationsData = useGet<Location[]>('/locations').data;
 const locations = computed(() => locationsData.value ?? []);
+
+const tabCount = ref<number>();
+const count = computed(() => (tab.value === 'announcements' ? rows.value?.length : tabCount.value));
 
 const writeOpen = ref(false);
 const policyWrite = ref(false);

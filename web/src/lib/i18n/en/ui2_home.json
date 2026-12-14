@@ -1,0 +1,10 @@
+{
+	"count_announcements": "{n} announcements",
+	"count_policies": "{n} policies",
+	"count_surveys": "{n} surveys",
+	"details": "Details",
+	"respondents": "Respondents",
+	"not_answered": "Not answered · {n}",
+	"menu": "Menu",
+	"preferences": "Preferences"
+}

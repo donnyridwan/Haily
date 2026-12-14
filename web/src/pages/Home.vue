@@ -5,7 +5,7 @@
 -->
 <template>
 	<PageHeader :title="t('nav.home')" />
-	<div class="flex flex-col gap-3 p-4 md:gap-4 md:p-6">
+	<Page size="wide">
 		<div class="flex min-h-7 items-center gap-2">
 			<span class="flex-1 text-sm text-ink-gray-5 md:text-base md:text-ink-gray-7">{{ formatDateLong(now, session.tz) }}</span>
 			<Select
@@ -28,35 +28,28 @@
 		<Alert v-if="failed" theme="red" :title="t('home.load_failed')" />
 		<StatCards :stats="stats" />
 
-		<div v-if="isNew" class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
+		<div v-if="isNew" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-8">
 			<SetupChecklist :steps="steps" />
-			<div class="flex flex-col gap-4 max-md:hidden">
-				<section class="flex min-h-64 flex-col items-center justify-center gap-2.5 rounded-lg border border-outline-gray-2 bg-surface-base px-6 py-7 text-center">
-					<span class="grid size-11 place-items-center rounded-lg bg-surface-gray-2 text-ink-gray-7"><Icon name="clock" :size="22" /></span>
-					<p class="text-base-medium text-ink-gray-8">{{ t('home.empty_clock_title') }}</p>
-					<p class="max-w-xs text-p-sm text-ink-gray-5">{{ t('home.empty_clock_text') }}</p>
+			<div class="flex flex-col divide-y divide-outline-gray-1 max-md:hidden xl:border-l xl:border-outline-gray-1 xl:pl-8">
+				<Empty icon="clock" :title="t('home.empty_clock_title')" :text="t('home.empty_clock_text')">
 					<Button variant="outline" route="/employees" :label="t('home.invite_cta')">
 						<template #prefix><Icon name="link" :size="14" /></template>
 					</Button>
-				</section>
-				<section class="flex min-h-64 flex-col items-center justify-center gap-2.5 rounded-lg border border-outline-gray-2 bg-surface-base px-6 py-7 text-center">
-					<span class="grid size-11 place-items-center rounded-lg bg-surface-gray-2 text-ink-gray-7"><Icon name="inbox" :size="22" /></span>
-					<p class="text-base-medium text-ink-gray-8">{{ t('home.empty_requests_title') }}</p>
-					<p class="max-w-xs text-p-sm text-ink-gray-5">{{ t('home.empty_requests_text') }}</p>
-				</section>
+				</Empty>
+				<Empty icon="inbox" :title="t('home.empty_requests_title')" :text="t('home.empty_requests_text')" />
 			</div>
 		</div>
-		<div v-else class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-			<div class="flex min-w-0 flex-col gap-4">
+		<div v-else class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-8">
+			<div class="flex min-w-0 flex-col gap-6">
 				<ActionList :actions="actions" />
 				<div class="max-md:hidden"><PendingCard :rows="inbox?.rows ?? []" :total="pendingTotal" @change="changed" /></div>
 			</div>
-			<div class="flex min-w-0 flex-col max-md:hidden">
+			<div class="min-w-0 max-md:hidden xl:border-l xl:border-outline-gray-1 xl:pl-8">
 				<WeekChart v-if="days" :bars="bars" :summary="weekSummary" :range="range" :locations="locBars" />
-				<section v-else-if="!failed" class="rounded-lg border border-outline-gray-2 p-4 text-p-sm text-ink-gray-5">{{ t('common.loading') }}</section>
+				<p v-else-if="!failed" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 			</div>
 		</div>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -64,7 +57,7 @@ import { computed, ref, watch } from 'vue';
 import { Alert, Button, Select } from 'frappe-ui';
 import { get, qs } from '#lib/api/client.js';
 import { useGet } from '#lib/api/useGet.js';
-import { Icon } from '#lib/components/index.js';
+import { Empty, Icon } from '#lib/components/index.js';
 import { addDays, formatDate, formatHM, isoDate, parseDate } from '#lib/format.js';
 import ActionList from '#lib/home/ActionList.vue';
 import PendingCard from '#lib/home/PendingCard.vue';
@@ -74,6 +67,7 @@ import { byLocation, daysBetween, earliestStart, flagged, onTime, percent } from
 import type { Action, Bar, Daily, Expiring, Inbox, Stat, Step } from '#lib/home/types.js';
 import WeekChart from '#lib/home/WeekChart.vue';
 import { formatDateLong, formatTime, t } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import { counts } from '#lib/shell/counts.js';
 import PageHeader from '#lib/shell/PageHeader.vue';

@@ -1,0 +1,10 @@
+{
+	"count_announcements": "{n} pengumuman",
+	"count_policies": "{n} kebijakan",
+	"count_surveys": "{n} survei",
+	"details": "Detail",
+	"respondents": "Penjawab",
+	"not_answered": "Belum menjawab · {n}",
+	"menu": "Menu",
+	"preferences": "Preferensi"
+}
