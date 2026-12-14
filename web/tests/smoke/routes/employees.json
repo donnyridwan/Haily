@@ -1,0 +1,8 @@
+[
+	{ "path": "/employees", "role": "admin" },
+	{ "path": "/employees/1", "role": "admin" },
+	{ "path": "/employees/4", "role": "admin" },
+	{ "path": "/employees/3?tab=docs", "role": "admin" },
+	{ "path": "/employees/4?tab=warnings", "role": "admin" },
+	{ "path": "/employees/1?tab=assets", "role": "admin" }
+]
