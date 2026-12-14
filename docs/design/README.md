@@ -173,6 +173,29 @@ Page EN dan Dark punya urutan dan nomor layar yang sama; cari dengan nomor layar
 | 10.6 Lainnya | `68:9650` |
 | 10.7 Gaji | `68:9734` |
 
+### 11 Fitur v1.1 — `98:8601`
+Hanya di page Trackly (belum ada versi EN dan Dark). Rincian aturan ada di adendum 14 Desember 2026 di `docs/prd.md`.
+
+| Layar | Node |
+|---|---|
+| 11.1 Beranda · pengingat masa percobaan | `98:8602` |
+| 11.2 Pengajuan · koreksi absen | `98:8997` |
+| 11.3 Pengajuan · perubahan data | `98:9154` |
+| 11.4 Profil · barang | `98:9553` |
+| 11.5 Profil · proses keluar | `98:9930` |
+| 11.6 Pengaturan · hari libur | `98:10301` |
+| 11.7 Pengumuman · kebijakan | `98:10635` |
+| 11.8 Pengumuman · survei | `98:10883` |
+| 11.9 Survei · buat | `98:11126` |
+| 11.10 Survei · hasil | `99:9894` |
+| 11.11 HP · Kehadiran · detail hari belum pulang | `99:10202` |
+| 11.12 HP · Ajukan koreksi absen | `99:10256` |
+| 11.13 HP · Profil dengan menu baru | `99:10325` |
+| 11.14 HP · Ajukan perubahan data | `99:10469` |
+| 11.15 HP · Kebijakan · baca | `100:10116` |
+| 11.16 HP · Survei · isi | `100:10147` |
+| 11.17 HP · Beranda · ada survei | `100:10216` |
+
 ### Section di page lain
 | Section | Trackly EN | Trackly Dark |
 |---|---|---|

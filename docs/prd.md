@@ -523,3 +523,61 @@ Keputusan yang diambil setelah PRD ini ditulis. Bila bertentangan dengan bagian 
 - **Pencadangan data dari menu Pengaturan masuk MVP.** Ada cadangan harian otomatis dan tombol unduh cadangan.
 - **Akses dari internet lewat Cloudflare Tunnel** sebagai jalur yang direkomendasikan dan dipandu saat pemasangan.
 - Rincian teknis ada di `docs/superpowers/specs/2026-12-10-haily-technical-design.md`.
+## Adendum — 14 Desember 2026: fitur v1.1
+Delapan fitur tambahan, diambil dari Horilla HR lalu dipangkas untuk UMKM. Desainnya ada di Figma, section "11 Fitur v1.1" (`98:8601`) pada page Trackly. Bila bertentangan dengan bagian di atas, adendum ini yang berlaku.
+
+**Tidak diambil:** sisa cuti dibawa ke tahun berikutnya, kasbon, cuti setengah hari, cuti pengganti, periode larangan cuti, denda, daftar tugas karyawan baru, penutup absen otomatis, rekrutmen, penilaian kinerja, helpdesk, proyek, multi-perusahaan.
+
+### 1. Kebijakan perusahaan
+- Admin menulis kebijakan (judul, isi, lampiran opsional) untuk semua karyawan atau satu lokasi. Letaknya di menu Pengumuman, tab Kebijakan, sehingga menu samping tidak bertambah.
+- Berbeda dari pengumuman: kebijakan berlaku terus dan bisa dibaca kapan saja dari Profil karyawan, bukan muncul lalu tenggelam di Beranda.
+- Setiap perubahan isi menaikkan versi. Karyawan menekan "Saya sudah membaca". Admin melihat jumlah yang sudah mengonfirmasi versi terbaru dan siapa yang belum.
+- Kebijakan baru atau yang diperbarui muncul sebagai notifikasi dan tanda "baru" di Profil.
+
+### 2. Karyawan mengajukan perubahan data
+- Dari Profil, karyawan mengajukan perubahan nomor HP, alamat, kontak darurat, atau rekening, dengan keterangan dan bukti opsional.
+- Nama, jabatan, lokasi, status kerja, dan gaji hanya bisa diubah Admin.
+- Masuk ke kotak masuk Pengajuan sebagai jenis "Data diri". Rincian menampilkan nilai lama → nilai baru.
+- Setelah disetujui, profil langsung berganti. Nilai lama tetap tercatat di log aktivitas.
+- Menggantikan butir "Pengajuan perubahan data oleh karyawan belum ada di MVP".
+
+### 3. Pengingat akhir masa percobaan
+- Data kerja punya isian opsional "Masa percobaan sampai".
+- Beranda Admin menampilkan "Masa percobaan segera berakhir" mulai 14 hari sebelum tanggalnya, di daftar Perlu tindakan, sama seperti pengingat kontrak.
+- Pengingat hilang setelah tanggalnya lewat atau isiannya dikosongkan. Aplikasi tidak mengubah status kerja secara otomatis.
+
+### 4. Karyawan mengajukan koreksi absen
+- Dari detail hari di Kehadiran, karyawan menekan "Ajukan koreksi absen", memilih absen masuk atau pulang, mengisi jam yang benar dan alasan, serta bukti opsional.
+- Hanya untuk tanggal yang sudah lewat, paling jauh 7 hari ke belakang. Satu pengajuan per absen per hari.
+- Masuk ke kotak masuk Pengajuan sebagai jenis "Koreksi absen". Rincian menampilkan yang tercatat dan yang diajukan.
+- Setelah disetujui, jam itu tercatat dengan tanda "dikoreksi" (sama dengan koreksi oleh Admin) dan masuk log aktivitas. Absen hasil koreksi tidak punya selfie dan lokasi.
+
+### 5. Hari libur (tanggal merah)
+- Halaman baru di Pengaturan: Hari libur. Berisi daftar tanggal, nama, jenis (Nasional, Cuti bersama, Khusus usaha), dan sakelar "Usaha libur".
+- Daftar libur nasional dan cuti bersama ikut terpasang bersama aplikasi dan diperbarui lewat pembaruan aplikasi, tanpa layanan luar. Tombol "Isi libur nasional <tahun>" menambahkan daftar tahun itu.
+- Admin bisa menambah libur khusus usaha, untuk semua lokasi atau satu lokasi.
+- Di hari libur dengan sakelar menyala, karyawan berstatus Libur: tidak dihitung Tidak hadir, tidak bisa ditandai Alfa, dan tidak memotong jatah cuti bila masuk rentang cuti. Karyawan yang tetap absen tercatat Hadir biasa.
+- Sakelar dimatikan kalau usaha tetap buka di hari itu.
+
+### 6. Proses keluar karyawan
+- "Nonaktifkan" diganti dengan dialog "Proses keluar": hari terakhir kerja, alasan keluar (mengundurkan diri, kontrak selesai, diberhentikan, lainnya), dan daftar barang yang harus kembali.
+- Akun tetap aktif sampai hari terakhir, lalu nonaktif otomatis keesokan harinya. Hari terakhir tetap masuk rekap dan periode gaji bulan itu.
+- Barang yang belum kembali tetap tercatat dan muncul di Beranda Admin sampai ditandai kembali.
+- Data, slip, dan riwayat tetap tersimpan, dan karyawan bisa diaktifkan lagi seperti sebelumnya.
+
+### 7. Barang (inventaris, pencatatan saja)
+- Tab baru "Barang" di profil karyawan: nama barang, kode atau catatan (ukuran, nomor seri), tanggal diserahkan, dan status Dipegang atau Dikembalikan dengan tanggalnya.
+- Tidak ada stok gudang, harga, atau penyusutan.
+- Karyawan melihat daftar barang yang dipegangnya di Profil.
+
+### 8. Survei
+- Menu Pengumuman, tab Survei. Admin membuat survei berisi pertanyaan tipe Pilihan, Isian singkat, atau Skala 1–5, masing-masing wajib atau boleh dilewati.
+- Ditujukan ke semua karyawan atau satu lokasi. Nama penjawab bisa terlihat oleh Admin atau anonim. Survei anonim hanya menampilkan rekap, dan pilihan ini tidak bisa diubah setelah diterbitkan.
+- Status: Draf, Berjalan, Selesai. Survei bisa ditutup manual atau otomatis pada tanggal yang diatur.
+- Karyawan melihat kartu survei di Beranda HP sampai menjawab atau survei ditutup. Jawaban tidak bisa diubah setelah dikirim.
+- Hasil: grafik batang untuk Pilihan dan Skala, rata-rata untuk Skala, daftar jawaban untuk Isian (kecuali anonim), daftar yang belum menjawab, dan unduhan spreadsheet.
+
+### Dampak pada navigasi
+- Menu samping Admin tetap tujuh. Kebijakan dan Survei menjadi tab di Pengumuman, Hari libur menjadi sub-menu Pengaturan, dan Barang menjadi tab di profil karyawan.
+- Profil karyawan di HP mendapat baris Kebijakan perusahaan, Barang saya, dan tautan "Ajukan perubahan data".
+- Jenis di kotak masuk Pengajuan bertambah dua: Koreksi absen dan Data diri.
