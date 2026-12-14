@@ -1,0 +1,6 @@
+[
+	{ "path": "/payroll", "role": "admin" },
+	{ "path": "/payroll/1", "role": "admin" },
+	{ "path": "/me/payslips", "role": "employee" },
+	{ "path": "/me/payslips/1", "role": "employee" }
+]
