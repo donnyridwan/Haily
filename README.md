@@ -22,11 +22,11 @@ sebagai Admin atau Karyawan, tapi perubahan tidak disimpan.
 
 | | |
 |---|---|
-| **Absen** | Selfie dari kamera depan (bukan galeri) + GPS dengan radius per lokasi. Jam absen memakai jam server, bukan jam HP. Absen di luar lokasi, tanpa GPS, atau dengan lokasi palsu (terdeteksi di aplikasi Android) ditandai untuk admin. Shift, termasuk shift lewat tengah malam, dan jadwal mingguan. |
-| **Karyawan** | Data karyawan, kontrak dan pengingat habis kontrak, dokumen, surat peringatan (SP), banyak lokasi/cabang. |
-| **Pengajuan** | Cuti (saldo otomatis), izin, lembur, reimbursement dengan foto nota. Admin menyetujui atau menolak dari kotak masuk. |
+| **Absen** | Selfie dari kamera depan (bukan galeri) + GPS dengan radius per lokasi. Jam absen memakai jam server, bukan jam HP. Absen di luar lokasi, tanpa GPS, atau dengan lokasi palsu (terdeteksi di aplikasi Android) ditandai untuk admin. Shift, termasuk shift lewat tengah malam, dan jadwal mingguan. Hari libur nasional dan libur khusus usaha. |
+| **Karyawan** | Data karyawan, kontrak dan pengingat habis kontrak atau masa percobaan, dokumen, surat peringatan (SP), barang yang dipegang, proses keluar, banyak lokasi/cabang. |
+| **Pengajuan** | Cuti (saldo otomatis), izin, lembur, reimbursement dengan foto nota, koreksi absen, dan perubahan data diri. Admin menyetujui atau menolak dari kotak masuk. |
 | **Gaji** | Gaji diisi manual per periode, lalu slip PDF diterbitkan ke karyawan. HAILY tidak menghitung pajak/BPJS. Catatan pendukung (terlambat, lembur, reimbursement) hanya sebagai rujukan. |
-| **Info** | Pengumuman, notifikasi di aplikasi, log aktivitas, rekap kehadiran bulanan ke Excel. |
+| **Info** | Pengumuman, kebijakan perusahaan dengan konfirmasi baca, survei (bisa anonim), notifikasi di aplikasi, log aktivitas, rekap kehadiran bulanan ke Excel. |
 | **Sistem** | Web untuk laptop dan HP, plus APK Android. Bahasa Indonesia & Inggris, mode terang/gelap. Cadangan harian otomatis. Tanpa email, SMS, atau layanan berbayar. |
 
 Cocok untuk usaha dengan kurang dari 100 karyawan (toko, kafe, bengkel, klinik, kantor kecil).
@@ -128,7 +128,7 @@ Demo GitHub Pages: data contoh di `web/src/lib/demo/fixtures.json`, direkam ulan
 
 HAILY is a lightweight, self-hosted HR system for small Indonesian businesses (under 100 employees).
 Employees clock in with a front-camera selfie and GPS (server time, geofenced, mock locations flagged in the Android app),
-request leave, overtime and reimbursements, and read payslips from their phone, on the web or with the Android app.
+request leave, overtime, reimbursements, attendance corrections and data changes, answer surveys, and read payslips and company policies from their phone, on the web or with the Android app.
 The owner manages employees, schedules, approvals and manual payroll from a laptop.
 It is one Docker container (Rust + SQLite) plus an optional Cloudflare Tunnel, and needs no email, SMS or paid services.
 The UI is available in Indonesian and English (switch in your profile).

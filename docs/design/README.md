@@ -174,7 +174,7 @@ Page EN dan Dark punya urutan dan nomor layar yang sama; cari dengan nomor layar
 | 10.7 Gaji | `68:9734` |
 
 ### 11 Fitur v1.1 — `98:8601`
-Hanya di page Trackly (belum ada versi EN dan Dark). Rincian aturan ada di adendum 14 Desember 2026 di `docs/prd.md`.
+Hanya di page Trackly (belum ada versi EN dan Dark). Rincian aturan ada di adendum 14 Desember 2026 di `docs/prd.md`. Sudah dibangun di kode (fungsi lengkap; detail visual akan mengikuti perombakan tampilan berikutnya).
 
 | Layar | Node |
 |---|---|
