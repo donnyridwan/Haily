@@ -97,3 +97,47 @@ async fn existing_database_is_backed_up_before_new_migration() {
         .unwrap();
     assert_eq!(cols, vec!["name".to_string(), "age".to_string()]);
 }
+
+#[tokio::test]
+async fn v11_migration_keeps_requests() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("migrations");
+    fs::create_dir_all(&dir).unwrap();
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations");
+    let mut names: Vec<_> = fs::read_dir(&src)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    for n in names.iter().filter(|n| n.as_str() < "0009") {
+        fs::copy(src.join(n), dir.join(n)).unwrap();
+    }
+    let pool = db::connect(&tmp.path().join("haily.db")).await.unwrap();
+    Migrator::new(dir.as_path()).await.unwrap().run(&pool).await.unwrap();
+    for sql in [
+        "INSERT INTO locations (id, name, created_at) VALUES (1, 'Toko', 'x')",
+        "INSERT INTO users (id, name, created_at) VALUES (1, 'Rina', 'x')",
+        "INSERT INTO employees (id, user_id, position, location_id, employment_type, join_date, created_at, updated_at)
+         VALUES (1, 1, 'Kasir', 1, 'permanent', '2026-01-01', 'x', 'x')",
+        "INSERT INTO requests (id, employee_id, kind, start_date, end_date, days, created_at, updated_at)
+         VALUES (7, 1, 'leave', '2026-12-10', '2026-12-11', 2, 'x', 'x')",
+    ] {
+        sqlx::query(sqlx::AssertSqlSafe(sql)).execute(&pool).await.unwrap();
+    }
+
+    db::MIGRATOR.run(&pool).await.unwrap();
+
+    let (kind, days, payload): (String, i64, Option<String>) =
+        sqlx::query_as("SELECT kind, days, payload FROM requests WHERE id = 7")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!((kind.as_str(), days, payload), ("leave", 2, None));
+    sqlx::query(
+        "INSERT INTO requests (employee_id, kind, start_date, end_date, created_at, updated_at)
+         VALUES (1, 'correction', '2026-12-11', '2026-12-11', 'x', 'x')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+}
