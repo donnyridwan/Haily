@@ -4,7 +4,8 @@
   Put the page's PageHeader before it. Slots: #toolbar, #filters, default (the list), #footer.
 -->
 <template>
-	<div class="flex min-h-full flex-col">
+	<!-- Fills the screen under the page header (48px laptop; 52px + tab bar on phone) so the footer sits at the bottom. -->
+	<div class="flex min-h-[calc(100dvh-49px)] flex-col max-md:min-h-[calc(100dvh-52px-64px)]">
 		<div v-if="$slots.toolbar || $slots.filters" class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-base px-4 py-2.5 md:px-5">
 			<div class="flex min-w-0 flex-wrap items-center gap-2"><slot name="toolbar" /></div>
 			<div class="flex flex-1 flex-wrap items-center justify-end gap-2"><slot name="filters" /></div>
