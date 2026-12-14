@@ -1,10 +1,6 @@
-<!-- Attendance toolbar: view switch (Harian | Bulanan | Jadwal shift) and the view's own controls on the right. -->
+<!-- Attendance view tabs (Harian | Bulanan | Jadwal shift), for the ListPage toolbar. -->
 <template>
-	<div class="flex flex-wrap items-center gap-2 border-b border-outline-gray-2 px-4 py-3 md:px-5">
-		<TabButtons class="max-md:w-full" :fluid="viewport.phone" :aria-label="t('attendance.view.label')" :options="views" :model-value="current" />
-		<span class="flex-1 max-md:hidden"></span>
-		<div class="flex flex-wrap items-center gap-2 max-md:w-full"><slot /></div>
-	</div>
+	<TabButtons class="max-md:w-full" :fluid="viewport.phone" :aria-label="t('attendance.view.label')" :options="views" :model-value="current" />
 </template>
 
 <script setup lang="ts">

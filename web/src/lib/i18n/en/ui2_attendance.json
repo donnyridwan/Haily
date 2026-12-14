@@ -1,0 +1,8 @@
+{
+	"chips": "Daily summary",
+	"count": "{n} employees",
+	"count_filtered": "{n} of {total} employees",
+	"photos": "Photos and location",
+	"details": "Clock-in details",
+	"autosave_short": "Saved automatically"
+}

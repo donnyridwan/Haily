@@ -4,7 +4,7 @@
 -->
 <template>
 	<section class="flex min-w-0 flex-col" :aria-label="`${entry.row.name} · ${formatDate(entry.date, { weekday: true })}`">
-		<header :class="['flex flex-wrap items-center gap-2.5', inline && 'min-h-16 border-b border-outline-gray-2 px-6 py-3']">
+		<header :class="['flex flex-wrap items-center gap-2.5', inline && 'min-h-16 border-b border-outline-gray-1 px-5 py-3']">
 			<div class="flex min-w-0 flex-1 items-center gap-2.5" :class="!inline && 'basis-full'">
 				<Avatar :name="entry.row.name" :src="photo(entry.row)" size="lg" />
 				<span class="flex min-w-0 flex-col">
@@ -29,8 +29,9 @@
 			</Button>
 		</header>
 
-		<div :class="['flex flex-col gap-4', inline ? 'px-6 pb-6 pt-5' : 'pt-4']">
-			<div class="flex flex-wrap items-center gap-2">
+		<!-- Phone: the dialog already pads its body; the sections reach its edges like in the laptop pane. -->
+		<div :class="['flex flex-col', !inline && '-mx-5 mt-2']">
+			<div class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 px-5 py-3">
 				<StatusBadge :tone="status.tone" :label="status.label" />
 				<StatusBadge v-if="rec?.corrected" :label="t('attendance.filter.corrected')" />
 				<StatusBadge v-if="rec && rec.early_minutes > 0" tone="amber" :label="t('attendance.detail.early_n', { n: rec.early_minutes })" />
@@ -47,49 +48,47 @@
 			</div>
 
 			<template v-if="rec?.in_at">
-				<div :class="['flex gap-3', inline ? 'flex-row' : 'flex-col']">
-					<div :class="inline ? 'flex gap-3' : 'grid grid-cols-2 gap-3'">
-						<PhotoThumb
-							v-for="p in photos"
-							:key="p.kind"
-							:src="`/api/v1/attendance/records/${rec.id}/photo/${p.kind}`"
-							:has="p.has"
-							:alt="p.caption"
-							:width="inline ? 210 : '100%'"
-							:height="inline ? 250 : 220"
-						>
-							<span class="absolute bottom-2 left-2 rounded bg-surface-base px-2 py-1 text-xs font-medium text-ink-gray-8">{{ p.caption }}</span>
-						</PhotoThumb>
+				<SideSection :title="t('ui2_attendance.photos')">
+					<div :class="['flex gap-3', inline ? 'flex-row' : 'flex-col']">
+						<div :class="inline ? 'flex gap-3' : 'grid grid-cols-2 gap-3'">
+							<PhotoThumb
+								v-for="p in photos"
+								:key="p.kind"
+								:src="`/api/v1/attendance/records/${rec.id}/photo/${p.kind}`"
+								:has="p.has"
+								:alt="p.caption"
+								:width="inline ? 210 : '100%'"
+								:height="inline ? 250 : 220"
+							>
+								<span class="absolute bottom-2 left-2 rounded bg-surface-base px-2 py-1 text-xs font-medium text-ink-gray-8">{{ p.caption }}</span>
+							</PhotoThumb>
+						</div>
+						<div v-if="map" class="relative min-w-0 flex-1">
+							<MapView :lat="map.lat" :lng="map.lng" :radius="map.radius" :height="inline ? 250 : 200" :zoom="(rec.in_distance_m ?? 0) > 250 ? 15 : 16" :pins="map.pins" />
+							<span
+								v-if="rec.in_distance_m !== null"
+								class="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded border border-outline-gray-2 bg-surface-base px-2 py-1 text-xs font-medium text-ink-gray-8"
+							>
+								<i :class="['size-[7px] rounded-sm', outside ? 'bg-surface-red-6' : 'bg-surface-green-6']"></i>
+								{{ t('attendance.detail.map_label', { distance: formatMeters(rec.in_distance_m, i18n.locale), place: map.name }) }}
+							</span>
+						</div>
 					</div>
-					<div v-if="map" class="relative min-w-0 flex-1">
-						<MapView :lat="map.lat" :lng="map.lng" :radius="map.radius" :height="inline ? 250 : 200" :zoom="(rec.in_distance_m ?? 0) > 250 ? 15 : 16" :pins="map.pins" />
-						<span
-							v-if="rec.in_distance_m !== null"
-							class="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded border border-outline-gray-2 bg-surface-base px-2 py-1 text-xs font-medium text-ink-gray-8"
-						>
-							<i :class="['size-[7px] rounded-sm', outside ? 'bg-surface-red-6' : 'bg-surface-green-6']"></i>
-							{{ t('attendance.detail.map_label', { distance: formatMeters(rec.in_distance_m, i18n.locale), place: map.name }) }}
-						</span>
-					</div>
-				</div>
-				<dl :class="['grid gap-x-4 gap-y-2.5 text-base', inline ? 'grid-cols-[150px_1fr]' : 'grid-cols-[120px_1fr]']">
-					<template v-for="row in kv" :key="row.label">
-						<dt class="text-ink-gray-5">{{ row.label }}</dt>
-						<dd class="min-w-0 break-words text-ink-gray-8">{{ row.value }}</dd>
-					</template>
-				</dl>
+				</SideSection>
+				<SideSection :title="t('ui2_attendance.details')">
+					<Fields :items="kv" />
+				</SideSection>
 			</template>
-			<p v-else class="text-p-sm text-ink-gray-5">{{ t('attendance.detail.no_record') }}</p>
+			<p v-else class="border-b border-outline-gray-1 px-5 py-4 text-p-sm text-ink-gray-5">{{ t('attendance.detail.no_record') }}</p>
 
-			<section v-if="detail?.corrections.length" class="flex flex-col gap-2">
-				<h3 class="text-base-medium text-ink-gray-8">{{ t('attendance.detail.corrections') }}</h3>
-				<ul class="divide-y divide-outline-gray-1 rounded-lg border border-outline-gray-2">
-					<li v-for="c in detail.corrections" :key="c.id" class="flex flex-col gap-0.5 px-3 py-2.5">
+			<SideSection v-if="detail?.corrections.length" :title="t('attendance.detail.corrections')">
+				<ul class="-mt-1 divide-y divide-outline-gray-1">
+					<li v-for="c in detail.corrections" :key="c.id" class="flex flex-col gap-0.5 py-2.5">
 						<span class="text-sm text-ink-gray-5">{{ t('attendance.detail.correction_by', { name: c.by_name ?? '–', date: `${formatDate(c.at.slice(0, 10))} ${formatClock(c.at, tz)}` }) }}</span>
 						<span class="text-base text-ink-gray-8">{{ c.reason || '–' }}</span>
 					</li>
 				</ul>
-			</section>
+			</SideSection>
 		</div>
 	</section>
 </template>
@@ -106,6 +105,7 @@ import { useGet } from '#lib/api/useGet.js';
 import { Avatar, Icon, MapView, StatusBadge, dayStatus, type BadgeTone } from '#lib/components/index.js';
 import { formatClock, formatDate, formatHM } from '#lib/format.js';
 import { i18n, t } from '#lib/i18n/index.js';
+import { Fields, SideSection } from '#lib/layout/index.js';
 import PhotoThumb from './PhotoThumb.vue';
 import { flagList, formatMeters } from './clock.js';
 import { planLabel } from './week.js';

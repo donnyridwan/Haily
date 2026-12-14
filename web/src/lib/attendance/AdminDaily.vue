@@ -1,72 +1,71 @@
 <!--
-  04.1 Daily recap (10.5 on phone): counters, filters, needs-attention group first, the record
-  beside a narrow list on laptop (04.2) or in a dialog on phone, correct and alfa dialogs.
+  04.1 Daily recap (10.5 on phone): list view with the counters as filter chips, needs-attention
+  group first, the record beside a narrow list on laptop (04.2) or in a dialog on phone,
+  correct and alfa dialogs.
 -->
 <template>
-	<ViewSwitch current="daily">
-		<StepNav
-			:label="current ? formatDate(current, { weekday: true }) : '…'"
-			:prev-label="t('attendance.nav.prev_day')"
-			:next-label="t('attendance.nav.next_day')"
-			:next-disabled="!!data && current >= data.today"
-			pick="date"
-			:value="current"
-			@prev="current && emit('nav', addDays(current, -1))"
-			@next="current && emit('nav', addDays(current, 1))"
-			@pick="(d) => emit('nav', d)"
-		/>
-		<LocationChip v-if="!split" :locations="locations" :value="location" @change="(v) => emit('location', v)" />
-	</ViewSwitch>
+	<PageHeader :title="t('attendance.title')" />
+	<ListPage>
+		<template #toolbar>
+			<ViewSwitch current="daily" />
+			<StepNav
+				:label="current ? formatDate(current, { weekday: true }) : '…'"
+				:prev-label="t('attendance.nav.prev_day')"
+				:next-label="t('attendance.nav.next_day')"
+				:next-disabled="!!data && current >= data.today"
+				pick="date"
+				:value="current"
+				@prev="current && emit('nav', addDays(current, -1))"
+				@next="current && emit('nav', addDays(current, 1))"
+				@pick="(d) => emit('nav', d)"
+			/>
+		</template>
+		<template #filters>
+			<LocationChip :locations="locations" :value="location" @change="(v) => emit('location', v)" />
+			<!-- Phone (Figma 10.5): no status/shift/corrected filters; the counter chips still filter. -->
+			<template v-if="data && !viewport.phone">
+				<Select v-model="filters.status" class="w-32" :aria-label="t('attendance.filter.status')" :options="statusOptions" :empty-text="t('common.no_results')">
+					<template #prefix><Icon name="circleDash" :size="14" /></template>
+				</Select>
+				<Select v-model="filters.shift" class="w-32" :aria-label="t('attendance.filter.shift')" :options="shiftOptions" :empty-text="t('common.no_results')">
+					<template #prefix><Icon name="layers" :size="14" /></template>
+				</Select>
+			</template>
+		</template>
 
-	<div v-if="error" class="p-4 md:p-5"><LoadError :code="error" @retry="reload" /></div>
-	<p v-else-if="!data || !groups" class="p-4 text-p-sm text-ink-gray-5 md:p-5">{{ t('common.loading') }}</p>
-	<template v-else>
-		<template v-if="!split">
-			<div class="grid grid-cols-4 gap-1.5 border-b border-outline-gray-2 px-4 py-3 md:grid-cols-5 md:gap-3 md:px-5 md:py-4">
+		<div v-if="error" class="p-4 md:p-5"><LoadError :code="error" @retry="reload" /></div>
+		<p v-else-if="!data || !groups" class="p-4 text-p-sm text-ink-gray-5 md:p-5">{{ t('common.loading') }}</p>
+		<template v-else>
+			<div class="flex items-center gap-1.5 overflow-x-auto border-b border-outline-gray-1 px-4 py-2 md:gap-2 md:px-5" role="group" :aria-label="t('ui2_attendance.chips')">
 				<button
 					v-for="tile in tiles"
 					:key="tile.key"
 					type="button"
-					:class="[
-						'flex flex-col gap-1 rounded-lg border bg-surface-base p-2 text-left md:gap-1.5 md:px-3 md:py-2.5',
-						filters.tile === tile.key ? 'border-outline-gray-5' : 'border-outline-gray-2 hover:bg-surface-gray-1',
-						tile.laptopOnly && 'max-md:hidden'
-					]"
+					:class="[chip(filters.tile === tile.key), tile.laptopOnly && 'max-md:hidden']"
 					:aria-pressed="filters.tile === tile.key"
 					@click="filters.tile = filters.tile === tile.key ? null : tile.key"
 				>
-					<span class="flex items-center gap-1.5 text-xs text-ink-gray-5 md:text-sm">
-						<i :class="['size-[7px] flex-none rounded-sm', tile.dot]"></i>
-						<span class="truncate max-md:hidden">{{ t(tile.label) }}</span>
-						<span class="truncate md:hidden">{{ t(tile.short) }}</span>
-					</span>
-					<span class="flex items-baseline gap-1 text-lg font-semibold text-ink-gray-8 md:text-xl">
-						{{ tile.value }}<small v-if="tile.small" class="text-xs font-normal text-ink-gray-5 max-md:hidden">{{ tile.small }}</small>
-					</span>
+					<i :class="['size-[7px] flex-none rounded-sm', tile.dot]"></i>
+					<span class="max-md:hidden">{{ t(tile.label) }}</span>
+					<span class="md:hidden">{{ t(tile.short) }}</span>
+					<span class="font-semibold tabular-nums text-ink-gray-9">{{ tile.value }}</span>
+					<span v-if="tile.small" class="text-ink-gray-5 max-md:hidden">{{ tile.small }}</span>
+				</button>
+				<span class="h-4 flex-none border-l border-outline-gray-2 max-md:hidden" aria-hidden="true"></span>
+				<button
+					type="button"
+					:class="[chip(filters.corrected), 'max-md:hidden']"
+					:aria-pressed="filters.corrected"
+					@click="filters.corrected = !filters.corrected"
+				>
+					<Icon name="edit" :size="12" />{{ t('attendance.filter.corrected') }}
 				</button>
 			</div>
 
-			<!-- Phone (Figma 10.5): no filter row; the tiles still filter. -->
-			<div class="flex flex-wrap items-center gap-2 border-b border-outline-gray-2 px-5 py-2.5 max-md:hidden">
-				<Select v-model="filters.status" class="w-44" :aria-label="t('attendance.filter.status')" :options="statusOptions" :empty-text="t('common.no_results')">
-					<template #prefix><Icon name="circleDash" :size="14" /></template>
-				</Select>
-				<Select v-model="filters.shift" class="w-44" :aria-label="t('attendance.filter.shift')" :options="shiftOptions" :empty-text="t('common.no_results')">
-					<template #prefix><Icon name="layers" :size="14" /></template>
-				</Select>
-				<Button :variant="filters.corrected ? 'subtle' : 'outline'" :aria-pressed="filters.corrected" :label="t('attendance.filter.corrected')" @click="filters.corrected = !filters.corrected">
-					<template #prefix><Icon name="edit" :size="14" /></template>
-				</Button>
-				<span class="flex-1"></span>
-				<span class="text-p-sm text-ink-gray-5">{{ t('attendance.filter.sort_hint') }}</span>
-			</div>
-		</template>
-
-		<Empty v-if="!data.rows.length" icon="users" :title="t('attendance.empty.daily')" />
-		<Empty v-else-if="!sections.length" icon="filter" :title="t('attendance.empty.filter')" />
-		<div v-else :class="split ? 'grid grid-cols-[400px_minmax(0,1fr)]' : ''">
-			<div :class="['px-4 pb-4 md:px-5', split && 'border-r border-outline-gray-2 !px-3']">
-				<List :columns="columns" class="list-gap-4">
+			<Empty v-if="!data.rows.length" icon="users" :title="t('attendance.empty.daily')" />
+			<Empty v-else-if="!sections.length" icon="filter" :title="t('attendance.empty.filter')" />
+			<div v-else :class="split && 'grid grid-cols-[400px_minmax(0,1fr)]'">
+				<List :columns="columns" :class="['list-row-px-4 md:list-row-px-5', split ? 'list-gap-3 border-r border-outline-gray-1' : 'list-gap-4']">
 					<ListHeader v-if="!viewport.phone">
 						<ListHeaderCell>{{ t('attendance.col.name') }}</ListHeaderCell>
 						<ListHeaderCell :class="wideOnly">{{ t('attendance.col.shift') }}</ListHeaderCell>
@@ -85,15 +84,11 @@
 							</button>
 						</template>
 						<template v-if="!collapsed[g.key]">
-							<ListRow
-								v-for="e in g.rows"
-								:key="e.row.employee_id"
-								:class="['min-h-14 rounded', selectedId === e.row.employee_id ? 'bg-surface-gray-3' : 'hover:bg-surface-gray-2']"
-							>
+							<ListRow v-for="e in g.rows" :key="e.row.employee_id" :class="['min-h-14', selectedId === e.row.employee_id ? 'bg-surface-gray-3' : 'hover:bg-surface-gray-2']">
 								<ListCell class="gap-2.5">
 									<button
 										type="button"
-										class="absolute inset-0 rounded"
+										class="absolute inset-0"
 										:aria-label="e.row.name"
 										:aria-current="selectedId === e.row.employee_id || undefined"
 										@click="openPanel(e)"
@@ -129,20 +124,27 @@
 						</template>
 					</ListGroup>
 				</List>
+				<RecordPanel
+					v-if="split && panel"
+					inline
+					:entry="panel"
+					:tz="tz"
+					:today="data.today"
+					:locations="locations"
+					@correct="openCorrect(panel)"
+					@alfa="(unmark) => panel && openAlfa(panel, unmark)"
+					@close="panelOpen = false"
+				/>
 			</div>
-			<RecordPanel
-				v-if="split && panel"
-				inline
-				:entry="panel"
-				:tz="tz"
-				:today="data.today"
-				:locations="locations"
-				@correct="openCorrect(panel)"
-				@alfa="(unmark) => panel && openAlfa(panel, unmark)"
-				@close="panelOpen = false"
-			/>
-		</div>
-	</template>
+		</template>
+
+		<template v-if="data" #footer>
+			<div class="flex items-center gap-3">
+				<span class="flex-1">{{ shown === data.rows.length ? t('ui2_attendance.count', { n: shown }) : t('ui2_attendance.count_filtered', { n: shown, total: data.rows.length }) }}</span>
+				<span class="max-md:hidden">{{ t('attendance.filter.sort_hint') }}</span>
+			</div>
+		</template>
+	</ListPage>
 
 	<Modal v-if="viewport.phone" v-model:open="panelOpen" size="2xl" :title="panel ? `${panel.row.name} · ${formatDate(panel.date, { weekday: true })}` : t('attendance.detail.title')">
 		<RecordPanel
@@ -168,7 +170,9 @@ import { useGet } from '#lib/api/useGet.js';
 import { Avatar, Empty, Icon, Modal, StatusBadge, dayStatus, icons, type BadgeTone, type IconName } from '#lib/components/index.js';
 import { addDays, formatClock, formatDate, formatHM } from '#lib/format.js';
 import { i18n, t } from '#lib/i18n/index.js';
+import { ListPage } from '#lib/layout/index.js';
 import LoadError from '#lib/settings/LoadError.vue';
+import PageHeader from '#lib/shell/PageHeader.vue';
 import { viewport } from '#lib/viewport.js';
 import AlfaDialog, { type AlfaTarget } from './AlfaDialog.vue';
 import CorrectDialog, { type CorrectTarget } from './CorrectDialog.vue';
@@ -211,11 +215,12 @@ watch(
 );
 
 const columns = computed(() => {
-	const narrow = ['minmax(0,1fr)', '66px', '140px'];
+	const narrow = ['minmax(0,1fr)', '48px', '120px'];
 	if (split.value) return { base: narrow, md: narrow };
 	return { base: ['minmax(0,1fr)', 'auto', '14px'], md: ['minmax(0,1fr)', '106px', '60px', '60px', '216px', '166px', '28px'] };
 });
 
+const shown = computed(() => sections.value.reduce((n, s) => n + s.rows.length, 0));
 const groups = computed(() => (data.value ? groupRows(data.value.rows, filters) : null));
 const sections = computed(() => {
 	const g = groups.value;
@@ -239,6 +244,12 @@ const tiles = computed(() => {
 		tile('flagged', 'bg-surface-gray-6', 'attendance.tile.attention', 'attendance.tile.short_flagged', s.flagged, t('attendance.tile.flagged'))
 	];
 });
+
+/** A filter chip of the summary strip; pressed chips get a stronger surface. */
+const chip = (on: boolean) => [
+	'inline-flex h-7 flex-none items-center gap-1.5 rounded-full border px-2.5 text-sm',
+	on ? 'border-outline-gray-4 bg-surface-gray-3 text-ink-gray-9' : 'border-outline-gray-2 text-ink-gray-7 hover:bg-surface-gray-1'
+];
 
 const statusOptions = computed(() => [
 	{ value: '', label: t('attendance.filter.status') },
