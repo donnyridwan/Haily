@@ -3,7 +3,7 @@ import type { BadgeTone } from '#lib/components/Badge.svelte';
 import type { IconName } from '#lib/components/icons.js';
 import { formatDate, formatHM, isoDate, addDays, formatClock } from '#lib/format.js';
 import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
-import type { Balance, Draft, Kind, RequestRow } from './types.js';
+import { PROFILE_FIELDS, type Balance, type CorrectionPayload, type Draft, type FormKind, type Kind, type ProfilePayload, type RequestRow } from './types.js';
 
 /** Minutes of overtime; an end before the start crosses midnight. */
 export function overtimeMinutes(start: number, end: number): number {
@@ -26,15 +26,15 @@ export function categoryLabel(code: string | null | undefined, name: string | nu
 type RowLike = Pick<
 	RequestRow,
 	'kind' | 'leave_type_code' | 'leave_type_name' | 'leave_category' | 'category_code' | 'category_name' | 'start_date' | 'end_date' | 'start_min' | 'end_min' | 'amount'
->;
+> & { payload?: RequestRow['payload'] };
 
 /** `sick` for sick-type permits, otherwise the kind. Drives icons and badges. */
 export function visualKind(row: Pick<RequestRow, 'kind' | 'leave_category'>): Kind | 'sick' {
 	return row.kind === 'permit' && row.leave_category === 'sick' ? 'sick' : row.kind;
 }
 
-const ICONS: Record<Kind | 'sick', IconName> = { leave: 'sun', permit: 'calendar', sick: 'heart', overtime: 'timer', reimbursement: 'receipt' };
-const TONES: Record<Kind | 'sick', BadgeTone> = { leave: 'green', permit: 'gray', sick: 'gray', overtime: 'yellow', reimbursement: 'blue' };
+const ICONS: Record<Kind | 'sick', IconName> = { leave: 'sun', permit: 'calendar', sick: 'heart', overtime: 'timer', reimbursement: 'receipt', correction: 'clock', profile: 'user' };
+const TONES: Record<Kind | 'sick', BadgeTone> = { leave: 'green', permit: 'gray', sick: 'gray', overtime: 'yellow', reimbursement: 'blue', correction: 'gray', profile: 'blue' };
 
 export const kindIcon = (row: Pick<RequestRow, 'kind' | 'leave_category'>): IconName => ICONS[visualKind(row)];
 export const kindTone = (row: Pick<RequestRow, 'kind' | 'leave_category'>): BadgeTone => TONES[visualKind(row)];
@@ -58,7 +58,38 @@ export function typeName(row: RowLike): string {
 			const s = t('requests.reimbursement_of', { category: c.toLocaleLowerCase() });
 			return s.charAt(0).toLocaleUpperCase() + s.slice(1);
 		}
+		case 'correction':
+		case 'profile':
+			return t(`request_kind.${row.kind}`);
 	}
+}
+
+/** "Masuk 07.52 · Pulang belum absen" and "Pulang 17.05" for a correction request. */
+export function correctionSummary(row: Pick<RequestRow, 'start_min' | 'end_min'> & { payload?: RequestRow['payload'] }): { recorded: string; requested: string } {
+	const p = row.payload as CorrectionPayload | null;
+	const side = (key: 'in' | 'out', min: number | null | undefined) =>
+		`${t(`requests.correction.${key}`)} ${min == null ? t('requests.correction.missing') : formatHM(min)}`;
+	const which = p?.which ?? 'out';
+	return {
+		recorded: `${side('in', p?.recorded.in_min)} · ${side('out', p?.recorded.out_min)}`,
+		requested: side(which, which === 'in' ? row.start_min : row.end_min)
+	};
+}
+
+/** Changed employee data, in form order: label, old value, new value. */
+export function profileChanges(row: { payload?: RequestRow['payload'] }): { field: string; label: string; from: string; to: string }[] {
+	const changes = (row.payload as ProfilePayload | null)?.changes ?? {};
+	return PROFILE_FIELDS.filter((f) => f in changes).map((f) => ({
+		field: f,
+		label: t(`requests.profile_field.${f}`),
+		from: changes[f]?.from || '–',
+		to: changes[f]?.to || '–'
+	}));
+}
+
+/** "a", "a & b", "a, b & c". */
+function joinAnd(items: string[]): string {
+	return items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} & ${items[items.length - 1]}`;
 }
 
 /** `22–24 Des`, `9 Des`, `30 Des – 2 Jan` (no year). */
@@ -86,6 +117,10 @@ export function requestWhen(row: RowLike): string {
 			return `${formatDate(row.start_date, { year: false })} ${timeRange(row)}`;
 		case 'reimbursement':
 			return formatRupiah(row.amount ?? 0);
+		case 'correction':
+			return formatDate(row.start_date, { weekday: true, year: false });
+		case 'profile':
+			return joinAnd(profileChanges(row).map((c) => c.label.toLocaleLowerCase()));
 		default:
 			return shortRange(row.start_date, row.end_date);
 	}
@@ -151,7 +186,7 @@ export function draftFields(d: Draft, extra: { employee_id?: number | null; with
 	};
 }
 
-export function emptyDraft(kind: Kind, today: string): Draft {
+export function emptyDraft(kind: FormKind, today: string): Draft {
 	return { kind, leave_type_id: null, start_date: today, end_date: today, start_time: '', end_time: '', amount: 0, category_id: null, reason: '', file: null };
 }
 

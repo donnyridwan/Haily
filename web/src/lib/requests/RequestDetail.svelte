@@ -7,7 +7,7 @@
 	import { formatDate, formatDuration } from '#lib/format.js';
 	import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
-	import { categoryLabel, dayTime, isImageName, longRange, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from './logic.js';
+	import { categoryLabel, correctionSummary, dayTime, isImageName, longRange, overtimeMinutes, pendingBalance, profileChanges, shortRange, signed, timeRange, typeName } from './logic.js';
 	import type { LeaveType, RequestDetail } from './types.js';
 
 	let {
@@ -45,6 +45,8 @@
 	const title = $derived.by(() => {
 		if (d.kind === 'overtime') return `${typeName(d)} · ${formatDate(d.start_date, { year: false })} ${timeRange(d)}`;
 		if (d.kind === 'reimbursement') return `${typeName(d)} · ${formatRupiah(d.amount ?? 0)}`;
+		if (d.kind === 'correction') return `${typeName(d)} · ${formatDate(d.start_date, { weekday: 'long' })}`;
+		if (d.kind === 'profile') return t('requests.profile_title', { n: profileChanges(d).length });
 		return `${typeName(d)} · ${t('requests.work_days', { n: d.days })}`;
 	});
 
@@ -72,6 +74,8 @@
 			const dates = shortRange(d.start_date, d.end_date);
 			if (d.kind === 'overtime') return t('requests.note.overtime', { name: first });
 			if (d.kind === 'reimbursement') return t('requests.note.reimbursement', { name: first });
+			if (d.kind === 'correction') return t('requests.note.correction', { name: first });
+			if (d.kind === 'profile') return t('requests.note.profile', { name: first });
 			if (deducts) return t('requests.note.leave', { name: first, dates });
 			return t('requests.note.permit', { name: first, dates, status: statusWord });
 		}
@@ -173,9 +177,24 @@
 		</div>
 	{:else}
 		<dl class="kv">
+			{#if d.kind === 'correction'}
+				{@const c = correctionSummary(d)}
+				<dt>{t('requests.correction.recorded')}</dt>
+				<dd>{c.recorded}</dd>
+				<dt>{t('requests.correction.requested')}</dt>
+				<dd>{c.requested}</dd>
+			{:else if d.kind === 'profile'}
+				{#each profileChanges(d) as c (c.field)}
+					<dt>{c.label}</dt>
+					<dd>{c.from} → {c.to}</dd>
+				{/each}
+			{:else}
 			<dt>{d.kind === 'overtime' ? t('requests.form.date') : t('requests.dates')}</dt>
 			<dd>{longRange(d.start_date, d.end_date)}</dd>
-			{#if d.kind === 'overtime'}
+			{/if}
+			{#if d.kind === 'correction' || d.kind === 'profile'}
+				<!-- facts above -->
+			{:else if d.kind === 'overtime'}
 				<dt>{t('requests.hours')}</dt>
 				<dd>{timeRange(d)} · {formatDuration(overtimeMinutes(d.start_min ?? 0, d.end_min ?? 0))}</dd>
 			{:else}
@@ -213,7 +232,7 @@
 		</dl>
 		{#if d.reason}
 			<hr />
-			<h3 class="section">{d.kind === 'overtime' ? t('requests.form.description') : t('common.reason')}</h3>
+			<h3 class="section">{d.kind === 'overtime' || d.kind === 'profile' ? t('requests.form.description') : t('common.reason')}</h3>
 			<p class="reason">{d.reason}</p>
 		{/if}
 		{#if d.over_quota && d.status === 'pending' && pb}

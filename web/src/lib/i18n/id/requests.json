@@ -53,7 +53,9 @@
 		"permit": "Setelah disetujui, {dates} tercatat {status} di rekap kehadiran. {name} mendapat pemberitahuan.",
 		"overtime": "Jam lembur yang disetujui tampil sebagai catatan di gaji, tidak dihitung otomatis. {name} mendapat pemberitahuan.",
 		"reimbursement": "Setelah disetujui, nominal ini tampil sebagai catatan di layar Gaji sampai ditandai sudah dibayar. Tidak menambah gaji otomatis. {name} mendapat pemberitahuan.",
-		"unpaid": "Nominal ini tampil sebagai catatan di layar Gaji sampai ditandai sudah dibayar. Tidak menambah gaji otomatis."
+		"unpaid": "Nominal ini tampil sebagai catatan di layar Gaji sampai ditandai sudah dibayar. Tidak menambah gaji otomatis.",
+		"correction": "Setelah disetujui, jam yang diajukan tercatat dengan tanda \"dikoreksi\" dan masuk log aktivitas. {name} mendapat pemberitahuan.",
+		"profile": "Setelah disetujui, data di profil {name} langsung berganti. Data lama tetap tercatat di log aktivitas."
 	},
 	"list": {
 		"over_quota": "Melebihi sisa cuti.",
@@ -88,7 +90,9 @@
 		"permit": "Izin",
 		"sick": "Sakit",
 		"overtime": "Lembur",
-		"reimbursement": "Reimbursement"
+		"reimbursement": "Reimbursement",
+		"correction": "Koreksi absen",
+		"profile": "Data diri"
 	},
 	"leave_type": {
 		"annual": "Cuti tahunan",
@@ -181,5 +185,34 @@
 	"cancel_approved_help": "Wajib diisi. {name} melihat alasan ini di aplikasinya. Saldo cuti kembali otomatis.",
 	"cancel_approved_submit": "Batalkan pengajuan",
 	"cancelled_toast": "Pengajuan dibatalkan.",
-	"cancelled_by": "Dibatalkan oleh {name}"
+	"cancelled_by": "Dibatalkan oleh {name}",
+	"correction": {
+		"in": "Masuk",
+		"out": "Pulang",
+		"missing": "belum absen",
+		"recorded": "Tercatat",
+		"requested": "Diajukan",
+		"shift": "Shift",
+		"title": "Ajukan koreksi absen",
+		"which": "Yang dikoreksi",
+		"which_out": "Absen pulang",
+		"which_in": "Absen masuk",
+		"time_in": "Jam masuk",
+		"time_out": "Jam pulang",
+		"proof": "Bukti",
+		"now": "Tercatat sekarang: {text}. Koreksi baru berlaku setelah disetujui Admin.",
+		"button": "Ajukan koreksi absen",
+		"hint": "Lupa absen atau jamnya salah? Ajukan koreksi. Admin memeriksa lalu jam yang benar tercatat dengan tanda \"dikoreksi\".",
+		"pending": "Koreksi untuk hari ini sedang menunggu persetujuan."
+	},
+	"profile_title": "Perubahan data diri · {n} isian",
+	"profile_field": {
+		"phone": "Nomor HP",
+		"address": "Alamat",
+		"emergency_name": "Nama kontak darurat",
+		"emergency_phone": "Nomor kontak darurat",
+		"bank_name": "Bank",
+		"bank_account": "Nomor rekening",
+		"bank_holder": "Atas nama rekening"
+	}
 }

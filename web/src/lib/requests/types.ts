@@ -1,7 +1,16 @@
 /** API shapes for requests (see server/src/routes/requests.rs). */
 
-export type Kind = 'leave' | 'permit' | 'overtime' | 'reimbursement';
-export const KINDS: Kind[] = ['leave', 'permit', 'overtime', 'reimbursement'];
+/** Kinds an employee picks in the request form. */
+export type FormKind = 'leave' | 'permit' | 'overtime' | 'reimbursement';
+export const KINDS: FormKind[] = ['leave', 'permit', 'overtime', 'reimbursement'];
+/** All kinds in the inbox: corrections and data changes start from their own screens. */
+export type Kind = FormKind | 'correction' | 'profile';
+
+/** Employee data an employee may ask to change (server: requests.rs PROFILE_FIELDS). */
+export const PROFILE_FIELDS = ['phone', 'address', 'emergency_name', 'emergency_phone', 'bank_name', 'bank_account', 'bank_holder'] as const;
+export type ProfileField = (typeof PROFILE_FIELDS)[number];
+export type CorrectionPayload = { which: 'in' | 'out'; recorded: { in_min: number | null; out_min: number | null } };
+export type ProfilePayload = { changes: Partial<Record<ProfileField, { from: string | null; to: string | null }>> };
 
 export type Balance = { quota: number; used: number; pending: number; remaining: number };
 
@@ -36,6 +45,7 @@ export type RequestRow = {
 	decision_note: string | null;
 	paid_at: string | null;
 	created_at: string;
+	payload: CorrectionPayload | ProfilePayload | null;
 };
 
 export type Planned = { kind: string; shift_id: number | null; shift_name: string | null; schedule: { start_min: number; end_min: number } | null; holiday?: string | null };
@@ -64,7 +74,7 @@ export type Preview = { days: number; over_quota: boolean; balance: Balance | nu
 
 /** What the request form holds before it is sent. */
 export type Draft = {
-	kind: Kind;
+	kind: FormKind;
 	leave_type_id: number | null;
 	start_date: string;
 	end_date: string;

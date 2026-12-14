@@ -197,6 +197,17 @@ pub fn day_status(f: &DayFacts) -> DayStatus {
     }
 }
 
+/// Employees may ask to correct attendance for the last 7 days, not today or later.
+pub fn correction_window(date: time::Date, today: time::Date) -> Result<(), &'static str> {
+    if date >= today {
+        Err("request.correction_future")
+    } else if (today - date).whole_days() > 7 {
+        Err("request.correction_too_old")
+    } else {
+        Ok(())
+    }
+}
+
 /// Parse `HH:MM` or `HH.MM` into minutes after midnight.
 pub fn parse_hm(s: &str) -> Option<i32> {
     let (h, m) = s.trim().split_once([':', '.'])?;
@@ -408,5 +419,25 @@ mod tests {
         assert_eq!(parse_hm("17.30"), Some(1050));
         assert_eq!(parse_hm("24:00"), None);
         assert_eq!(parse_hm("x"), None);
+    }
+
+    #[test]
+    fn correction_window_is_the_last_seven_days() {
+        use time::macros::date;
+        let today = date!(2026 - 12 - 14);
+        assert_eq!(correction_window(date!(2026 - 12 - 13), today), Ok(()));
+        assert_eq!(correction_window(date!(2026 - 12 - 07), today), Ok(()));
+        assert_eq!(
+            correction_window(date!(2026 - 12 - 06), today),
+            Err("request.correction_too_old")
+        );
+        assert_eq!(
+            correction_window(today, today),
+            Err("request.correction_future")
+        );
+        assert_eq!(
+            correction_window(date!(2026 - 12 - 15), today),
+            Err("request.correction_future")
+        );
     }
 }

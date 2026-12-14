@@ -53,7 +53,9 @@
 		"permit": "Once approved, {dates} is recorded as {status} in attendance. {name} gets notified.",
 		"overtime": "Approved overtime appears as a note on payroll and isn't calculated automatically. {name} gets notified.",
 		"reimbursement": "Once approved, this amount shows as a note on the Payroll screen until marked as paid. It isn't added to pay automatically. {name} gets notified.",
-		"unpaid": "This amount shows as a note on the Payroll screen until marked as paid. It isn't added to pay automatically."
+		"unpaid": "This amount shows as a note on the Payroll screen until marked as paid. It isn't added to pay automatically.",
+		"correction": "Once approved, the requested time is recorded as corrected and logged. {name} is notified.",
+		"profile": "Once approved, {name}'s profile changes right away. The old values stay in the activity log."
 	},
 	"list": {
 		"over_quota": "Exceeds leave balance.",
@@ -88,7 +90,9 @@
 		"permit": "Personal leave",
 		"sick": "Sick",
 		"overtime": "Overtime",
-		"reimbursement": "Reimbursement"
+		"reimbursement": "Reimbursement",
+		"correction": "Correction",
+		"profile": "Personal data"
 	},
 	"leave_type": {
 		"annual": "Annual leave",
@@ -181,5 +185,34 @@
 	"cancel_approved_help": "Required. {name} sees this reason in the app. Leave balance is restored automatically.",
 	"cancel_approved_submit": "Cancel request",
 	"cancelled_toast": "Request cancelled.",
-	"cancelled_by": "Cancelled by {name}"
+	"cancelled_by": "Cancelled by {name}",
+	"correction": {
+		"in": "In",
+		"out": "Out",
+		"missing": "not recorded",
+		"recorded": "Recorded",
+		"requested": "Requested",
+		"shift": "Shift",
+		"title": "Request attendance correction",
+		"which": "What to correct",
+		"which_out": "Clock-out",
+		"which_in": "Clock-in",
+		"time_in": "Clock-in time",
+		"time_out": "Clock-out time",
+		"proof": "Proof",
+		"now": "Recorded now: {text}. The correction applies once an admin approves it.",
+		"button": "Request a correction",
+		"hint": "Forgot to clock in or out, or the time is wrong? Request a correction. Once an admin approves, the right time is recorded and marked \"corrected\".",
+		"pending": "A correction for this day is waiting for approval."
+	},
+	"profile_title": "Personal data change · {n} fields",
+	"profile_field": {
+		"phone": "Phone number",
+		"address": "Address",
+		"emergency_name": "Emergency contact name",
+		"emergency_phone": "Emergency contact phone",
+		"bank_name": "Bank",
+		"bank_account": "Account number",
+		"bank_holder": "Account holder"
+	}
 }

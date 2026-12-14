@@ -173,7 +173,11 @@
 			"same_time": "The end time must be after the start time.",
 			"too_long": "The date range is too long.",
 			"not_approved": "Only approved requests can be cancelled.",
-			"paid": "This reimbursement is already paid. Mark it unpaid first."
+			"paid": "This reimbursement is already paid. Mark it unpaid first.",
+			"correction_future": "Corrections are only for days that have passed.",
+			"correction_too_old": "Corrections can only be requested for the last 7 days. Ask an admin.",
+			"field_not_allowed": "Only an admin can change this.",
+			"no_changes": "Nothing has changed yet."
 		},
 		"setup": {
 			"already_done": "Setup is already done. Please sign in.",
@@ -343,7 +347,9 @@
 		"leave": "Leave",
 		"permit": "Time off/sick",
 		"overtime": "Overtime",
-		"reimbursement": "Reimbursement"
+		"reimbursement": "Reimbursement",
+		"correction": "Attendance correction",
+		"profile": "Data change"
 	},
 	"flag": {
 		"outside": "outside the location",

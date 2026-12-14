@@ -13,7 +13,9 @@ import {
 	requestTitle,
 	shortRange,
 	signed,
-	visualKind
+	visualKind,
+	correctionSummary,
+	profileChanges
 } from './logic.js';
 import type { RequestRow } from './types.js';
 
@@ -105,5 +107,47 @@ describe('draft', () => {
 		const r = { ...emptyDraft('reimbursement', '2026-12-09'), category_id: 1, amount: 5000 };
 		expect(draftComplete(r)).toBe(true);
 		expect(draftComplete(r, { receiptRequired: true })).toBe(false);
+	});
+});
+
+describe('correction and data-change requests', () => {
+	const base = {
+		kind: 'correction',
+		leave_type_code: null,
+		leave_type_name: null,
+		leave_category: null,
+		category_code: null,
+		category_name: null,
+		start_date: '2026-12-11',
+		end_date: '2026-12-11',
+		start_min: 472,
+		end_min: 1025,
+		amount: null,
+		payload: { which: 'out', recorded: { in_min: 472, out_min: null } }
+	} as unknown as RequestRow;
+
+	it('titles a correction by its day', () => {
+		expect(requestTitle(base)).toBe('Koreksi absen · Jum, 11 Des');
+	});
+
+	it('shows recorded and requested times', () => {
+		expect(correctionSummary(base)).toEqual({ recorded: 'Masuk 07.52 · Pulang belum absen', requested: 'Pulang 17.05' });
+		expect(correctionSummary({ ...base, start_min: 480, payload: { which: 'in', recorded: { in_min: 520, out_min: 1020 } } })).toEqual({
+			recorded: 'Masuk 08.40 · Pulang 17.00',
+			requested: 'Masuk 08.00'
+		});
+	});
+
+	it('lists profile changes with field names', () => {
+		const row = {
+			...base,
+			kind: 'profile',
+			payload: { changes: { bank_account: { from: '2231', to: '7745' }, address: { from: null, to: 'Jl. Kenanga 4' } } }
+		} as unknown as RequestRow;
+		expect(profileChanges(row)).toEqual([
+			{ field: 'address', label: 'Alamat', from: '–', to: 'Jl. Kenanga 4' },
+			{ field: 'bank_account', label: 'Nomor rekening', from: '2231', to: '7745' }
+		]);
+		expect(requestTitle(row)).toBe('Perubahan data · alamat & nomor rekening');
 	});
 });

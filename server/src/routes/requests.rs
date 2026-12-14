@@ -168,13 +168,15 @@ pub struct RequestRow {
     pub decision_note: Option<String>,
     pub paid_at: Option<String>,
     pub created_at: String,
+    /// Correction details or profile changes (JSON).
+    pub payload: Option<sqlx::types::Json<Value>>,
 }
 
 const ROW_SELECT: &str = "SELECT r.id, r.employee_id, u.name AS employee_name, e.position, e.photo_path IS NOT NULL AS has_photo,
     r.kind, r.status, r.leave_type_id, t.code AS leave_type_code, t.name AS leave_type_name, t.category AS leave_category,
     r.start_date, r.end_date, r.days, r.start_min, r.end_min, r.amount, r.category_id,
     c.code AS category_code, c.name AS category_name, r.reason, r.attachment_name, r.over_quota, r.on_behalf,
-    d.name AS decided_by_name, r.decided_at, r.decision_note, r.paid_at, r.created_at
+    d.name AS decided_by_name, r.decided_at, r.decision_note, r.paid_at, r.created_at, r.payload
     FROM requests r JOIN employees e ON e.id = r.employee_id JOIN users u ON u.id = e.user_id
     LEFT JOIN leave_types t ON t.id = r.leave_type_id
     LEFT JOIN reimbursement_categories c ON c.id = r.category_id
@@ -317,6 +319,7 @@ struct NewRequest {
     days: i64,
     over_quota: bool,
     balance: Option<Balance>,
+    payload: Option<Value>,
 }
 
 fn field<'a>(form: &'a files::Form, k: &str) -> Option<&'a str> {
@@ -362,6 +365,7 @@ async fn validate(
         days: 0,
         over_quota: false,
         balance: None,
+        payload: None,
     };
     match kind.as_str() {
         "leave" | "permit" => {
@@ -487,8 +491,8 @@ async fn insert(
     Ok(sqlx::query_scalar(
         "INSERT INTO requests (employee_id, kind, status, leave_type_id, start_date, end_date, days, start_min, end_min,
             amount, category_id, reason, attachment_path, attachment_name, over_quota, created_by, on_behalf,
-            decided_by, decided_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+            decided_by, decided_at, created_at, updated_at, payload)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
     )
     .bind(employee_id)
     .bind(&r.kind)
@@ -511,8 +515,78 @@ async fn insert(
     .bind(on_behalf.then(|| now.clone()))
     .bind(&now)
     .bind(&now)
+    .bind(r.payload.as_ref().map(Value::to_string))
     .fetch_one(&state.db)
     .await?)
+}
+
+/// Employee asks to fix one side of a past day's attendance (v1.1).
+async fn validate_correction(
+    state: &AppState,
+    employee_id: i64,
+    form: &files::Form,
+) -> ApiResult<NewRequest> {
+    let biz = business(&state.db).await?;
+    let today = local_date(state.clock.now(), &biz.timezone);
+    let date = parse_date(field(form, "work_date").ok_or(ApiError::required("work_date"))?)
+        .ok_or(ApiError::invalid("work_date"))?;
+    crate::rules::attendance::correction_window(date, today)
+        .map_err(|code| ApiError::validation("work_date", code))?;
+    let which = field(form, "which").unwrap_or_default();
+    if !matches!(which, "in" | "out") {
+        return Err(ApiError::invalid("which"));
+    }
+    let minute = parse_hm(field(form, "time").ok_or(ApiError::required("time"))?)
+        .ok_or(ApiError::invalid("time"))?;
+    let reason = required_text(form.text("reason").unwrap_or_default(), "reason", 1000)?;
+    let recorded: Option<(Option<String>, Option<String>)> = sqlx::query_as(
+        "SELECT in_at, out_at FROM attendance WHERE employee_id = ? AND work_date = ?",
+    )
+    .bind(employee_id)
+    .bind(fmt_date(date))
+    .fetch_optional(&state.db)
+    .await?;
+    let minutes = |ts: Option<String>| {
+        ts.as_deref()
+            .and_then(crate::timeutil::parse_ts)
+            .map(|t| crate::timeutil::local_minutes(t, &biz.timezone))
+    };
+    let (rec_in, rec_out) = recorded.map_or((None, None), |(i, o)| (minutes(i), minutes(o)));
+    let (in_min, out_min) = if which == "in" {
+        (Some(minute), rec_out)
+    } else {
+        (rec_in, Some(minute))
+    };
+    if in_min.is_none() {
+        return Err(ApiError::validation("which", "attendance.out_without_in"));
+    }
+    let pending: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM requests WHERE employee_id = ? AND kind = 'correction' AND status = 'pending' AND start_date = ?",
+    )
+    .bind(employee_id)
+    .bind(fmt_date(date))
+    .fetch_one(&state.db)
+    .await?;
+    if pending > 0 {
+        return Err(ApiError::validation("work_date", "request.overlap"));
+    }
+    Ok(NewRequest {
+        kind: "correction".into(),
+        leave_type_id: None,
+        start: date,
+        end: date,
+        start_min: in_min.map(i64::from),
+        end_min: out_min.map(i64::from),
+        amount: None,
+        category_id: None,
+        reason,
+        days: 0,
+        over_quota: false,
+        balance: None,
+        payload: Some(
+            json!({ "which": which, "recorded": { "in_min": rec_in, "out_min": rec_out } }),
+        ),
+    })
 }
 
 async fn create_mine(
@@ -521,7 +595,10 @@ async fn create_mine(
     mp: Multipart,
 ) -> ApiResult<Json<Value>> {
     let mut form = files::read_form(mp, files::MAX_DOCUMENT).await?;
-    let r = validate(&state.db, emp.employee_id, &form, None).await?;
+    let r = match field(&form, "kind") {
+        Some("correction") => validate_correction(&state, emp.employee_id, &form).await?,
+        _ => validate(&state.db, emp.employee_id, &form, None).await?,
+    };
     let att = store_attachment(&state, &mut form).await?;
     let id = insert(&state, emp.employee_id, &r, att, emp.user.id, false).await?;
     let now = state.clock.now();
@@ -638,7 +715,29 @@ async fn decide(
         .await?;
     let now = state.clock.now();
     let status = if approve { "approved" } else { "rejected" };
+    // Read what an approval changes before the transaction starts.
+    let correction = if approve && row.kind == "correction" {
+        let biz = business(&state.db).await?;
+        let date = parse_date(&row.start_date).ok_or_else(ApiError::internal)?;
+        let m = |v: Option<i64>| v.map(|v| v as i32);
+        Some(
+            crate::routes::attendance::prepare_correction(
+                &state.db,
+                &biz,
+                row.employee_id,
+                date,
+                m(row.start_min),
+                m(row.end_min),
+            )
+            .await?,
+        )
+    } else {
+        None
+    };
     let mut tx = state.db.begin().await?;
+    if let Some(c) = &correction {
+        crate::routes::attendance::write_correction(&mut tx, c, admin.id, &row.reason, now).await?;
+    }
     sqlx::query("UPDATE requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
         .bind(status)
         .bind(admin.id)

@@ -6,7 +6,7 @@
 	import { formatDate, formatDuration, formatRange } from '#lib/format.js';
 	import { formatRupiah, t, tError } from '#lib/i18n/index.svelte.js';
 	import Sheet from '#lib/requests/Sheet.svelte';
-	import { categoryLabel, dayTime, kindLabel, overtimeMinutes, pendingBalance, shortRange, signed, timeRange, typeName } from '#lib/requests/logic.js';
+	import { categoryLabel, correctionSummary, dayTime, kindLabel, overtimeMinutes, pendingBalance, profileChanges, requestWhen, shortRange, signed, timeRange, typeName } from '#lib/requests/logic.js';
 	import type { LeaveType, RequestDetail } from '#lib/requests/types.js';
 	import { session } from '#lib/session.svelte.js';
 	import PageHeader from '#lib/shell/PageHeader.svelte';
@@ -51,7 +51,12 @@
 		}
 	}
 
-	const againHref = $derived(d ? `/me/requests/new?kind=${d.kind}&from=${d.id}` : '/me/requests/new');
+	const againHref = $derived.by(() => {
+		if (!d) return '/me/requests/new';
+		if (d.kind === 'correction') return `/me/attendance/${d.start_date}/correct`;
+		if (d.kind === 'profile') return '/me/profile/edit';
+		return `/me/requests/new?kind=${d.kind}&from=${d.id}`;
+	});
 </script>
 
 <PageHeader title={d ? typeName(d) : t('nav.requests')} back="/me/requests" bell={false} />
@@ -82,7 +87,20 @@
 		{/if}
 
 		<dl class="card kv detail">
-			{#if d.kind === 'reimbursement'}
+			{#if d.kind === 'correction'}
+				{@const c = correctionSummary(d)}
+				<dt>{t('requests.form.date')}</dt>
+				<dd>{formatDate(d.start_date, { weekday: true })}</dd>
+				<dt>{t('requests.correction.recorded')}</dt>
+				<dd>{c.recorded}</dd>
+				<dt>{t('requests.correction.requested')}</dt>
+				<dd>{c.requested}</dd>
+			{:else if d.kind === 'profile'}
+				{#each profileChanges(d) as c (c.field)}
+					<dt>{c.label}</dt>
+					<dd>{c.to}</dd>
+				{/each}
+			{:else if d.kind === 'reimbursement'}
 				<dt>{t('requests.form.category')}</dt>
 				<dd>{categoryLabel(d.category_code, d.category_name)}</dd>
 				<dt>{t('requests.form.date')}</dt>
@@ -163,7 +181,7 @@
 {#if d}
 	<Sheet bind:open={confirmOpen} title={t('requests.my.cancel_title', { kind: kindLabel(d).toLocaleLowerCase() })}>
 		<p class="body">
-			{t('requests.my.cancel_text', { what: d.kind === 'reimbursement' ? `${typeName(d)} ${formatRupiah(d.amount ?? 0)}` : `${typeName(d)} ${shortRange(d.start_date, d.end_date)}` })}
+			{t('requests.my.cancel_text', { what: d.kind === 'reimbursement' ? `${typeName(d)} ${formatRupiah(d.amount ?? 0)}` : `${typeName(d)} ${d.kind === 'correction' || d.kind === 'profile' ? requestWhen(d) : shortRange(d.start_date, d.end_date)}` })}
 		</p>
 		<Button size="lg" full disabled={busy} onclick={cancel}>{t('requests.my.cancel_yes')}</Button>
 		<Button variant="secondary" size="lg" full onclick={() => (confirmOpen = false)}>{t('requests.my.cancel_no')}</Button>

@@ -9,7 +9,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sqlx::SqlitePool;
+use sqlx::{SqliteConnection, SqlitePool};
 use time::{Date, Duration, OffsetDateTime};
 
 use crate::AppState;
@@ -25,7 +25,7 @@ use crate::rules::attendance::{
     self as rules, DAY, DayChoice, DayFacts, DayStatus, Fix, Place, Schedule, parse_hm,
 };
 use crate::timeutil::{
-    at_local, fmt_date, fmt_ts, local_date, local_minutes, month_bounds, parse_date,
+    at_local, fmt_date, fmt_ts, local_date, local_minutes, month_bounds, parse_date, parse_ts,
 };
 
 pub fn router() -> Router<AppState> {
@@ -993,6 +993,141 @@ fn snapshot(r: Option<&Record>) -> Value {
     })
 }
 
+/// A correction ready to be written: computed outside the transaction.
+pub struct Correction {
+    employee_id: i64,
+    user_id: i64,
+    date: Date,
+    plan: Planned,
+    before: Option<Record>,
+    in_at: Option<String>,
+    out_at: Option<String>,
+    late: i32,
+    early: i32,
+}
+
+/// Work out a correction of one day to `in_min` / `out_min` (local minutes).
+/// A side whose minute equals the recorded one keeps its exact timestamp.
+pub async fn prepare_correction(
+    db: &SqlitePool,
+    biz: &Business,
+    employee_id: i64,
+    date: Date,
+    in_min: Option<i32>,
+    out_min: Option<i32>,
+) -> ApiResult<Correction> {
+    if out_min.is_some() && in_min.is_none() {
+        return Err(ApiError::validation("in_time", "attendance.out_without_in"));
+    }
+    let user_id: i64 = sqlx::query_scalar("SELECT user_id FROM employees WHERE id = ?")
+        .bind(employee_id)
+        .fetch_optional(db)
+        .await?
+        .ok_or(ApiError::invalid("employee_id"))?;
+    let planner = Planner::load(db, date, date).await?;
+    let plan = planner.day(employee_id, date);
+    let mut recs = records_between(db, date, date, Some(employee_id)).await?;
+    let before = recs.remove(&(employee_id, date));
+    let tz = &biz.timezone;
+    let recorded = |ts: &Option<String>| {
+        ts.as_deref()
+            .and_then(parse_ts)
+            .map(|t| (local_minutes(t, tz), ts.clone()))
+    };
+    let (rec_in, rec_out) = before
+        .as_ref()
+        .map_or((None, None), |r| (recorded(&r.in_at), recorded(&r.out_at)));
+    // Out before in means the next day (overnight).
+    let out_rel = match (in_min, out_min) {
+        (Some(i), Some(o)) if o <= i => Some(o + DAY),
+        (_, o) => o,
+    };
+    let in_at = match (in_min, rec_in) {
+        (Some(m), Some((r, ts))) if m == r => ts,
+        (m, _) => m.map(|m| fmt_ts(at_local(date, m, tz))),
+    };
+    let out_at = match (out_min, rec_out) {
+        (Some(m), Some((r, ts))) if m == r => ts,
+        _ => out_rel.map(|m| fmt_ts(at_local(date, m, tz))),
+    };
+    let late = match (plan.schedule, in_min) {
+        (Some(s), Some(i)) => rules::late_minutes(s, i, biz.grace_minutes as i32),
+        _ => 0,
+    };
+    let early = match (plan.schedule, out_rel) {
+        (Some(s), Some(o)) => rules::early_minutes(s, o),
+        _ => 0,
+    };
+    Ok(Correction {
+        employee_id,
+        user_id,
+        date,
+        plan,
+        before,
+        in_at,
+        out_at,
+        late,
+        early,
+    })
+}
+
+/// Write a prepared correction with its history row, activity log and notification.
+pub async fn write_correction(
+    tx: &mut SqliteConnection,
+    c: &Correction,
+    by_user: i64,
+    reason: &str,
+    now: OffsetDateTime,
+) -> ApiResult<i64> {
+    let now_s = fmt_ts(now);
+    let id: i64 = sqlx::query_scalar(
+        "INSERT INTO attendance (employee_id, work_date, shift_id, sched_start_min, sched_end_min, in_at, out_at,
+            late_minutes, early_minutes, corrected, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+         ON CONFLICT (employee_id, work_date) DO UPDATE SET
+            shift_id = excluded.shift_id, sched_start_min = excluded.sched_start_min, sched_end_min = excluded.sched_end_min,
+            in_at = excluded.in_at, out_at = excluded.out_at, late_minutes = excluded.late_minutes,
+            early_minutes = excluded.early_minutes, unexcused = 0, corrected = 1, updated_at = excluded.updated_at
+         RETURNING id",
+    )
+    .bind(c.employee_id)
+    .bind(fmt_date(c.date))
+    .bind(c.plan.shift_id)
+    .bind(c.plan.schedule.map(|s| s.start_min))
+    .bind(c.plan.schedule.map(|s| s.end_min))
+    .bind(&c.in_at)
+    .bind(&c.out_at)
+    .bind(c.late)
+    .bind(c.early)
+    .bind(&now_s)
+    .bind(&now_s)
+    .fetch_one(&mut *tx)
+    .await?;
+    let before = snapshot(c.before.as_ref());
+    let after = json!({ "in_at": c.in_at, "out_at": c.out_at, "late_minutes": c.late, "early_minutes": c.early, "unexcused": false });
+    sqlx::query("INSERT INTO attendance_corrections (attendance_id, by_user, reason, before, after, at) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id)
+        .bind(by_user)
+        .bind(reason)
+        .bind(before.to_string())
+        .bind(after.to_string())
+        .bind(&now_s)
+        .execute(&mut *tx)
+        .await?;
+    activity::log(&mut *tx, now, Some(by_user), "attendance.corrected", Some(("employee", c.employee_id)),
+        json!({ "work_date": fmt_date(c.date), "reason": reason, "before": before, "after": after })).await?;
+    activity::notify(
+        &mut *tx,
+        now,
+        c.user_id,
+        "attendance_corrected",
+        json!({ "date": fmt_date(c.date) }),
+        Some("/me/attendance"),
+    )
+    .await?;
+    Ok(id)
+}
+
 async fn correct(
     State(state): State<AppState>,
     AdminUser(admin): AdminUser,
@@ -1005,11 +1140,6 @@ async fn correct(
     if date > local_date(now, &biz.timezone) {
         return Err(ApiError::validation("work_date", "attendance.future_date"));
     }
-    let user_id: i64 = sqlx::query_scalar("SELECT user_id FROM employees WHERE id = ?")
-        .bind(b.employee_id)
-        .fetch_optional(&state.db)
-        .await?
-        .ok_or(ApiError::invalid("employee_id"))?;
     let parse = |v: &Option<String>, field: &'static str| -> ApiResult<Option<i32>> {
         match v.as_deref().map(str::trim) {
             None | Some("") => Ok(None),
@@ -1018,74 +1148,9 @@ async fn correct(
     };
     let in_min = parse(&b.in_time, "in_time")?;
     let out_min = parse(&b.out_time, "out_time")?;
-    if out_min.is_some() && in_min.is_none() {
-        return Err(ApiError::validation("in_time", "attendance.out_without_in"));
-    }
-    let planner = Planner::load(&state.db, date, date).await?;
-    let plan = planner.day(b.employee_id, date);
-    let recs = records_between(&state.db, date, date, Some(b.employee_id)).await?;
-    let before = recs.get(&(b.employee_id, date));
-    // Out before in means the next day (overnight).
-    let out_rel = match (in_min, out_min) {
-        (Some(i), Some(o)) if o <= i => Some(o + DAY),
-        (_, o) => o,
-    };
-    let in_at = in_min.map(|m| fmt_ts(at_local(date, m, &biz.timezone)));
-    let out_at = out_rel.map(|m| fmt_ts(at_local(date, m, &biz.timezone)));
-    let late = match (plan.schedule, in_min) {
-        (Some(s), Some(i)) => rules::late_minutes(s, i, biz.grace_minutes as i32),
-        _ => 0,
-    };
-    let early = match (plan.schedule, out_rel) {
-        (Some(s), Some(o)) => rules::early_minutes(s, o),
-        _ => 0,
-    };
-    let now_s = fmt_ts(now);
+    let c = prepare_correction(&state.db, &biz, b.employee_id, date, in_min, out_min).await?;
     let mut tx = state.db.begin().await?;
-    let id: i64 = sqlx::query_scalar(
-        "INSERT INTO attendance (employee_id, work_date, shift_id, sched_start_min, sched_end_min, in_at, out_at,
-            late_minutes, early_minutes, corrected, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-         ON CONFLICT (employee_id, work_date) DO UPDATE SET
-            shift_id = excluded.shift_id, sched_start_min = excluded.sched_start_min, sched_end_min = excluded.sched_end_min,
-            in_at = excluded.in_at, out_at = excluded.out_at, late_minutes = excluded.late_minutes,
-            early_minutes = excluded.early_minutes, unexcused = 0, corrected = 1, updated_at = excluded.updated_at
-         RETURNING id",
-    )
-    .bind(b.employee_id)
-    .bind(fmt_date(date))
-    .bind(plan.shift_id)
-    .bind(plan.schedule.map(|s| s.start_min))
-    .bind(plan.schedule.map(|s| s.end_min))
-    .bind(&in_at)
-    .bind(&out_at)
-    .bind(late)
-    .bind(early)
-    .bind(&now_s)
-    .bind(&now_s)
-    .fetch_one(&mut *tx)
-    .await?;
-    let after = json!({ "in_at": in_at, "out_at": out_at, "late_minutes": late, "early_minutes": early, "unexcused": false });
-    sqlx::query("INSERT INTO attendance_corrections (attendance_id, by_user, reason, before, after, at) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(id)
-        .bind(admin.id)
-        .bind(&reason)
-        .bind(snapshot(before).to_string())
-        .bind(after.to_string())
-        .bind(&now_s)
-        .execute(&mut *tx)
-        .await?;
-    activity::log(&mut tx, now, Some(admin.id), "attendance.corrected", Some(("employee", b.employee_id)),
-        json!({ "work_date": fmt_date(date), "reason": reason, "before": snapshot(before), "after": after })).await?;
-    activity::notify(
-        &mut tx,
-        now,
-        user_id,
-        "attendance_corrected",
-        json!({ "date": fmt_date(date) }),
-        Some("/me/attendance"),
-    )
-    .await?;
+    let id = write_correction(&mut tx, &c, admin.id, &reason, now).await?;
     tx.commit().await?;
     Ok(Json(json!({ "id": id })))
 }

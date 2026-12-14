@@ -467,3 +467,186 @@ async fn leave_skips_holidays() {
     );
     assert_eq!(r.json()["days"], 3);
 }
+
+/// Sari clocks in at 07:52 on Fri 11 Dec 2026 and never clocks out.
+async fn forgot_clock_out(app: &TestApp) -> (Auth, i64, Auth) {
+    let (admin, loc) = app.setup_with_location().await;
+    let (emp_id, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    app.clock
+        .set(common::START + time::Duration::days(4) - time::Duration::minutes(8));
+    let photo = png();
+    let r = app
+        .upload(
+            &sari,
+            "/me/clock",
+            &[
+                ("action", "in"),
+                ("lat", "-6.2"),
+                ("lng", "106.8"),
+                ("accuracy", "12"),
+            ],
+            Some(("selfie.jpg", &photo)),
+        )
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    // Monday 14 Dec, 09:00 WIB.
+    app.clock
+        .set(common::START + time::Duration::days(7) + time::Duration::hours(1));
+    (admin, emp_id, sari)
+}
+
+async fn correction(
+    app: &TestApp,
+    auth: &Auth,
+    date: &str,
+    which: &str,
+    time: &str,
+) -> common::Res {
+    app.upload(
+        auth,
+        "/me/requests",
+        &[
+            ("kind", "correction"),
+            ("work_date", date),
+            ("which", which),
+            ("time", time),
+            ("reason", "HP mati sejak jam 4 sore"),
+        ],
+        None,
+    )
+    .await
+}
+
+async fn record_of(app: &TestApp, admin: &Auth, emp_id: i64, date: &str) -> serde_json::Value {
+    let daily = app
+        .get(admin, &format!("/attendance/daily?date={date}"))
+        .await
+        .json();
+    daily["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["employee_id"] == emp_id)
+        .unwrap()["record"]
+        .clone()
+}
+
+#[tokio::test]
+async fn correction_request_applies_on_approval() {
+    let app = TestApp::new().await;
+    let (admin, emp_id, sari) = forgot_clock_out(&app).await;
+    let r = correction(&app, &sari, "2026-12-11", "out", "17:05").await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    let id = r.json()["id"].as_i64().unwrap();
+    assert_eq!(
+        correction(&app, &sari, "2026-12-11", "out", "17:10")
+            .await
+            .code(),
+        "request.overlap"
+    );
+
+    let inbox = app.get(&admin, "/requests?status=pending").await.json();
+    assert_eq!(inbox["pending"]["correction"], 1);
+    let d = app.get(&admin, &format!("/requests/{id}")).await.json();
+    assert_eq!(d["kind"], "correction");
+    assert_eq!(d["payload"]["which"], "out");
+    assert_eq!(d["payload"]["recorded"]["in_min"], 472);
+    assert_eq!(d["end_min"], 1025);
+
+    let r = app
+        .post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    let rec = record_of(&app, &admin, emp_id, "2026-12-11").await;
+    assert_eq!(rec["out_at"], "2026-12-11T10:05:00Z");
+    assert_eq!(rec["corrected"], true);
+    assert_eq!(rec["has_in_photo"], true, "the clock-in selfie is kept");
+}
+
+#[tokio::test]
+async fn correction_keeps_other_side() {
+    let app = TestApp::new().await;
+    let (admin, emp_id, sari) = forgot_clock_out(&app).await;
+    let before = record_of(&app, &admin, emp_id, "2026-12-11").await;
+    let id = correction(&app, &sari, "2026-12-11", "out", "17:00")
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    let after = record_of(&app, &admin, emp_id, "2026-12-11").await;
+    assert_eq!(
+        after["in_at"], before["in_at"],
+        "clock-in time is unchanged to the second"
+    );
+    assert_eq!(after["in_lat"], before["in_lat"]);
+    assert_eq!(after["late_minutes"], 0);
+}
+
+#[tokio::test]
+async fn correction_rejected_changes_nothing() {
+    let app = TestApp::new().await;
+    let (admin, emp_id, sari) = forgot_clock_out(&app).await;
+    let id = correction(&app, &sari, "2026-12-11", "out", "17:05")
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    let r = app
+        .post(
+            &admin,
+            &format!("/requests/{id}/reject"),
+            json!({ "note": "Tidak ada bukti" }),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    let rec = record_of(&app, &admin, emp_id, "2026-12-11").await;
+    assert_eq!(rec["out_at"], serde_json::Value::Null);
+    assert_eq!(rec["corrected"], false);
+}
+
+#[tokio::test]
+async fn correction_window_and_fields_are_checked() {
+    let app = TestApp::new().await;
+    let (_, _, sari) = forgot_clock_out(&app).await;
+    assert_eq!(
+        correction(&app, &sari, "2026-12-14", "out", "17:00")
+            .await
+            .code(),
+        "request.correction_future"
+    );
+    assert_eq!(
+        correction(&app, &sari, "2026-12-06", "in", "08:00")
+            .await
+            .code(),
+        "request.correction_too_old"
+    );
+    assert_eq!(
+        correction(&app, &sari, "2026-12-10", "out", "17:00")
+            .await
+            .code(),
+        "attendance.out_without_in"
+    );
+    assert_eq!(
+        correction(&app, &sari, "2026-12-11", "both", "17:00")
+            .await
+            .code(),
+        "validation.invalid"
+    );
+}

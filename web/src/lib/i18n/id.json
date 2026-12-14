@@ -173,7 +173,11 @@
 			"same_time": "Jam selesai harus setelah jam mulai.",
 			"too_long": "Rentang tanggal terlalu panjang.",
 			"not_approved": "Hanya pengajuan yang sudah disetujui yang bisa dibatalkan.",
-			"paid": "Reimbursement ini sudah dibayar. Tandai belum dibayar dulu."
+			"paid": "Reimbursement ini sudah dibayar. Tandai belum dibayar dulu.",
+			"correction_future": "Koreksi hanya untuk hari yang sudah lewat.",
+			"correction_too_old": "Koreksi hanya bisa diajukan untuk 7 hari terakhir. Hubungi Admin.",
+			"field_not_allowed": "Data ini hanya bisa diubah Admin.",
+			"no_changes": "Belum ada data yang diubah."
 		},
 		"setup": {
 			"already_done": "Setup sudah selesai. Silakan masuk.",
@@ -343,7 +347,9 @@
 		"leave": "Cuti",
 		"permit": "Izin/sakit",
 		"overtime": "Lembur",
-		"reimbursement": "Reimbursement"
+		"reimbursement": "Reimbursement",
+		"correction": "Koreksi absen",
+		"profile": "Perubahan data"
 	},
 	"flag": {
 		"outside": "di luar lokasi",

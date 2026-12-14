@@ -13,12 +13,12 @@
 	import RequestFields from '#lib/requests/RequestFields.svelte';
 	import TypePicker from '#lib/requests/TypePicker.svelte';
 	import { draftComplete, draftFields, emptyDraft, formBalance } from '#lib/requests/logic.js';
-	import { KINDS, type Balance, type Category, type Draft, type Kind, type LeaveType, type Preview, type RequestRow } from '#lib/requests/types.js';
+	import { KINDS, type Balance, type Category, type Draft, type FormKind, type LeaveType, type Preview, type RequestRow } from '#lib/requests/types.js';
 	import { session } from '#lib/session.svelte.js';
 	import PageHeader from '#lib/shell/PageHeader.svelte';
 
 	const kindParam = $derived(page.url.searchParams.get('kind'));
-	const kind = $derived<Kind | null>(KINDS.includes(kindParam as Kind) ? (kindParam as Kind) : null);
+	const kind = $derived<FormKind | null>(KINDS.includes(kindParam as FormKind) ? (kindParam as FormKind) : null);
 	const fromId = $derived(Number(page.url.searchParams.get('from')) || null);
 
 	let leaveTypes = $state<LeaveType[]>([]);

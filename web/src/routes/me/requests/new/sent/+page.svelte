@@ -5,7 +5,7 @@
 	import { Badge, Button, Icon, requestTone } from '#lib/components/index.js';
 	import { t } from '#lib/i18n/index.svelte.js';
 	import { formatDuration } from '#lib/format.js';
-	import { overtimeMinutes, pendingBalance, requestTitle, signed } from '#lib/requests/logic.js';
+	import { correctionSummary, overtimeMinutes, pendingBalance, requestTitle, signed } from '#lib/requests/logic.js';
 	import type { LeaveType, RequestDetail } from '#lib/requests/types.js';
 
 	const id = $derived(Number(page.url.searchParams.get('id')) || null);
@@ -26,6 +26,8 @@
 		if (!d) return '';
 		if (d.kind === 'overtime') return t('requests.form.overtime_hours', { d: formatDuration(overtimeMinutes(d.start_min ?? 0, d.end_min ?? 0)) });
 		if (d.kind === 'reimbursement') return d.reason;
+		if (d.kind === 'correction') return correctionSummary(d).requested;
+		if (d.kind === 'profile') return d.reason;
 		const days = t('requests.work_days', { n: d.days });
 		const pb = d.kind === 'leave' && d.balance && leaveTypes.find((lt) => lt.id === d.leave_type_id)?.deducts_quota ? pendingBalance(d.balance, d.days, d.status) : null;
 		return pb ? `${days} · ${t('requests.sent.left_if_approved', { n: signed(pb.after) })}` : days;

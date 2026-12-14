@@ -2,8 +2,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { ApiError, get } from '#lib/api/client.js';
-	import { Badge, Icon, dayStatus } from '#lib/components/index.js';
-	import { formatClock, formatDate } from '#lib/format.js';
+	import { Badge, Button, Icon, dayStatus } from '#lib/components/index.js';
+	import { addDays, formatClock, formatDate, isoDate } from '#lib/format.js';
 	import { i18n, t, tError } from '#lib/i18n/index.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import PageHeader from '#lib/shell/PageHeader.svelte';
@@ -47,6 +47,11 @@
 		return t('attendance.me.shift_line', { name, hours: hours(day.plan.schedule, i18n.locale) });
 	});
 	const back = $derived(`/me/attendance?month=${date.slice(0, 7)}`);
+	// The server has the last word (it checks the same 7-day window with its own clock).
+	const canCorrect = $derived.by(() => {
+		const today = isoDate(new Date(), session.tz);
+		return date < today && date >= addDays(today, -7);
+	});
 </script>
 
 <PageHeader title={date ? formatDate(date, { weekday: true }) : t('attendance.title')} {back} bell={false} />
@@ -110,8 +115,12 @@
 		{/if}
 		<div class="note">
 			<Icon name="info" size={16} />
-			<span>{t('attendance.me.retention', { n: today?.rules.photo_retention_days ?? 90 })}</span>
+			<span>{canCorrect ? t('requests.correction.hint') : t('attendance.me.retention', { n: today?.rules.photo_retention_days ?? 90 })}</span>
 		</div>
+		{#if canCorrect}
+			<span class="spacer"></span>
+			<Button size="lg" full href="/me/attendance/{date}/correct">{t('requests.correction.button')}</Button>
+		{/if}
 	{/if}
 </div>
 
