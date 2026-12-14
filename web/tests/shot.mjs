@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 const [role, path, width, out, dark] = process.argv.slice(2);
-const BUILD = '/home/user/Haily/web/build-demo', ORIGIN = 'https://demo.test', BASE = '/Haily/';
+const BUILD = new URL('../build-demo', import.meta.url).pathname, ORIGIN = 'https://demo.test', BASE = '/Haily/';
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const page = await b.newPage({ viewport: { width: +width, height: 844 }, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light', locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
 const errs = [];

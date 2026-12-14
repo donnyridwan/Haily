@@ -1,0 +1,6 @@
+[
+	{ "path": "/attendance", "role": "admin" },
+	{ "path": "/attendance?view=daily&date=2026-12-10", "role": "admin" },
+	{ "path": "/attendance?view=monthly", "role": "admin" },
+	{ "path": "/attendance?view=schedule", "role": "admin" }
+]
