@@ -1,6 +1,6 @@
 /** Week grid and month navigation helpers for the schedule and history screens. */
 import { addDays, formatHM } from '#lib/format.js';
-import type { Locale } from '#lib/i18n/index.svelte.js';
+import type { Locale } from '#lib/i18n/index.js';
 import type { Plan, Schedule } from './types.js';
 
 /** The 7 dates of the week that starts on `start` (a Monday). */

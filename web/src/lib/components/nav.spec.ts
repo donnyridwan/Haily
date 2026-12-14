@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adminNav, adminTabs, employeeTabs, isActive } from './nav.js';
 import { iconNames } from './icons.js';
-import { translate } from '../i18n/index.svelte.js';
+import { translate } from '../i18n/index.js';
 
 describe('isActive', () => {
 	it('matches the home route only exactly', () => {

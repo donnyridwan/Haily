@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { i18n } from '#lib/i18n/index.svelte.js';
+import { i18n } from '#lib/i18n/index.js';
 import { cleanLines, formatAmount, sumLines, takeHome } from './money.js';
 
 describe('payroll money', () => {

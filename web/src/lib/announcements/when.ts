@@ -1,6 +1,6 @@
 /** "When" labels for announcements: today / yesterday / a date, plus the clock time, in the business time zone. */
 import { addDays, formatClock, formatDate, isoDate } from '#lib/format.js';
-import { t } from '#lib/i18n/index.svelte.js';
+import { t } from '#lib/i18n/index.js';
 
 export type When = { day: 'today' | 'yesterday' | 'date'; date: string; time: string };
 

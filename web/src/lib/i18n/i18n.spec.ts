@@ -7,7 +7,7 @@ import {
 	formatTime,
 	interpolate,
 	translate
-} from './index.svelte.js';
+} from './index.js';
 
 describe('catalogs', () => {
 	const idKeys = flattenKeys(catalogsForTest.id).sort();

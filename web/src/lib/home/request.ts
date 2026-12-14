@@ -1,5 +1,5 @@
 /** Short text for pending requests on the home inbox card. */
-import { t } from '#lib/i18n/index.svelte.js';
+import { t } from '#lib/i18n/index.js';
 import { requestTitle as title } from '#lib/requests/logic.js';
 import type { RequestRow } from './types.js';
 

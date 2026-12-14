@@ -45,7 +45,7 @@ export type Expiring = { employee_id: number; name: string; position: string; co
 
 import type { IconName } from '#lib/components/index.js';
 
-export type Stat = { label: string; value: string; total?: string; caption: string; icon: IconName; tone: 'green' | 'yellow' | 'red' | 'gray' };
+export type Stat = { label: string; value: string; total?: string; caption: string; icon: IconName; tone: 'green' | 'amber' | 'red' | 'gray' };
 export type Action = { key: string; icon: IconName; title: string; sub: string; count: string; href: string; phoneOnly?: boolean };
 export type Step = { key: string; done: boolean; title: string; sub: string; href?: string };
 export type Bar = { date: string; weekday: string; pct: number | null; today: boolean };

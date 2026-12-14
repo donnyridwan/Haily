@@ -3,7 +3,7 @@
  * totals; this mirrors its rule: take-home = base + allowances − deductions.
  * No tax or BPJS is ever calculated (payroll is manual by design).
  */
-import { i18n } from '#lib/i18n/index.svelte.js';
+import { i18n } from '#lib/i18n/index.js';
 import type { Line } from './types.js';
 
 export function sumLines(lines: readonly Line[]): number {

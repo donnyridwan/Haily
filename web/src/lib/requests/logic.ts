@@ -1,9 +1,9 @@
 /** Display helpers for requests. Business rules (work days, balance) come from the server. */
-import type { BadgeTone } from '#lib/components/Badge.svelte';
+import type { BadgeTone } from '#lib/components/status.js';
 import type { IconName } from '#lib/components/icons.js';
 import { formatPhone } from '#lib/employees/logic.js';
 import { formatDate, formatHM, isoDate, addDays, formatClock } from '#lib/format.js';
-import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
+import { formatRupiah, t } from '#lib/i18n/index.js';
 import { PROFILE_FIELDS, type Balance, type CorrectionPayload, type Draft, type FormKind, type Kind, type ProfilePayload, type RequestRow } from './types.js';
 
 /** Minutes of overtime; an end before the start crosses midnight. */
@@ -35,7 +35,7 @@ export function visualKind(row: Pick<RequestRow, 'kind' | 'leave_category'>): Ki
 }
 
 const ICONS: Record<Kind | 'sick', IconName> = { leave: 'sun', permit: 'calendar', sick: 'heart', overtime: 'timer', reimbursement: 'receipt', correction: 'clock', profile: 'user' };
-const TONES: Record<Kind | 'sick', BadgeTone> = { leave: 'green', permit: 'gray', sick: 'gray', overtime: 'yellow', reimbursement: 'blue', correction: 'gray', profile: 'blue' };
+const TONES: Record<Kind | 'sick', BadgeTone> = { leave: 'green', permit: 'gray', sick: 'gray', overtime: 'amber', reimbursement: 'blue', correction: 'gray', profile: 'blue' };
 
 export const kindIcon = (row: Pick<RequestRow, 'kind' | 'leave_category'>): IconName => ICONS[visualKind(row)];
 export const kindTone = (row: Pick<RequestRow, 'kind' | 'leave_category'>): BadgeTone => TONES[visualKind(row)];

@@ -2,8 +2,8 @@
  * Pure helpers for clocking in: the server clock (attendance time is always
  * server time, never the phone clock), distances and position flags.
  */
-import { app, isApp } from '#lib/app/native.svelte.js';
-import type { Locale } from '#lib/i18n/index.svelte.js';
+import { app, isApp } from '#lib/app/native.js';
+import type { Locale } from '#lib/i18n/index.js';
 
 /**
  * Milliseconds to add to the device clock to get server time. The server

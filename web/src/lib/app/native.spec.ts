@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { serverFromInput } from './native.svelte.js';
+import { describe, expect, it, vi } from 'vitest';
+
+const notifyAppReady = vi.fn(async () => ({}));
+vi.mock('@capacitor/core', () => ({
+	registerPlugin: (name: string) =>
+		name === 'CapacitorUpdater'
+			? { notifyAppReady, current: async () => ({ bundle: { id: 'b', version: '1' }, native: '1' }) }
+			: { getSession: async () => ({ server: null, token: null, versionCode: 3, versionName: '1' }) }
+}));
+
+const { app, serverFromInput } = await import('./native.js');
 
 describe('serverFromInput', () => {
 	it('accepts addresses and invite links', () => {
@@ -10,5 +19,13 @@ describe('serverFromInput', () => {
 	it('rejects junk', () => {
 		expect(serverFromInput('')).toBeNull();
 		expect(serverFromInput('hello')).toBeNull();
+	});
+});
+
+describe('app start', () => {
+	it('tells the live updater the new bundle works, so it is not rolled back', async () => {
+		await app.boot();
+		expect(notifyAppReady).toHaveBeenCalledTimes(1);
+		expect(app.versionCode).toBe(3);
 	});
 });

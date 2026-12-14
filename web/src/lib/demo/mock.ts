@@ -3,10 +3,8 @@
  * dummy data recorded by `tools/demo/record.mjs`, not by a server. Changes are refused
  * with `demo.readonly`, which the screens already show as an error toast.
  */
-import { mount } from 'svelte';
-import DemoBar from './DemoBar.svelte';
-import { toast } from '#lib/components/index.js';
-import { t } from '#lib/i18n/index.svelte.js';
+import { toast } from '#lib/components/toast.js';
+import { t } from '#lib/i18n/index.js';
 import fixtures from './fixtures.json';
 
 type Recorded = { status: number; body: unknown };
@@ -65,7 +63,8 @@ function apiPath(url: string): string | null {
 
 /** In-app paths become hash routes; recorded images become data URLs. */
 function rewrite(el: Element, name: string, value: string): string {
-	if (name === 'href' && el instanceof HTMLAnchorElement && value.startsWith('/') && !value.startsWith(API)) return `#${value}`;
+	// Router links already carry the hash; plain `href="/x"` links get one.
+	if (name === 'href' && el instanceof HTMLAnchorElement && value.startsWith('/') && !value.includes('#') && !value.startsWith(API)) return `#${value}`;
 	if (name === 'src' && value.startsWith(API)) {
 		const path = value.slice(API.length);
 		return lookup(data.files, path) ?? (path.includes('/photo/') ? Object.values(data.files)[0] : value);
@@ -131,5 +130,4 @@ export function start() {
 		true
 	);
 
-	mount(DemoBar, { target: document.body, props: { role: role(), onswitch: switchRole } });
 }

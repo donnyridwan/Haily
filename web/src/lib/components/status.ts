@@ -1,9 +1,10 @@
 /** Status words and badge tones. A status is always shown with its word. */
-import type { BadgeTone } from './Badge.svelte';
+/** frappe-ui Badge themes used for statuses. */
+export type BadgeTone = 'green' | 'red' | 'amber' | 'blue' | 'gray';
 
 const DAY: Record<string, [BadgeTone, string]> = {
 	present: ['green', 'status.present'],
-	late: ['yellow', 'status.late'],
+	late: ['amber', 'status.late'],
 	absent: ['red', 'status.absent'],
 	alfa: ['red', 'status.unexcused'],
 	leave: ['blue', 'status.leave'],
@@ -13,7 +14,7 @@ const DAY: Record<string, [BadgeTone, string]> = {
 	not_yet: ['gray', 'status.not_clocked_in'],
 	upcoming: ['gray', 'status.upcoming']
 };
-const REQUEST: Record<string, BadgeTone> = { pending: 'yellow', approved: 'green', rejected: 'red', cancelled: 'gray' };
+const REQUEST: Record<string, BadgeTone> = { pending: 'amber', approved: 'green', rejected: 'red', cancelled: 'gray' };
 
 export function dayStatus(status: string): { tone: BadgeTone; key: string } {
 	const [tone, key] = DAY[status] ?? ['gray', `status.${status}`];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { i18n } from '#lib/i18n/index.svelte.js';
+import { i18n } from '#lib/i18n/index.js';
 import { addDays, formatAge, formatHM, formatRange, parseHM, toTimeInput, weekStart } from './format.js';
 
 describe('format', () => {

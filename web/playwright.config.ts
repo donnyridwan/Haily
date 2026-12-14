@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-// Screenshot regression tests against the read-only demo build (recorded dummy data, no
-// server). Build it first: `npm run build:demo`. Update baselines: `npm run visual -- -u`.
+// Both suites run against the read-only demo build (recorded dummy data, no server).
+// Build it first: `npm run build:demo`.
+//  - smoke: every screen opens cleanly (`npm run smoke`).
+//  - visual: screenshots of the main screens (`npm run visual`; update with `-- -u`).
 export default defineConfig({
-	testDir: 'tests/visual',
 	snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
 	fullyParallel: true,
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
@@ -16,5 +17,9 @@ export default defineConfig({
 		locale: 'id-ID',
 		timezoneId: 'Asia/Jakarta',
 		launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
-	}
+	},
+	projects: [
+		{ name: 'smoke', testDir: 'tests/smoke' },
+		{ name: 'visual', testDir: 'tests/visual' }
+	]
 });

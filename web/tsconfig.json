@@ -1,7 +1,8 @@
 {
-	"extends": "$app/tsconfig",
+	"extends": "frappe-ui/tsconfig.base.json",
 	"compilerOptions": {
-		"strict": true
+		"types": ["vite/client", "node"],
+		"noUnusedLocals": false
 	},
-	"include": ["src", "vite.config.ts"]
+	"include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
 }

@@ -1,19 +1,12 @@
-import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { BASE, NOW, ORIGIN, serveDemo } from '../demo-server.js';
 
 /*
   Every main screen at laptop (1280) and phone (390) width, light and dark, from the demo build
   with its recorded dummy data. A failing test means the screen changed: look at the diff in the
   HTML report, then either fix the code or accept it with `npm run visual -- -u`.
 */
-
-const BUILD = join(import.meta.dirname, '..', '..', 'build-demo');
-// https, or the app shows its "opened without HTTPS" warning.
-const ORIGIN = 'https://demo.test';
-const BASE = '/Haily/';
-// The fixtures were recorded on this day; "x hours ago" and today's attendance depend on it.
-const NOW = new Date('2026-12-12T05:00:00Z');
 
 const LAPTOP = { width: 1280, height: 832 };
 const PHONE = { width: 390, height: 844 };
@@ -51,15 +44,6 @@ const screens: Screen[] = [
 // Dark theme shares the tokens, so a sample is enough to catch a missing dark value.
 const dark = ['laptop-home', 'laptop-payroll-period', 'laptop-requests', 'phone-home', 'phone-admin-home'];
 screens.push(...screens.filter((s) => dark.includes(s.name)).map((s) => ({ ...s, name: `${s.name}-dark`, dark: true })));
-
-/** Serve the static demo build without a web server. */
-async function serveDemo(page: Page) {
-	await page.route(`${ORIGIN}/**`, async (route) => {
-		const path = new URL(route.request().url()).pathname;
-		const file = join(BUILD, path.startsWith(BASE) ? path.slice(BASE.length) : '');
-		await route.fulfill({ path: statSync(file, { throwIfNoEntry: false })?.isFile() ? file : join(BUILD, 'index.html') });
-	});
-}
 
 for (const s of screens) {
 	test(s.name, async ({ page }) => {

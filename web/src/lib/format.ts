@@ -2,7 +2,7 @@
  * Date and time helpers shared by screens. The API sends dates as `YYYY-MM-DD`,
  * times of day as minutes after midnight and timestamps as RFC 3339 UTC.
  */
-import { i18n, t, type Locale } from '#lib/i18n/index.svelte.js';
+import { i18n, t, type Locale } from '#lib/i18n/index.js';
 
 const DATE_LOCALE: Record<Locale, string> = { id: 'id-ID', en: 'en-GB' };
 

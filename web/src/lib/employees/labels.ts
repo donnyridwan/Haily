@@ -1,9 +1,9 @@
 /** Words and badge tones for employee data (statuses always come with a word). */
 import { ApiError, post } from '#lib/api/client.js';
-import type { BadgeTone } from '#lib/components/Badge.svelte';
+import type { BadgeTone } from '#lib/components/status.js';
 import { addDays, formatClock, formatDate, isoDate } from '#lib/format.js';
-import { i18n, t } from '#lib/i18n/index.svelte.js';
-import { session } from '#lib/session.svelte.js';
+import { i18n, t } from '#lib/i18n/index.js';
+import { session } from '#lib/session.js';
 import { accountState } from './logic.js';
 import type { EmployeeRow, LinkCreated } from './types.js';
 
@@ -21,7 +21,7 @@ export function docTypeLabel(type: string): string {
 
 export function accountBadge(e: Pick<EmployeeRow, 'active' | 'has_password' | 'is_admin' | 'invite_pending'>): { tone: BadgeTone; label: string } {
 	const s = accountState(e);
-	const tone: BadgeTone = s === 'invited' ? 'yellow' : s === 'inactive' || s === 'not_invited' ? 'gray' : 'green';
+	const tone: BadgeTone = s === 'invited' ? 'amber' : s === 'inactive' || s === 'not_invited' ? 'gray' : 'green';
 	return { tone, label: t(`employees.account.${s}`) };
 }
 

@@ -1,6 +1,6 @@
 /** Reference notes ("catatan pendamping") as short text. Information only. */
 import { formatDuration } from '#lib/format.js';
-import { formatRupiah, t } from '#lib/i18n/index.svelte.js';
+import { formatRupiah, t } from '#lib/i18n/index.js';
 import type { Notes, Period } from './types.js';
 
 /** Table/card lines: `8 hadir · 0 telat · 0 alfa` and `Lembur 4 jam · Reimburse Rp120.000` (or `–`). */
@@ -19,8 +19,8 @@ export function noteLines(notes: Notes): [string, string] {
 }
 
 /** Status word and tone for a period. A reopened-then-published period is "corrected". */
-export function periodStatus(p: Period): { tone: 'yellow' | 'green' | 'blue'; label: string } {
-	if (p.status === 'draft') return { tone: 'yellow', label: t('status.draft') };
+export function periodStatus(p: Period): { tone: 'amber' | 'green' | 'blue'; label: string } {
+	if (p.status === 'draft') return { tone: 'amber', label: t('status.draft') };
 	if (p.reopened_at) return { tone: 'blue', label: t('payroll.status_corrected') };
 	return { tone: 'green', label: t('status.published') };
 }

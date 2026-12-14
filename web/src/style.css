@@ -1,0 +1,11 @@
+@import 'frappe-ui/style.css';
+
+html,
+body,
+#app {
+	height: 100%;
+}
+
+body {
+	@apply bg-surface-base text-ink-gray-8;
+}
