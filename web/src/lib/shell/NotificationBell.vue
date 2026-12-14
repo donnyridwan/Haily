@@ -1,7 +1,8 @@
-<!-- Bell with unread dot; opens the notifications panel. -->
+<!-- Notifications panel. Default trigger: bell with unread dot (phone header); the sidebar passes its own item. -->
 <template>
-	<Popover v-model:open="open" side="bottom" align="end" @open="onOpen">
+	<Popover v-model:open="open" :side="side" :align="side === 'right' ? 'start' : 'end'" @open="onOpen">
 		<template #trigger>
+			<slot>
 			<Button variant="ghost" :aria-label="notifications.unread ? t('notif.title_unread', { n: notifications.unread }) : t('notif.title')">
 				<template #icon>
 					<span class="relative grid">
@@ -10,6 +11,7 @@
 					</span>
 				</template>
 			</Button>
+			</slot>
 		</template>
 		<template #default>
 			<div class="flex max-h-[70vh] w-[min(380px,calc(100vw-24px))] flex-col" role="dialog" :aria-label="t('notif.title')">
@@ -50,6 +52,7 @@ import { t } from '#lib/i18n/index.js';
 import { session } from '#lib/session.js';
 import { describe, notifications, type Notification } from './notifications.js';
 
+withDefaults(defineProps<{ side?: 'bottom' | 'right' }>(), { side: 'bottom' });
 const router = useRouter();
 const open = ref(false);
 // The panel lists the latest five; "see all" shows the rest.

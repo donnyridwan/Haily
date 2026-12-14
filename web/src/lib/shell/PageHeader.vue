@@ -1,6 +1,6 @@
 <!--
   Header of every signed-in screen: back link or title, optional count, actions
-  (default slot) and the notifications bell. Renders frappe-ui's desktop or mobile
+  (default slot), and on phone the notifications bell (on laptop it is in the sidebar). Renders frappe-ui's desktop or mobile
   header; both move into the shell's header area.
 -->
 <template>
@@ -34,7 +34,6 @@
 		</div>
 		<div class="flex items-center gap-2">
 			<slot />
-			<NotificationBell v-if="bell" />
 		</div>
 	</FPageHeader>
 </template>

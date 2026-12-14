@@ -1,29 +1,33 @@
 <!--
-  Employee app: phone layout with bottom tabs. On a laptop it is a centred
-  phone-width column (the transform makes the shell's fixed frame stay inside it).
+  Employee frame. Phone: bottom tabs (sub-pages and the camera hide them; they have
+  a back arrow). Laptop: the same sidebar as admins, with the employee menus; pages
+  keep a readable width themselves (Page size="narrow").
 -->
 <template>
-	<div class="mx-auto h-dvh max-w-[480px] [transform:translateZ(0)] md:border-x md:border-outline-gray-2">
-		<MobileShell>
-			<slot />
-			<template v-if="!bare" #nav>
-				<MobileNav>
-					<MobileNavItem v-for="item in employeeTabs" :key="item.key" :label="t(item.label)" :icon="icons[item.icon]" :route="item.href" :active="isActive(item.href, route.path, item.exact)" />
-				</MobileNav>
-			</template>
-		</MobileShell>
-	</div>
+	<MobileShell v-if="viewport.phone">
+		<slot />
+		<template v-if="!bare" #nav>
+			<MobileNav>
+				<MobileNavItem v-for="item in employeeTabs" :key="item.key" :label="t(item.label)" :icon="icons[item.icon]" :route="item.href" :active="isActive(item.href, route.path, item.exact)" />
+			</MobileNav>
+		</template>
+	</MobileShell>
+	<DesktopShell v-else>
+		<template #sidebar><AppSidebar :items="employeeNav" /></template>
+		<slot />
+	</DesktopShell>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { MobileNav, MobileNavItem, MobileShell } from 'frappe-ui';
+import { DesktopShell, MobileNav, MobileNavItem, MobileShell } from 'frappe-ui';
 import { icons } from '#lib/components/icons.js';
-import { employeeTabs, isActive } from '#lib/components/nav.js';
+import { employeeNav, employeeTabs, isActive } from '#lib/components/nav.js';
 import { t } from '#lib/i18n/index.js';
+import { viewport } from '#lib/viewport.js';
+import AppSidebar from './AppSidebar.vue';
 
 const route = useRoute();
-/** Sub-pages (details, forms) and the camera hide the tab bar; they have a back arrow. */
 const bare = computed(() => /^\/me\/(clock|[^/]+\/.+)/.test(route.path));
 </script>
