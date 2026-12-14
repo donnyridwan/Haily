@@ -1,0 +1,8 @@
+{
+	"group": {
+		"business": "Usaha",
+		"work": "Aturan kerja",
+		"system": "Sistem"
+	},
+	"default_days_text": "Jatah cuti tahunan setiap karyawan, kecuali yang diatur sendiri di profil karyawan."
+}

@@ -7,8 +7,8 @@
 	<LoadError v-if="loadError" :code="loadError" @retry="reload" />
 	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 	<template v-else>
-		<div class="max-w-3xl rounded-lg border border-outline-gray-2 bg-surface-base">
-			<List class="list-row-px-4" :columns="{ base: ['minmax(0,1fr)', 'auto'], md: ['minmax(0,1fr)', '150px', '130px', '136px'] }">
+		<div class="border-b border-outline-gray-1">
+			<List :columns="{ base: ['minmax(0,1fr)', 'auto'], md: ['minmax(0,1fr)', '150px', '130px', '136px'] }">
 				<ListHeader class="max-md:!hidden">
 					<ListHeaderCell>{{ t('settings.admins.col_name') }}</ListHeaderCell>
 					<ListHeaderCell>{{ t('settings.admins.col_role') }}</ListHeaderCell>
@@ -37,7 +37,7 @@
 				</ListRows>
 			</List>
 		</div>
-		<Note class="max-w-3xl">{{ t('settings.admins.note') }}</Note>
+		<Note>{{ t('settings.admins.note') }}</Note>
 	</template>
 
 	<Modal v-model:open="pickOpen" :title="t('settings.admins.make')" size="md">

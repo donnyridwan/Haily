@@ -9,7 +9,7 @@
 	<LoadError v-if="loadError" :code="loadError" @retry="load" />
 	<p v-else-if="!rules" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 	<template v-else>
-		<SettingsCard>
+		<div>
 			<SettingsRow :title="t('settings.attendance.selfie')" :description="t('settings.attendance.selfie_text')">
 				<Toggle v-model:checked="rules.require_selfie" :label="t('settings.attendance.selfie')" />
 			</SettingsRow>
@@ -24,17 +24,19 @@
 				<template #below><ErrorMessage v-if="error?.field === 'gps_accuracy_m'" :message="tError(error.code)" /></template>
 				<NumberUnit id="r-gps" v-model="rules.gps_accuracy_m" :unit="t('settings.attendance.meters')" :min="10" :max="5000" :width="130" :invalid="error?.field === 'gps_accuracy_m'" />
 			</SettingsRow>
-		</SettingsCard>
+		</div>
 
-		<SettingsCard icon="camera" :title="t('settings.attendance.photos_title')">
-			<RadioGroup v-model="rules.photo_retention_days" class="px-4 py-3.5" :aria-label="t('settings.attendance.photos_title')">
-				<Radio v-for="r in RETENTION" :key="r.days" :value="r.days" :label="t(r.label)" :description="t(r.hint)" />
-			</RadioGroup>
-			<div class="mx-4 flex flex-wrap items-center gap-3 border-t border-outline-gray-1 pb-3.5 pt-3">
-				<span class="min-w-0 flex-1 basis-60 text-p-sm text-ink-gray-5">{{ photos ? t('settings.backup.photos_usage', { n: photos.files, size: formatBytes(photos.bytes, i18n.locale) }) : t('settings.attendance.photos_note') }}</span>
-				<PurgePhotos />
+		<Section :title="t('settings.attendance.photos_title')">
+			<div>
+				<RadioGroup v-model="rules.photo_retention_days" class="border-b border-outline-gray-1 pb-3.5" :aria-label="t('settings.attendance.photos_title')">
+					<Radio v-for="r in RETENTION" :key="r.days" :value="r.days" :label="t(r.label)" :description="t(r.hint)" />
+				</RadioGroup>
+				<div class="flex flex-wrap items-center gap-x-8 gap-y-2 py-3.5">
+					<span class="min-w-0 flex-1 basis-60 text-p-sm text-ink-gray-5">{{ photos ? t('settings.backup.photos_usage', { n: photos.files, size: formatBytes(photos.bytes, i18n.locale) }) : t('settings.attendance.photos_note') }}</span>
+					<PurgePhotos />
+				</div>
 			</div>
-		</SettingsCard>
+		</Section>
 		<ErrorMessage v-if="error && !['grace_minutes', 'gps_accuracy_m'].includes(error.field ?? '')" role="alert" :message="tError(error.code)" />
 	</template>
 </template>
@@ -45,11 +47,11 @@ import { Button, ErrorMessage, Radio, RadioGroup } from 'frappe-ui';
 import { ApiError, get, patch } from '#lib/api/client.js';
 import { Icon, toast } from '#lib/components/index.js';
 import { i18n, t, tError } from '#lib/i18n/index.js';
+import { Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
 import NumberUnit from '#lib/settings/NumberUnit.vue';
 import PurgePhotos from '#lib/settings/PurgePhotos.vue';
-import SettingsCard from '#lib/settings/SettingsCard.vue';
 import SettingsRow from '#lib/settings/SettingsRow.vue';
 import SettingsTitle from '#lib/settings/SettingsTitle.vue';
 import Toggle from '#lib/settings/Toggle.vue';

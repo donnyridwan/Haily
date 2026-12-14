@@ -8,37 +8,35 @@
 
 	<LoadError v-if="error" :code="error" @retry="reload" />
 	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<div v-else-if="!rows.length" class="max-w-3xl rounded-lg border border-outline-gray-2 bg-surface-base">
-		<Empty icon="mapPin" :title="t('settings.locations.empty_title')" :text="t('settings.locations.empty_text')">
-			<Button variant="solid" :label="t('settings.locations.add')" @click="openForm(null)">
-				<template #prefix><Icon name="plus" /></template>
-			</Button>
-		</Empty>
-	</div>
+	<Empty v-else-if="!rows.length" icon="mapPin" :title="t('settings.locations.empty_title')" :text="t('settings.locations.empty_text')">
+		<Button variant="solid" :label="t('settings.locations.add')" @click="openForm(null)">
+			<template #prefix><Icon name="plus" /></template>
+		</Button>
+	</Empty>
 	<template v-else>
-		<div class="grid max-w-4xl gap-4 md:grid-cols-2">
-			<article v-for="loc in rows" :key="loc.id" class="flex flex-col overflow-hidden rounded-lg border border-outline-gray-2 bg-surface-base">
-				<MapView v-if="loc.lat !== null && loc.lng !== null" class="!rounded-none !border-x-0 !border-t-0" :lat="loc.lat" :lng="loc.lng" :radius="loc.radius_m" :height="170" :zoom="zoomFor(loc.radius_m, loc.lat, 170)" />
-				<div v-else class="flex h-[170px] flex-col items-center justify-center gap-1.5 border-b border-outline-gray-2 bg-surface-gray-1 text-ink-gray-5">
-					<Icon name="mapPinOff" :size="18" />
-					<span class="text-p-sm">{{ t('settings.location.no_point') }}</span>
+		<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+			<li v-for="loc in rows" :key="loc.id" class="flex items-start gap-4 py-4">
+				<MapView v-if="loc.lat !== null && loc.lng !== null" class="w-28 flex-none md:w-40" :lat="loc.lat" :lng="loc.lng" :radius="loc.radius_m" :height="96" :zoom="zoomFor(loc.radius_m, loc.lat, 96)" />
+				<div v-else class="flex h-24 w-28 flex-none flex-col items-center justify-center gap-1 rounded border border-dashed border-outline-gray-3 bg-surface-gray-1 px-2 text-center text-ink-gray-5 md:w-40">
+					<Icon name="mapPinOff" :size="16" />
+					<span class="text-xs">{{ t('settings.location.no_point') }}</span>
 				</div>
-				<div class="flex flex-col gap-2 px-4 py-3.5">
+				<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 					<div class="flex items-center gap-2">
-						<h3 class="min-w-0 flex-1 truncate text-lg-medium text-ink-gray-8">{{ loc.name }}</h3>
+						<h3 class="min-w-0 flex-1 truncate text-base-medium text-ink-gray-8">{{ loc.name }}</h3>
 						<Button :label="t('common.edit')" @click="openForm(loc)">
 							<template #prefix><Icon name="edit" /></template>
 						</Button>
 					</div>
 					<p v-if="loc.address" class="text-p-sm text-ink-gray-5">{{ loc.address }}</p>
-					<div class="flex flex-wrap gap-4 text-sm text-ink-gray-7">
+					<div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-gray-7">
 						<span class="inline-flex items-center gap-1.5"><Icon name="circleDash" :size="14" class="text-ink-gray-5" />{{ t('settings.locations.radius', { n: loc.radius_m }) }}</span>
 						<span class="inline-flex items-center gap-1.5"><Icon name="users" :size="14" class="text-ink-gray-5" />{{ t('settings.locations.employees', { n: loc.employee_count }) }}</span>
 					</div>
 				</div>
-			</article>
-		</div>
-		<Note class="max-w-4xl">{{ t('settings.locations.note') }}</Note>
+			</li>
+		</ul>
+		<Note>{{ t('settings.locations.note') }}</Note>
 	</template>
 
 	<Modal v-model:open="open" :title="editing ? t('settings.locations.edit_title') : t('settings.locations.add')" size="xl">

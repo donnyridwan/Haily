@@ -1,0 +1,8 @@
+{
+	"group": {
+		"business": "Business",
+		"work": "Work rules",
+		"system": "System"
+	},
+	"default_days_text": "Annual leave for every employee, unless set on the employee's own profile."
+}

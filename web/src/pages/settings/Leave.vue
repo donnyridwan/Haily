@@ -4,43 +4,47 @@
 
 	<LoadError v-if="loadError" :code="loadError" @retry="load" />
 	<p v-else-if="!types || !cats" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-	<div v-else class="grid max-w-4xl items-start gap-4 lg:grid-cols-2">
-		<SettingsCard icon="sun" :title="t('settings.leave.types_title')">
+	<template v-else>
+		<div>
+			<SettingsRow for="default-days" :title="t('settings.leave.default_days')" :description="t('ui2_settings.default_days_text')">
+				<NumberUnit id="default-days" v-model="defaultDays" :unit="t('settings.leave.days')" :min="0" :max="365" :width="130" @change="saveDefaultDays" />
+			</SettingsRow>
+		</div>
+
+		<Section :title="t('settings.leave.types_title')">
 			<template #actions>
 				<Button :label="t('common.add')" @click="openType(null)"><template #prefix><Icon name="plus" /></template></Button>
 			</template>
-			<div v-for="lt in types" :key="lt.id" class="flex min-h-[52px] items-center gap-2.5 border-b border-outline-gray-1 px-4 py-2 last:border-b-0">
-				<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-					<span class="truncate text-base-medium text-ink-gray-8">{{ leaveTypeName(lt) }}</span>
-					<span class="text-sm text-ink-gray-5">{{ lt.code ? t('settings.leave.builtin') : t('settings.leave.custom') }}</span>
-				</span>
-				<StatusBadge v-if="!lt.active" :label="t('status.inactive')" />
-				<span class="text-sm text-ink-gray-5 max-md:hidden">{{ t('settings.leave.deducts') }}</span>
-				<Toggle v-model:checked="lt.deducts_quota" :label="`${t('settings.leave.deducts')} · ${leaveTypeName(lt)}`" @change="setDeducts(lt, $event)" />
-				<Button variant="ghost" :aria-label="`${t('common.edit')} · ${leaveTypeName(lt)}`" @click="openType(lt)"><template #icon><Icon name="edit" /></template></Button>
-			</div>
-			<template #foot>
-				<div class="flex items-center gap-2.5">
-					<label class="flex-1 text-base text-ink-gray-7" for="default-days">{{ t('settings.leave.default_days') }}</label>
-					<NumberUnit id="default-days" v-model="defaultDays" :unit="t('settings.leave.days')" :min="0" :max="365" :width="110" @change="saveDefaultDays" />
-				</div>
-			</template>
-		</SettingsCard>
+			<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+				<li v-for="lt in types" :key="lt.id" class="flex min-h-[52px] items-center gap-2.5 py-2">
+					<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+						<span class="truncate text-base-medium text-ink-gray-8">{{ leaveTypeName(lt) }}</span>
+						<span class="text-sm text-ink-gray-5">{{ lt.code ? t('settings.leave.builtin') : t('settings.leave.custom') }}</span>
+					</span>
+					<StatusBadge v-if="!lt.active" :label="t('status.inactive')" />
+					<span class="text-sm text-ink-gray-5 max-md:hidden">{{ t('settings.leave.deducts') }}</span>
+					<Toggle v-model:checked="lt.deducts_quota" :label="`${t('settings.leave.deducts')} · ${leaveTypeName(lt)}`" @change="setDeducts(lt, $event)" />
+					<Button variant="ghost" :aria-label="`${t('common.edit')} · ${leaveTypeName(lt)}`" @click="openType(lt)"><template #icon><Icon name="edit" /></template></Button>
+				</li>
+			</ul>
+		</Section>
 
-		<SettingsCard icon="receipt" :title="t('settings.leave.categories_title')">
+		<Section :title="t('settings.leave.categories_title')">
 			<template #actions>
 				<Button :label="t('common.add')" @click="openCategory(null)"><template #prefix><Icon name="plus" /></template></Button>
 			</template>
-			<div v-for="c in cats" :key="c.id" class="flex min-h-[52px] items-center gap-2.5 border-b border-outline-gray-1 px-4 py-2 last:border-b-0">
-				<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-					<span class="truncate text-base-medium text-ink-gray-8">{{ categoryName(c) }}</span>
-					<span class="text-sm text-ink-gray-5">{{ c.code ? t('settings.leave.builtin') : t('settings.leave.custom') }}</span>
-				</span>
-				<StatusBadge v-if="!c.active" :label="t('status.inactive')" />
-				<Button variant="ghost" :aria-label="`${t('common.edit')} · ${categoryName(c)}`" @click="openCategory(c)"><template #icon><Icon name="edit" /></template></Button>
-			</div>
-		</SettingsCard>
-	</div>
+			<ul class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+				<li v-for="c in cats" :key="c.id" class="flex min-h-[52px] items-center gap-2.5 py-2">
+					<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+						<span class="truncate text-base-medium text-ink-gray-8">{{ categoryName(c) }}</span>
+						<span class="text-sm text-ink-gray-5">{{ c.code ? t('settings.leave.builtin') : t('settings.leave.custom') }}</span>
+					</span>
+					<StatusBadge v-if="!c.active" :label="t('status.inactive')" />
+					<Button variant="ghost" :aria-label="`${t('common.edit')} · ${categoryName(c)}`" @click="openCategory(c)"><template #icon><Icon name="edit" /></template></Button>
+				</li>
+			</ul>
+		</Section>
+	</template>
 
 	<Modal v-model:open="open" :title="dialogTitle" size="md">
 		<form v-if="edit" id="type-form" class="flex flex-col gap-4" @submit.prevent="save">
@@ -80,10 +84,11 @@ import { Button, ErrorMessage, Select, TextInput } from 'frappe-ui';
 import { ApiError, get, patch, post } from '#lib/api/client.js';
 import { Icon, Modal, StatusBadge, toast } from '#lib/components/index.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Section } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import LoadError from '#lib/settings/LoadError.vue';
 import NumberUnit from '#lib/settings/NumberUnit.vue';
-import SettingsCard from '#lib/settings/SettingsCard.vue';
+import SettingsRow from '#lib/settings/SettingsRow.vue';
 import SettingsTitle from '#lib/settings/SettingsTitle.vue';
 import Toggle from '#lib/settings/Toggle.vue';
 import { categoryName, leaveTypeName } from '#lib/settings/names.js';
