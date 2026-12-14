@@ -1,4 +1,5 @@
-// Old Android WebViews (before Chrome 111) know neither oklch() nor color-mix().
+// Old Android WebViews (before Chrome 111) know neither oklch() nor color-mix(), and before
+// Chrome 108 not dvh.
 // - oklch() colours get an rgb() fallback (@csstools/postcss-oklab-function).
 // - frappe-ui's colour utilities are `color-mix(in srgb, var(--token, fallback) calc(opacity), transparent)`;
 //   colorMixFallback puts a plain `var(--token, fallback)` before each one (opacity modifiers are lost there).
@@ -17,11 +18,24 @@ const colorMixFallback = () => ({
 });
 colorMixFallback.postcss = true;
 
+// dvh/svh/lvh arrived in Chrome 108: put the same value in vh before it.
+const viewportFallback = () => ({
+	postcssPlugin: 'haily-viewport-fallback',
+	Declaration(decl) {
+		if (!/\d[dsl]vh\b/.test(decl.value)) return;
+		const prev = decl.prev();
+		if (prev?.type === 'decl' && prev.prop === decl.prop) return;
+		decl.cloneBefore({ value: decl.value.replace(/(\d)[dsl]vh\b/g, '$1vh') });
+	}
+});
+viewportFallback.postcss = true;
+
 export default {
 	plugins: [
 		(await import('tailwindcss')).default(),
 		(await import('@csstools/postcss-oklab-function')).default({ preserve: true }),
 		colorMixFallback(),
+		viewportFallback(),
 		(await import('autoprefixer')).default()
 	]
 };

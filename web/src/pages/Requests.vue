@@ -11,7 +11,7 @@
 
 	<div class="flex min-h-0 flex-1 flex-col">
 		<div v-if="showList" class="flex flex-wrap items-center gap-2 px-4 pt-4 md:border-b md:border-outline-gray-2 md:px-6 md:py-3">
-			<TabButtons v-model="tab" :fluid="!laptop" :class="laptop ? '' : 'w-full'" :options="tabs" />
+			<TabButtons :model-value="tab" @update:model-value="pickTab" :fluid="!laptop" :class="laptop ? '' : 'w-full'" :options="tabs" />
 			<template v-if="laptop">
 				<Select class="w-40" :model-value="kind || null" :placeholder="t('requests.filter_type')" :options="kindOptions" :empty-text="t('common.no_results')" @update:model-value="(v) => (kind = (v ?? '') as Kind | '')">
 					<template #prefix><Icon name="layers" :size="14" class="text-ink-gray-5" /></template>
@@ -212,8 +212,11 @@ watch(
 	},
 	{ immediate: true }
 );
-// A new tab starts from its list.
-watch(tab, () => urlId.value !== null && router.replace('/requests'));
+/** A tab the admin picks starts from its list (the switch made for a notification link keeps the request). */
+function pickTab(value: string | number) {
+	tab.value = value as typeof tab.value;
+	if (urlId.value !== null) router.replace('/requests');
+}
 
 onMounted(async () => {
 	const [emps, lts, cats] = await Promise.allSettled([

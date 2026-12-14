@@ -41,6 +41,10 @@ for (const r of ROUTES) {
 					const text = n.textContent?.trim() ?? '';
 					if (banned.includes(text)) english.push(text);
 				}
+				// Screen-reader names and tooltips count too.
+				for (const el of document.querySelectorAll('[aria-label], [title]'))
+					for (const value of [el.getAttribute('aria-label'), el.getAttribute('title')])
+						if (value && banned.some((b) => value === b || value.startsWith(`${b} `) || /^(Close toast|Notifications)/.test(value))) english.push(value);
 				return { overflow: main.scrollWidth - main.clientWidth, english };
 			}, BANNED);
 			expect(errors).toEqual([]);
@@ -49,3 +53,35 @@ for (const r of ROUTES) {
 		});
 	}
 }
+
+// Android WebView 90–92 lacks Array.prototype.at and Object.hasOwn, which frappe-ui's
+// dropdowns call: they must still open there.
+test('dropdowns open without Array.prototype.at and Object.hasOwn', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.addInitScript(() => {
+		delete (Array.prototype as { at?: unknown }).at;
+		delete (Object as { hasOwn?: unknown }).hasOwn;
+	});
+	await page.setViewportSize({ width: 1280, height: 844 });
+	await page.clock.setFixedTime(NOW);
+	await page.addInitScript(() => localStorage.setItem('haily.demo.role', 'admin'));
+	await serveDemo(page);
+	await page.goto(`${ORIGIN}${BASE}#/employees`);
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('combobox').first().click();
+	await expect(page.getByRole('option').first()).toBeVisible();
+	expect(errors).toEqual([]);
+});
+
+// A notification link to a request that was already decided opens that request.
+test('admin opens a decided request from its link', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.clock.setFixedTime(NOW);
+	await page.addInitScript(() => localStorage.setItem('haily.demo.role', 'admin'));
+	await serveDemo(page);
+	await page.goto(`${ORIGIN}${BASE}#/requests?id=7`);
+	await page.waitForLoadState('networkidle');
+	await page.waitForTimeout(300);
+	expect(new URL(page.url()).hash).toBe('#/requests?id=7');
+});

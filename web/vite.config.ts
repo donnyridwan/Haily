@@ -16,12 +16,13 @@ export default defineConfig({
 	define: { __HAILY_DEMO__: JSON.stringify(!!demoBase) },
 	plugins: [
 		{
-			// frappe-ui's required-field marker has hidden English text; use a translated copy.
-			name: 'haily-required-indicator',
+			// frappe-ui parts with English screen-reader text: use translated copies.
+			name: 'haily-translated-parts',
 			enforce: 'pre',
 			resolveId(source, importer) {
-				if (/RequiredIndicator\.vue$/.test(source) && importer?.includes('frappe-ui'))
-					return fileURLToPath(new URL('./src/lib/components/RequiredIndicator.vue', import.meta.url));
+				const part = /\/(RequiredIndicator|ToastProvider)\.vue$/.exec(source)?.[1];
+				if (part && importer?.includes('frappe-ui'))
+					return fileURLToPath(new URL(`./src/lib/components/${part}.vue`, import.meta.url));
 			}
 		},
 		vue()
