@@ -1,13 +1,13 @@
 <!-- Announcements · Policies tab: list, write/edit panel, who confirmed. -->
 <template>
-	<LoadError v-if="error" :code="error" @retry="reload" />
-	<p v-else-if="!rows" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
+	<div v-if="error" class="p-4 md:p-5"><LoadError :code="error" @retry="reload" /></div>
+	<p v-else-if="!rows" class="px-4 py-10 text-center text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 	<Empty v-else-if="!rows.length" icon="file" :title="t('policies.empty_title')" :text="t('policies.empty_text')">
 		<Button variant="solid" :label="t('policies.write')" @click="writeOpen = true">
 			<template #prefix><Icon name="edit" :size="14" /></template>
 		</Button>
 	</Empty>
-	<List v-else class="list-row-px-3" :columns="{ base: ['minmax(0,1fr)'], md: ['minmax(0,1fr)', '170px', '160px', '180px'] }">
+	<List v-else class="list-row-px-4 md:list-row-px-5" :columns="{ base: ['minmax(0,1fr)'], md: ['minmax(0,1fr)', '170px', '160px', '180px'] }">
 		<ListHeader v-if="!viewport.phone">
 			<ListHeaderCell>{{ t('policies.col_title') }}</ListHeaderCell>
 			<ListHeaderCell class="max-md:hidden">{{ t('policies.col_audience') }}</ListHeaderCell>
@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { Button, ErrorMessage, Select, TextInput, Textarea } from 'frappe-ui';
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from 'frappe-ui/list';
 import { ApiError, del, get, upload } from '#lib/api/client.js';
@@ -101,11 +101,13 @@ import { viewport } from '#lib/viewport.js';
 import type { Acks, AdminPolicy } from './types.js';
 
 const writeOpen = defineModel<boolean>('writeOpen', { default: false });
+const count = defineModel<number | undefined>('count');
 const props = defineProps<{ locations: { id: number; name: string }[] }>();
 
 type Edit = { id: number | null; title: string; body: string; location_id: string; attachment_name: string | null; file: File | null; remove: boolean };
 
 const { data: rows, error, reload } = useGet<AdminPolicy[]>('/policies');
+watchEffect(() => (count.value = rows.value?.length));
 const edit = ref<Edit | null>(null);
 const formError = ref<ApiError | null>(null);
 const busy = ref(false);
