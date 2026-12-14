@@ -1,12 +1,16 @@
 /**
  * Every URL of the app (they must not change: invite links, notification links and
- * bookmarks point at them). Pages live in `src/pages/<file>.vue` and load on demand.
+ * bookmarks point at them). Pages live in `src/pages/<file>.vue` and load on demand; a missing
+ * file fails at start-up (and in router.spec.ts).
  */
 import { createRouter, createWebHashHistory, createWebHistory, type RouteRecordRaw } from 'vue-router';
-import Pending from './pages/Pending.vue';
 
 const files = import.meta.glob('./pages/**/*.vue');
-const page = (file: string) => files[`./pages/${file}.vue`] ?? (() => Promise.resolve(Pending));
+function page(file: string) {
+	const load = files[`./pages/${file}.vue`];
+	if (!load) throw new Error(`No page file src/pages/${file}.vue`);
+	return load;
+}
 
 const r = (path: string, file: string, children?: RouteRecordRaw[]): RouteRecordRaw =>
 	children ? { path, component: page(file), children } : { path, component: page(file) };

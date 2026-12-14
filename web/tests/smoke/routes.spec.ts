@@ -5,7 +5,7 @@ import { BASE, NOW, ORIGIN, serveDemo } from '../demo-server.js';
 
 /*
   Every rebuilt screen opens on the demo build at laptop and phone width: no script error,
-  a real page (not the placeholder), nothing wider than the screen, and no English text
+  nothing wider than the screen, and no English text
   that frappe-ui writes by itself showing up in the Indonesian app.
 */
 
@@ -33,7 +33,6 @@ for (const r of ROUTES) {
 			await page.goto(`${ORIGIN}${BASE}#${r.path}`);
 			await page.waitForLoadState('networkidle');
 			await expect(page.locator('main').first()).toBeVisible();
-			await expect(page.locator('[data-pending]')).toHaveCount(0);
 			const report = await page.evaluate((banned) => {
 				const main = document.querySelector('main')!;
 				const english: string[] = [];
