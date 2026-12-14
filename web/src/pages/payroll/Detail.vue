@@ -1,6 +1,8 @@
 <!--
   Payroll · one period. Draft: edit panel per row, copy from last month, publish.
   Published: payslip preview per row, reopen for correction. Downloads in both.
+  Layout: header with actions, a status strip (status, publish info, total paid), then a
+  list view (search/location toolbar, pay table edge to edge with a sticky totals row).
 -->
 <template>
 	<PageHeader :title="data ? periodName : t('payroll.title')" back="/payroll" :crumb="t('payroll.title')">
@@ -32,77 +34,81 @@
 		</Button>
 	</PageHeader>
 
-	<div class="flex flex-col gap-4 p-4 md:p-6">
-		<ErrorMessage v-if="error" :message="tError(error)" />
-		<p v-else-if="!data || !status" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-		<template v-else>
-			<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-				<StatusBadge :tone="status.tone" :label="status.label" />
-				<span class="min-w-0 flex-1 text-p-sm text-ink-gray-5">
-					{{ viewport.phone && draft ? t('payroll.filled_of', { n: filled, total: data.rows.length }) : draft ? t('payroll.draft_hint') : publishedHint }}
-				</span>
-			</div>
-
-			<div class="flex items-center justify-between gap-3 rounded-lg bg-surface-gray-2 px-3.5 py-3 text-ink-gray-8 md:hidden">
+	<div v-if="error" class="p-4 md:p-5"><ErrorMessage :message="tError(error)" /></div>
+	<p v-else-if="!data || !status" class="px-4 py-10 text-center text-p-sm text-ink-gray-5 md:px-5">{{ t('common.loading') }}</p>
+	<template v-else>
+		<!-- Status strip: where the period stands and what it pays out. -->
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-outline-gray-1 px-4 py-3 md:px-5">
+			<StatusBadge :tone="status.tone" :label="status.label" />
+			<span class="min-w-0 flex-1 text-p-sm text-ink-gray-5">
+				{{ viewport.phone && draft ? t('payroll.filled_of', { n: filled, total: data.rows.length }) : draft ? t('payroll.draft_hint') : publishedHint }}
+			</span>
+			<span class="flex items-baseline gap-2 max-md:w-full max-md:justify-between">
 				<span class="text-p-sm text-ink-gray-5">{{ t('payroll.total_paid') }}</span>
-				<span class="text-lg tabular-nums">{{ formatRupiah(data.totals.take_home) }}</span>
-			</div>
+				<span class="text-lg tabular-nums text-ink-gray-9">{{ formatRupiah(data.totals.take_home) }}</span>
+			</span>
+		</div>
 
-			<div class="flex flex-wrap items-center gap-3">
-				<TextInput v-model="search" type="search" class="w-full md:w-56" :placeholder="t('payroll.search')" :aria-label="t('payroll.search')">
+		<ListPage>
+			<template #toolbar>
+				<TextInput v-model="search" type="search" class="w-40 md:w-56" :placeholder="t('payroll.search')" :aria-label="t('payroll.search')">
 					<template #prefix><Icon name="search" :size="14" class="text-ink-gray-5" /></template>
 				</TextInput>
 				<Select
 					v-if="locations.length > 1"
 					v-model="locationId"
-					class="w-full md:w-52"
+					class="w-44 md:w-52"
 					:options="locationOptions"
 					:aria-label="t('common.location')"
 					:empty-text="t('common.no_results')"
 				>
 					<template #prefix><Icon name="mapPin" :size="14" class="text-ink-gray-5" /></template>
 				</Select>
-				<span class="text-p-sm text-ink-gray-5 md:ml-auto">{{ t('payroll.notes_hint') }}</span>
-			</div>
+			</template>
+			<template #filters>
+				<span class="text-p-sm text-ink-gray-5 max-md:w-full">{{ t('payroll.notes_hint') }}</span>
+			</template>
 
-			<Empty v-if="!data.rows.length" icon="users" :title="t('payroll.no_employees')" />
+			<Empty v-if="!data.rows.length" class="py-16" icon="users" :title="t('payroll.no_employees')" />
 			<template v-else>
 				<PayTable :rows="rows" :totals="data.totals" :draft="draft" @open="openRow" />
-				<p v-if="!rows.length" class="text-p-sm text-ink-gray-5">{{ t('common.no_results') }}</p>
+				<p v-if="!rows.length" class="px-4 py-10 text-center text-p-sm text-ink-gray-5 md:px-5">{{ t('common.no_results') }}</p>
 			</template>
 
 			<!-- Phone: the main action stays in reach above the tab bar while the list scrolls. -->
-			<div class="sticky bottom-0 -mx-4 bg-surface-base px-4 py-3 md:hidden">
-				<Button v-if="draft" variant="solid" size="lg" class="w-full" :disabled="busy || filled === 0" :label="t('payroll.publish')" @click="publishOpen = true">
-					<template #prefix><Icon name="send" :size="18" /></template>
-				</Button>
-				<DownloadLink v-else size="lg" full :href="exportHref">{{ t('payroll.download_summary') }}</DownloadLink>
-			</div>
+			<template v-if="viewport.phone" #footer>
+				<div class="py-1">
+					<Button v-if="draft" variant="solid" size="lg" class="w-full" :disabled="busy || filled === 0" :label="t('payroll.publish')" @click="publishOpen = true">
+						<template #prefix><Icon name="send" :size="18" /></template>
+					</Button>
+					<DownloadLink v-else size="lg" full :href="exportHref">{{ t('payroll.download_summary') }}</DownloadLink>
+				</div>
+			</template>
+		</ListPage>
 
-			<EditPayPanel v-model:open="editOpen" :period="data.period" :row="editRow" @saved="reload" />
-			<SlipDialog v-model:open="slipOpen" :period-id="id" :employee-id="slipRow?.employee_id ?? null" :name="slipRow?.name ?? ''" />
-			<PublishDialog
-				v-model:open="publishOpen"
-				:period="periodName"
-				:filled="filled"
-				:total="data.totals.take_home"
-				:unfilled="unfilledNames"
-				:busy="busy"
-				@confirm="publish"
-			/>
-			<Modal v-model:open="reopenOpen" :title="t('payroll.reopen_title', { period: periodName })">
-				<p class="text-p-base text-ink-gray-7">{{ t('payroll.reopen_text') }}</p>
-				<template #actions="{ close }">
-					<div class="flex justify-end gap-2">
-						<Button :label="t('common.cancel')" @click="close" />
-						<Button variant="solid" :loading="busy" :label="t('payroll.reopen')" @click="reopen">
-							<template #prefix><Icon name="unlock" :size="14" /></template>
-						</Button>
-					</div>
-				</template>
-			</Modal>
-		</template>
-	</div>
+		<EditPayPanel v-model:open="editOpen" :period="data.period" :row="editRow" @saved="reload" />
+		<SlipDialog v-model:open="slipOpen" :period-id="id" :employee-id="slipRow?.employee_id ?? null" :name="slipRow?.name ?? ''" />
+		<PublishDialog
+			v-model:open="publishOpen"
+			:period="periodName"
+			:filled="filled"
+			:total="data.totals.take_home"
+			:unfilled="unfilledNames"
+			:busy="busy"
+			@confirm="publish"
+		/>
+		<Modal v-model:open="reopenOpen" :title="t('payroll.reopen_title', { period: periodName })">
+			<p class="text-p-base text-ink-gray-7">{{ t('payroll.reopen_text') }}</p>
+			<template #actions="{ close }">
+				<div class="flex justify-end gap-2">
+					<Button :label="t('common.cancel')" @click="close" />
+					<Button variant="solid" :loading="busy" :label="t('payroll.reopen')" @click="reopen">
+						<template #prefix><Icon name="unlock" :size="14" /></template>
+					</Button>
+				</div>
+			</template>
+		</Modal>
+	</template>
 </template>
 
 <script setup lang="ts">
@@ -114,6 +120,7 @@ import { useGet } from '#lib/api/useGet.js';
 import { Empty, Icon, Modal, StatusBadge, toast } from '#lib/components/index.js';
 import { formatDate, formatMonth, isoDate } from '#lib/format.js';
 import { formatRupiah, i18n, t, tError } from '#lib/i18n/index.js';
+import { ListPage } from '#lib/layout/index.js';
 import DownloadLink from '#lib/payroll/DownloadLink.vue';
 import EditPayPanel from '#lib/payroll/EditPayPanel.vue';
 import { periodStatus } from '#lib/payroll/notes.js';

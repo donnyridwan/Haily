@@ -1,15 +1,17 @@
 <!--
   Employee · payslip detail. `id` is the payroll period id (notifications link to
   /me/payslips/{period id}). Employees read only their own published slip; the PDF
-  comes in the user's language.
+  comes in the user's language (laptop: header action; phone: button below the slip).
 -->
 <template>
-	<PageHeader :title="slip ? t('payslips.detail_title', { period }) : t('payslips.title')" back="/me/payslips" :bell="false" />
-	<div class="flex min-h-full flex-1 flex-col gap-3 p-4">
+	<PageHeader :title="slip ? t('payslips.detail_title', { period }) : t('payslips.title')" back="/me/payslips" :bell="false">
+		<DownloadLink v-if="slip && !viewport.phone" :href="pdfHref">{{ t('payroll.download_pdf') }}</DownloadLink>
+	</PageHeader>
+	<Page size="narrow">
 		<ErrorMessage v-if="errorText" :message="errorText" />
 		<p v-else-if="!slip" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
 		<template v-else>
-			<section class="flex flex-col gap-1.5 rounded-lg border border-outline-gray-2 p-4">
+			<section class="flex flex-col gap-1.5 border-b border-outline-gray-1 pb-5">
 				<div class="mb-1.5 flex items-center gap-2.5">
 					<span class="grid size-7 flex-none place-items-center rounded bg-surface-gray-9 text-2xs font-medium text-ink-gray-1">{{ initials(slip.business_name) }}</span>
 					<span class="flex min-w-0 flex-col">
@@ -21,25 +23,24 @@
 				<span class="text-3xl-medium text-ink-gray-9">{{ formatRupiah(slip.item.take_home) }}</span>
 			</section>
 
-			<section v-for="s in sections" :key="s.title" class="overflow-hidden rounded-lg border border-outline-gray-2" :aria-label="s.title">
-				<h2 class="flex h-9 items-center border-b border-outline-gray-2 bg-surface-gray-2 px-3.5 text-sm-medium text-ink-gray-8">{{ s.title }}</h2>
-				<div v-for="(l, i) in s.lines" :key="i" class="flex min-h-[38px] items-center justify-between gap-3 border-b border-outline-gray-1 px-3.5 py-2 text-base text-ink-gray-7">
-					<span class="min-w-0 break-words" :class="{ 'text-ink-gray-5': l.muted }">{{ l.label }}</span>
-					<span class="tabular-nums text-ink-gray-8">{{ formatAmount(l.amount) }}</span>
+			<Section v-for="s in sections" :key="s.title" :title="s.title">
+				<div class="divide-y divide-outline-gray-1">
+					<div v-for="(l, i) in s.lines" :key="i" class="flex min-h-[38px] items-center justify-between gap-3 py-2 text-base text-ink-gray-7">
+						<span class="min-w-0 break-words" :class="{ 'text-ink-gray-5': l.muted }">{{ l.label }}</span>
+						<span class="tabular-nums text-ink-gray-8">{{ formatAmount(l.amount) }}</span>
+					</div>
+					<div class="flex min-h-10 items-center justify-between gap-3 border-t border-outline-gray-2 text-base text-ink-gray-8">
+						<span class="font-medium">{{ s.totalLabel }}</span>
+						<span class="tabular-nums">{{ formatAmount(s.total) }}</span>
+					</div>
 				</div>
-				<div class="flex min-h-10 items-center justify-between gap-3 px-3.5 text-base text-ink-gray-8">
-					<span class="font-medium">{{ s.totalLabel }}</span>
-					<span class="tabular-nums">{{ formatAmount(s.total) }}</span>
-				</div>
-			</section>
+			</Section>
 
 			<p v-if="slip.item.note" class="text-p-sm text-ink-gray-5">{{ slip.item.note }}</p>
 
-			<DownloadLink class="mt-auto" size="lg" full :href="`/api/v1/payroll/periods/${id}/slips/${employeeId}/pdf?lang=${i18n.locale}`">
-				{{ t('payroll.download_pdf') }}
-			</DownloadLink>
+			<DownloadLink v-if="viewport.phone" size="lg" full :href="pdfHref">{{ t('payroll.download_pdf') }}</DownloadLink>
 		</template>
-	</div>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -49,12 +50,14 @@ import { ErrorMessage } from 'frappe-ui';
 import { useGet } from '#lib/api/useGet.js';
 import { formatMonth } from '#lib/format.js';
 import { formatRupiah, i18n, t, tError } from '#lib/i18n/index.js';
+import { Page, Section } from '#lib/layout/index.js';
 import DownloadLink from '#lib/payroll/DownloadLink.vue';
 import { formatAmount, sumLines } from '#lib/payroll/money.js';
 import type { Slip } from '#lib/payroll/types.js';
 import { initials, session } from '#lib/session.js';
 import { notifications } from '#lib/shell/notifications.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
+import { viewport } from '#lib/viewport.js';
 
 const route = useRoute();
 const id = computed(() => Number(route.params.id));
@@ -72,6 +75,7 @@ watch(
 	{ immediate: true }
 );
 
+const pdfHref = computed(() => `/api/v1/payroll/periods/${id.value}/slips/${employeeId.value}/pdf?lang=${i18n.locale}`);
 const period = computed(() => (slip.value ? formatMonth(slip.value.period.year, slip.value.period.month) : ''));
 const sections = computed(() => {
 	const item = slip.value!.item;
