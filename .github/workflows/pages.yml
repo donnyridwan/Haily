@@ -32,8 +32,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      # Hash routing (needed on a static host) refuses the root layout's page options.
-      - run: rm src/routes/+layout.ts
       - run: npm run build
         env:
           HAILY_DEMO: /${{ github.event.repository.name }}

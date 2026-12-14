@@ -34,7 +34,7 @@ jobs:
       - run: cargo test --locked
 
   web:
-    name: Web (SvelteKit)
+    name: Web (Vue)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,7 +51,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      # Screenshot regression (tests/visual): compares every main screen with its committed baseline.
+      # Against the demo build: every screen opens cleanly (tests/smoke) and the main
+      # screens match their committed screenshots (tests/visual).
       - run: npm run build:demo
       - run: npx playwright test
       - if: failure()
