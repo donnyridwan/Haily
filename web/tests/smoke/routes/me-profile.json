@@ -1,0 +1,11 @@
+[
+	{ "path": "/me/info", "role": "employee" },
+	{ "path": "/me/info/2", "role": "employee" },
+	{ "path": "/me/profile", "role": "employee" },
+	{ "path": "/me/profile/edit", "role": "employee" },
+	{ "path": "/me/profile/documents", "role": "employee" },
+	{ "path": "/me/profile/warnings", "role": "employee" },
+	{ "path": "/me/profile/assets", "role": "employee" },
+	{ "path": "/me/policies/1", "role": "employee" },
+	{ "path": "/me/surveys/1", "role": "employee" }
+]
