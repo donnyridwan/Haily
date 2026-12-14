@@ -68,5 +68,8 @@
 	"empty_clock_text": "Clock-ins appear here once employees open their invite link and tap Clock in.",
 	"invite_cta": "Share invite links",
 	"empty_requests_title": "No requests yet",
-	"empty_requests_text": "Leave, time off, overtime and reimbursement requests from employees will land in the inbox."
+	"empty_requests_text": "Leave, time off, overtime and reimbursement requests from employees will land in the inbox.",
+	"probation_title": "Probation ending soon",
+	"probation_ends": "{name} · probation ends {date} (in {n} days)",
+	"probation_today": "{name} · probation ends today"
 }

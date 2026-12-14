@@ -321,6 +321,10 @@
 						<dd>{emp.location_name}</dd>
 						<dt>{t('employees.detail.join_date')}</dt>
 						<dd>{formatDate(emp.join_date, { long: true })}</dd>
+						{#if emp.probation_end}
+							<dt>{t('employees.detail.probation_end')}</dt>
+							<dd>{formatDate(emp.probation_end, { long: true })}</dd>
+						{/if}
 						<dt>{t('employees.detail.type')}</dt>
 						<dd>{contractEnd ? t('employees.detail.type_until', { type: typeLabel(emp.employment_type), date: formatDate(contractEnd, { long: true }) }) : typeLabel(emp.employment_type)}</dd>
 					</dl>

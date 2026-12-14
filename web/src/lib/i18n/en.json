@@ -144,7 +144,8 @@
 			"already_exists": "This user already has an employee record.",
 			"email_taken": "This email is already used by another account.",
 			"inactive": "This employee is inactive.",
-			"phone_taken": "This phone number is already used by another account."
+			"phone_taken": "This phone number is already used by another account.",
+			"probation_before_join": "Probation cannot end before the join date."
 		},
 		"link": {
 			"expired": "This link has expired. Ask your Admin for a new one.",

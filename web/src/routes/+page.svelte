@@ -54,6 +54,10 @@
 	get<Expiring[]>('/contracts/expiring?days=30')
 		.then((e) => (expiring = e))
 		.catch(() => {});
+	let probation = $state<{ employee_id: number; name: string; probation_end: string }[]>([]);
+	get<typeof probation>('/employees/probation-ending?days=14')
+		.then((p) => (probation = p))
+		.catch(() => {});
 	get<Location[]>('/locations')
 		.then((l) => (locations = l))
 		.catch(() => {});
@@ -152,6 +156,12 @@
 						? t('home.contract_today', { name: c.name })
 						: t('home.contract_ends', { name: c.name, date, n });
 			out.push({ key: 'contract', icon: 'file', title: t('home.contract_title'), sub, count: String(expiring.length), href: `/employees/${c.employee_id}` });
+		}
+		if (probation.length) {
+			const p = probation[0];
+			const n = daysBetween(today, p.probation_end);
+			const sub = n === 0 ? t('home.probation_today', { name: p.name }) : t('home.probation_ends', { name: p.name, date: formatDate(p.probation_end), n });
+			out.push({ key: 'probation', icon: 'timer', title: t('home.probation_title'), sub, count: String(probation.length), href: `/employees/${p.employee_id}` });
 		}
 		if (setup && !setup.complete) {
 			const todo = setup.steps.filter((s) => s.state !== 'done');

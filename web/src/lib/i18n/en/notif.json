@@ -58,5 +58,9 @@
 		"title": "Request cancelled by Admin",
 		"sub": "{kind} · {start_date}"
 	},
-	"see_all": "See all notifications"
+	"see_all": "See all notifications",
+	"probation_ending": {
+		"title": "{name}'s probation ends soon",
+		"sub": "Ends {date}"
+	}
 }

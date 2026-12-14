@@ -27,6 +27,7 @@ pub async fn hourly(state: &AppState) {
         r => report("daily backup", r.map(|_| ())),
     }
     report("contract reminders", contract_reminders(state).await);
+    report("probation reminders", probation_reminders(state).await);
     match crate::routes::attendance::purge_photos(state).await {
         Ok(removed) if removed > 0 => tracing::info!(removed, "old attendance photos deleted"),
         r => report("photo retention", r.map(|_| ())),
@@ -65,6 +66,39 @@ pub async fn contract_reminders(state: &AppState) -> crate::error::ApiResult<()>
             None,
             "contract_ending",
             serde_json::json!({ "document_id": doc, "name": name, "date": end }),
+            Some(&format!("/employees/{emp}")),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+/// Tell admins once, 14 days ahead, that an employee's probation ends.
+pub async fn probation_reminders(state: &AppState) -> crate::error::ApiResult<()> {
+    let Ok(biz) = crate::routes::business(&state.db).await else {
+        return Ok(());
+    };
+    let today = crate::timeutil::local_date(state.clock.now(), &biz.timezone);
+    let until = crate::timeutil::fmt_date(today + time::Duration::days(14));
+    let due: Vec<(i64, String, String)> = sqlx::query_as(
+        "SELECT e.id, u.name, e.probation_end FROM employees e JOIN users u ON u.id = e.user_id
+         WHERE e.active = 1 AND e.probation_end BETWEEN ? AND ?
+           AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.kind = 'probation_ending'
+                           AND json_extract(n.data, '$.employee_id') = e.id
+                           AND json_extract(n.data, '$.date') = e.probation_end)",
+    )
+    .bind(crate::timeutil::fmt_date(today))
+    .bind(until)
+    .fetch_all(&state.db)
+    .await?;
+    let mut conn = state.db.acquire().await?;
+    for (emp, name, end) in due {
+        crate::activity::notify_admins(
+            &mut conn,
+            state.clock.now(),
+            None,
+            "probation_ending",
+            serde_json::json!({ "employee_id": emp, "name": name, "date": end }),
             Some(&format!("/employees/{emp}")),
         )
         .await?;

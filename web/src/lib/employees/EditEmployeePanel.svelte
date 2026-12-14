@@ -16,7 +16,7 @@
 	}: { open?: boolean; employee: EmployeeDetail; locations: Location[]; onsaved: () => void } = $props();
 
 	type Form = Record<
-		'name' | 'position' | 'employee_no' | 'join_date' | 'employment_type' | 'phone' | 'email' | 'birth_date' | 'address' | 'emergency_name' | 'emergency_phone' | 'bank_name' | 'bank_account' | 'bank_holder',
+		'name' | 'position' | 'employee_no' | 'join_date' | 'probation_end' | 'employment_type' | 'phone' | 'email' | 'birth_date' | 'address' | 'emergency_name' | 'emergency_phone' | 'bank_name' | 'bank_account' | 'bank_holder',
 		string
 	>;
 	let f = $state<Form>({} as Form);
@@ -34,6 +34,7 @@
 			position: e.position,
 			employee_no: e.employee_no ?? '',
 			join_date: e.join_date,
+			probation_end: e.probation_end ?? '',
 			employment_type: e.employment_type,
 			phone: formatPhone(e.phone),
 			email: e.email ?? '',
@@ -52,7 +53,7 @@
 	});
 
 	const fieldError = (k: string) => (error?.field === k ? tError(error.code) : null);
-	const known = ['name', 'position', 'employee_no', 'join_date', 'phone', 'email', 'birth_date', 'address', 'emergency_name', 'emergency_phone', 'bank_name', 'bank_account', 'bank_holder', 'location_id'];
+	const known = ['name', 'position', 'employee_no', 'join_date', 'probation_end', 'phone', 'email', 'birth_date', 'address', 'emergency_name', 'emergency_phone', 'bank_name', 'bank_account', 'bank_holder', 'location_id'];
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -92,6 +93,7 @@
 			{@render text('employee_no', t('employees.form.employee_no'), { optional: true })}
 			{@render text('join_date', t('employees.form.join_date'), { type: 'date' })}
 		</div>
+		{@render text('probation_end', t('employees.form.probation_end'), { type: 'date', optional: true })}
 		<label class="field">
 			<span class="label">{t('employees.form.location')}</span>
 			<select class="select" bind:value={locationId}>

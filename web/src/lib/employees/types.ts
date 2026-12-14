@@ -38,6 +38,7 @@ export type EmployeeDetail = Omit<EmployeeRow, 'contract_end' | 'active_warning'
 	bank_account: string | null;
 	bank_holder: string | null;
 	leave_quota: number | null;
+	probation_end: string | null;
 	leave_quota_effective: number;
 	deactivated_at: string | null;
 	deactivation_reason: string | null;

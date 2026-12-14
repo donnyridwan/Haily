@@ -39,6 +39,7 @@ pub fn router() -> Router<AppState> {
         )
         .route("/warnings/{id}/file", get(warning_file))
         .route("/contracts/expiring", get(expiring_contracts))
+        .route("/employees/probation-ending", get(probation_ending))
 }
 
 pub const EMPLOYMENT_TYPES: [&str; 4] = ["permanent", "contract", "daily", "intern"];
@@ -174,6 +175,8 @@ pub struct EmployeeBody {
     bank_holder: Option<String>,
     #[serde(default, deserialize_with = "crate::extract::nullable")]
     leave_quota: Option<Option<i64>>,
+    #[serde(default, deserialize_with = "crate::extract::nullable")]
+    probation_end: Option<Option<String>>,
     /// Make an employee record for an existing user (e.g. the owner).
     user_id: Option<i64>,
 }
@@ -193,6 +196,22 @@ fn check_contact(b: &EmployeeBody) -> ApiResult<Checked> {
         Some(e) => Some(normalize_email(&e).ok_or(ApiError::invalid("email"))?),
     };
     Ok(Checked { phone, email })
+}
+
+/// `Some(None)` clears it; a set date must not be before the join date.
+fn check_probation(
+    v: Option<&Option<String>>,
+    join_date: &str,
+) -> ApiResult<Option<Option<String>>> {
+    let Some(v) = v else { return Ok(None) };
+    let d = check_date(v.as_deref(), "probation_end")?;
+    if d.as_deref().is_some_and(|d| d < join_date) {
+        return Err(ApiError::validation(
+            "probation_end",
+            "employee.probation_before_join",
+        ));
+    }
+    Ok(Some(d))
 }
 
 fn check_date(v: Option<&str>, field: &'static str) -> ApiResult<Option<String>> {
@@ -245,6 +264,7 @@ async fn create(
     if leave_quota.is_some_and(|q| !(0..=365).contains(&q)) {
         return Err(ApiError::invalid("leave_quota"));
     }
+    let probation_end = check_probation(b.probation_end.as_ref(), &join_date)?.flatten();
 
     let mut tx = state.db.begin().await?;
     let (user_id, invite) = if let Some(uid) = b.user_id {
@@ -277,8 +297,8 @@ async fn create(
     let id: i64 = sqlx::query_scalar(
         "INSERT INTO employees (user_id, employee_no, position, location_id, employment_type, join_date,
             birth_date, address, emergency_name, emergency_phone, bank_name, bank_account, bank_holder,
-            leave_quota, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+            leave_quota, probation_end, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
     )
     .bind(user_id)
     .bind(employee_no)
@@ -294,6 +314,7 @@ async fn create(
     .bind(optional_text(b.bank_account.as_deref(), "bank_account", 40)?)
     .bind(optional_text(b.bank_holder.as_deref(), "bank_holder", 100)?)
     .bind(leave_quota)
+    .bind(&probation_end)
     .bind(fmt_ts(now))
     .bind(fmt_ts(now))
     .fetch_one(&mut *tx)
@@ -439,6 +460,7 @@ struct EmployeeDetail {
     bank_account: Option<String>,
     bank_holder: Option<String>,
     leave_quota: Option<i64>,
+    probation_end: Option<String>,
     active: bool,
     deactivated_at: Option<String>,
     deactivation_reason: Option<String>,
@@ -467,7 +489,7 @@ async fn detail(
         "SELECT e.id, e.user_id, u.name, u.phone, u.email, e.employee_no, e.position, e.location_id,
                 l.name AS location_name, e.employment_type, e.join_date, e.birth_date, e.address,
                 e.emergency_name, e.emergency_phone, e.bank_name, e.bank_account, e.bank_holder,
-                e.leave_quota, e.active, e.deactivated_at, e.deactivation_reason,
+                e.leave_quota, e.probation_end, e.active, e.deactivated_at, e.deactivation_reason,
                 e.photo_path IS NOT NULL AS has_photo, u.password_hash IS NOT NULL AS has_password,
                 u.is_admin, u.is_owner
          FROM employees e JOIN users u ON u.id = e.user_id JOIN locations l ON l.id = e.location_id
@@ -636,6 +658,19 @@ async fn update(
             .execute(&mut *tx)
             .await?;
         changed.push("birth_date");
+    }
+    if b.probation_end.is_some() {
+        let join: String = sqlx::query_scalar("SELECT join_date FROM employees WHERE id = ?")
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await?;
+        let d = check_probation(b.probation_end.as_ref(), &join)?.flatten();
+        sqlx::query("UPDATE employees SET probation_end = ? WHERE id = ?")
+            .bind(d)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
+        changed.push("probation_end");
     }
     if let Some(q) = b.leave_quota {
         if q.is_some_and(|q| !(0..=365).contains(&q)) {
@@ -1007,6 +1042,36 @@ async fn expiring_contracts(
                ON x.employee_id = e.id
              WHERE e.active = 1 AND x.contract_end <= ? ORDER BY x.contract_end",
         )
+        .bind(fmt_date(until))
+        .fetch_all(&state.db)
+        .await?,
+    ))
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+struct ProbationRow {
+    employee_id: i64,
+    name: String,
+    position: String,
+    probation_end: String,
+}
+
+/// Active employees whose probation ends between today and `days` ahead (default 14).
+async fn probation_ending(
+    State(state): State<AppState>,
+    AdminUser(_): AdminUser,
+    Query(q): Query<ExpiringQuery>,
+) -> ApiResult<Json<Vec<ProbationRow>>> {
+    let biz = business(&state.db).await?;
+    let today = local_date(state.clock.now(), &biz.timezone);
+    let until = today + Duration::days(q.days.unwrap_or(14).clamp(1, 365));
+    Ok(Json(
+        sqlx::query_as::<_, ProbationRow>(
+            "SELECT e.id AS employee_id, u.name, e.position, e.probation_end FROM employees e
+             JOIN users u ON u.id = e.user_id
+             WHERE e.active = 1 AND e.probation_end BETWEEN ? AND ? ORDER BY e.probation_end",
+        )
+        .bind(fmt_date(today))
         .bind(fmt_date(until))
         .fetch_all(&state.db)
         .await?,

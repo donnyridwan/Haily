@@ -68,5 +68,8 @@
 	"empty_clock_text": "Absen muncul di sini setelah karyawan membuka tautan undangan dan menekan Absen masuk.",
 	"invite_cta": "Bagikan tautan undangan",
 	"empty_requests_title": "Belum ada pengajuan",
-	"empty_requests_text": "Cuti, izin, lembur, dan reimbursement dari karyawan akan masuk ke kotak masuk."
+	"empty_requests_text": "Cuti, izin, lembur, dan reimbursement dari karyawan akan masuk ke kotak masuk.",
+	"probation_title": "Masa percobaan segera berakhir",
+	"probation_ends": "{name} · percobaan selesai {date} ({n} hari lagi)",
+	"probation_today": "{name} · percobaan selesai hari ini"
 }

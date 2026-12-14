@@ -75,7 +75,8 @@
 		"leave_quota_help": "Bawaan usaha: {n} hari per tahun.",
 		"login_help": "Isi minimal salah satu: Nomor HP atau email. Dipakai untuk masuk.",
 		"no_location": "Belum ada lokasi. Tambah lokasi dulu di Pengaturan.",
-		"leave_quota_default": "Kembalikan ke bawaan usaha"
+		"leave_quota_default": "Kembalikan ke bawaan usaha",
+		"probation_end": "Masa percobaan sampai"
 	},
 	"link": {
 		"invite_title": "Undangan untuk {name}",
@@ -138,7 +139,8 @@
 		"photo_change": "Ganti foto",
 		"photo_saved": "Foto disimpan",
 		"saved": "Data disimpan",
-		"not_found": "Karyawan tidak ditemukan"
+		"not_found": "Karyawan tidak ditemukan",
+		"probation_end": "Masa percobaan sampai"
 	},
 	"doc_type": {
 		"contract": "Kontrak kerja",

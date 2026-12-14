@@ -144,7 +144,8 @@
 			"already_exists": "Pengguna ini sudah punya data karyawan.",
 			"email_taken": "Email ini sudah dipakai akun lain.",
 			"inactive": "Karyawan ini sudah nonaktif.",
-			"phone_taken": "Nomor HP ini sudah dipakai akun lain."
+			"phone_taken": "Nomor HP ini sudah dipakai akun lain.",
+			"probation_before_join": "Masa percobaan tidak bisa berakhir sebelum tanggal masuk."
 		},
 		"link": {
 			"expired": "Tautan sudah kedaluwarsa. Minta Admin membuat tautan baru.",

@@ -22,6 +22,7 @@
 		attendance_corrected: 'clock',
 		attendance_alfa: 'clock',
 		contract_ending: 'file',
+		probation_ending: 'clock',
 		warning_issued: 'file',
 		announcement: 'megaphone',
 		payslip_published: 'wallet',

@@ -58,5 +58,9 @@
 		"title": "Pengajuan dibatalkan Admin",
 		"sub": "{kind} · {start_date}"
 	},
-	"see_all": "Lihat semua notifikasi"
+	"see_all": "Lihat semua notifikasi",
+	"probation_ending": {
+		"title": "Masa percobaan {name} segera berakhir",
+		"sub": "Berakhir {date}"
+	}
 }
