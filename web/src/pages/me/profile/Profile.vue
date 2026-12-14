@@ -62,8 +62,8 @@
 
 	<Modal v-model:open="pwOpen" :title="t('profile.change_password')" size="sm">
 		<form id="me-pw-form" class="flex flex-col gap-4" @submit.prevent="changePassword">
-			<TextInput v-model="current" type="password" :label="t('profile.current_password')" autocomplete="current-password" :aria-invalid="pwError?.field === 'current' || undefined" :error="pwError?.field === 'current' ? tError(pwError.code) : undefined" />
-			<TextInput v-model="next" type="password" :label="t('profile.new_password')" :description="t('profile.password_hint')" autocomplete="new-password" :aria-invalid="pwError?.field === 'new' || pwError?.code === 'auth.password_too_short' || undefined" />
+			<PasswordInput v-model="current" :label="t('profile.current_password')" autocomplete="current-password" :aria-invalid="pwError?.field === 'current' || undefined" :error="pwError?.field === 'current' ? tError(pwError.code) : undefined" />
+			<PasswordInput v-model="next" :label="t('profile.new_password')" :description="t('profile.password_hint')" autocomplete="new-password" :aria-invalid="pwError?.field === 'new' || pwError?.code === 'auth.password_too_short' || undefined" />
 			<ErrorMessage v-if="pwError && pwError.field !== 'current'" :message="tError(pwError.code)" />
 		</form>
 		<template #actions>
@@ -80,7 +80,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { Button, ErrorMessage, Select, TabButtons, TextInput } from 'frappe-ui';
 import { get, patch, post, upload } from '#lib/api/client.js';
-import { Avatar, Icon, Modal, toast, type IconName } from '#lib/components/index.js';
+import { Avatar, Icon, Modal, PasswordInput, toast, type IconName } from '#lib/components/index.js';
 import { errorOf, typeLabel } from '#lib/employees/labels.js';
 import { formatPhone, latestContractEnd, maskAccount } from '#lib/employees/logic.js';
 import type { Asset, DocumentRow, EmployeeDetail, WarningRow } from '#lib/employees/types.js';

@@ -104,7 +104,7 @@
 								</ListCell>
 								<ListCell class="text-base text-ink-gray-5 max-md:hidden">{{ formatDate(tsDate(d.created_at)) }}</ListCell>
 								<ListCell class="justify-end gap-0.5">
-									<Button variant="ghost" :href="`/api/v1/documents/${d.id}/file`" :aria-label="t('employees.docs.download', { name: d.file_name })">
+									<Button variant="ghost" :href="`/api/v1/documents/${d.id}/file`" download target="_self" :aria-label="t('employees.docs.download', { name: d.file_name })">
 										<template #icon><Icon name="download" /></template>
 									</Button>
 									<Menu :label="t('employees.docs.menu', { name: d.file_name })" :items="[{ label: t('common.delete'), icon: 'trash', danger: true, onClick: () => ((deleting = d), (deleteOpen = true)) }]" />

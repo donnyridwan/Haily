@@ -43,8 +43,8 @@
 	</Popover>
 	<Modal v-model:open="pwOpen" :title="t('account.change_password')" size="sm">
 		<form id="pw-form" class="flex flex-col gap-4" @submit.prevent="changePassword">
-			<TextInput type="password" :label="t('account.current_password')" autocomplete="current-password" required v-model="current" :aria-invalid="pwError?.code === 'auth.wrong_password' || undefined" />
-			<TextInput type="password" :label="t('account.new_password')" :description="t('account.password_hint')" autocomplete="new-password" minlength="8" required v-model="next" />
+			<PasswordInput :label="t('account.current_password')" autocomplete="current-password" required v-model="current" :aria-invalid="pwError?.code === 'auth.wrong_password' || undefined" />
+			<PasswordInput :label="t('account.new_password')" :description="t('account.password_hint')" autocomplete="new-password" minlength="8" required v-model="next" />
 			<ErrorMessage v-if="pwError" :message="tError(pwError.code)" />
 		</form>
 		<template #actions>
@@ -59,7 +59,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { Button, ErrorMessage, Popover, Select, TabButtons, TextInput } from 'frappe-ui';
+import { Button, ErrorMessage, Popover, Select, TabButtons } from 'frappe-ui';
+import PasswordInput from '#lib/components/PasswordInput.vue';
 import { ApiError, patch, post } from '#lib/api/client.js';
 import Icon from '#lib/components/Icon.vue';
 import Modal from '#lib/components/Modal.vue';

@@ -12,7 +12,7 @@
 			@next="current && emit('nav', shiftMonth(current, 1))"
 			@pick="(m) => emit('nav', m)"
 		/>
-		<Button class="max-md:flex-1" :href="exportUrl" download :label="t('attendance.download')">
+		<Button class="max-md:flex-1" :href="exportUrl" download target="_self" :label="t('attendance.download')">
 			<template #prefix><Icon name="download" :size="14" /></template>
 		</Button>
 	</ViewSwitch>

@@ -12,3 +12,4 @@ export { icons, iconNames, type IconName } from './icons.js';
 export { adminNav, adminTabs, employeeTabs, isActive, type NavItem } from './nav.js';
 export { dayStatus, requestTone, type BadgeTone } from './status.js';
 export { toast } from './toast.js';
+export { default as PasswordInput } from './PasswordInput.vue';

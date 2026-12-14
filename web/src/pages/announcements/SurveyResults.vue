@@ -1,7 +1,7 @@
 <!-- Survey results: bars for choices and scales, answers for text (anonymous: totals only), who has not answered. -->
 <template>
 	<PageHeader :title="res?.survey.title ?? t('announcements.tab_surveys')" back="/announcements?tab=surveys" :crumb="t('announcements.title')">
-		<Button :href="`/api/v1/surveys/${id}/export`" :aria-label="t('surveys.download')" :label="viewport.phone ? undefined : t('surveys.download')">
+		<Button :href="`/api/v1/surveys/${id}/export`" download target="_self" :aria-label="t('surveys.download')" :label="viewport.phone ? undefined : t('surveys.download')">
 			<template v-if="viewport.phone" #icon><Icon name="download" :size="16" /></template>
 			<template v-else #prefix><Icon name="download" :size="14" /></template>
 		</Button>

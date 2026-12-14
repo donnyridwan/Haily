@@ -77,7 +77,7 @@ import { Alert, Button, TabButtons } from 'frappe-ui';
 import { ApiError, get } from '#lib/api/client.js';
 import { useGet } from '#lib/api/useGet.js';
 import type { MonthView, MyWeek, Plan, Shift } from '#lib/attendance/types.js';
-import { hours, shiftMonth, shortRange, weekday } from '#lib/attendance/week.js';
+import { hours, shiftMonth, shortRange, swatch, weekday } from '#lib/attendance/week.js';
 import { Empty, Icon, StatusBadge, dayStatus } from '#lib/components/index.js';
 import { addDays, formatClock, formatDate, formatMonth, isoDate } from '#lib/format.js';
 import { i18n, t, tError } from '#lib/i18n/index.js';
@@ -136,11 +136,5 @@ const planName = (p: Plan) =>
 	p.kind === 'shift' ? p.shift_name : p.kind === 'holiday' ? p.holiday : p.kind === 'off' ? t('attendance.schedule.off') : t('attendance.schedule.default');
 
 /** Shift chip background (decoration only: the chip always shows the name). */
-const TINTS = ['bg-surface-violet-2', 'bg-surface-blue-2', 'bg-surface-amber-2', 'bg-surface-green-2', 'bg-surface-red-2', 'bg-surface-teal-2', 'bg-surface-purple-2'];
-function chip(p: Plan): string {
-	if (p.kind === 'off' || p.kind === 'holiday') return 'bg-surface-gray-2';
-	if (p.kind !== 'shift' || p.shift_id === null) return 'bg-surface-gray-1';
-	const i = shiftIds.value.indexOf(p.shift_id);
-	return TINTS[(i < 0 ? p.shift_id : i) % TINTS.length];
-}
+const chip = (p: Plan) => swatch(p, shiftIds.value);
 </script>
