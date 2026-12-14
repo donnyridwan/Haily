@@ -1,0 +1,9 @@
+[
+	{ "path": "/me", "role": "employee" },
+	{ "path": "/me/clock", "role": "employee" },
+	{ "path": "/me/attendance", "role": "employee" },
+	{ "path": "/me/attendance?tab=schedule", "role": "employee" },
+	{ "path": "/me/attendance/2026-12-12", "role": "employee" },
+	{ "path": "/me/attendance/2026-12-10", "role": "employee" },
+	{ "path": "/me/attendance/2026-12-12/correct", "role": "employee" }
+]
