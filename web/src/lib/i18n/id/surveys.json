@@ -26,7 +26,7 @@
 	"kind_scale": "Skala 1–5",
 	"required": "Wajib",
 	"q_prompt": "Tulis pertanyaan",
-	"q_options": "Pilihan, pisahkan dengan koma: S, M, L",
+	"q_options": "Pilihan, satu per baris",
 	"scale_hint": "1 = sangat tidak setuju · 5 = sangat setuju",
 	"add_question": "Tambah pertanyaan",
 	"move_up": "Naikkan",
@@ -50,5 +50,6 @@
 	"already": "Kamu sudah menjawab survei ini.",
 	"card_title": "Survei: {title}",
 	"card_sub": "{n} pertanyaan · ±1 menit",
-	"card_go": "Isi"
+	"card_go": "Isi",
+	"anon_text_hidden": "Survei anonim hanya menampilkan jumlah jawaban isian, bukan isinya."
 }

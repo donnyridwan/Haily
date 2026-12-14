@@ -26,7 +26,7 @@
 	"kind_scale": "Scale 1–5",
 	"required": "Required",
 	"q_prompt": "Question",
-	"q_options": "Options, separated by commas: S, M, L",
+	"q_options": "Options, one per line",
 	"scale_hint": "1 = strongly disagree · 5 = strongly agree",
 	"add_question": "Add question",
 	"move_up": "Move up",
@@ -50,5 +50,6 @@
 	"already": "You have already answered this survey.",
 	"card_title": "Survey: {title}",
 	"card_sub": "{n} questions · about 1 minute",
-	"card_go": "Answer"
+	"card_go": "Answer",
+	"anon_text_hidden": "Anonymous surveys show how many wrote an answer, not what they wrote."
 }

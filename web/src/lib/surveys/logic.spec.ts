@@ -11,7 +11,7 @@ describe('survey builder', () => {
 			anonymous: true,
 			closes_on: '',
 			questions: [
-				{ kind: 'choice', prompt: 'Ukuran baju', options: 'S, M ,L,,', required: true },
+				{ kind: 'choice', prompt: 'Ukuran baju', options: 'Ya, setuju\n Tidak \n\n', required: true },
 				{ kind: 'scale', prompt: 'Nyaman?', options: 'ignored', required: false }
 			]
 		};
@@ -22,7 +22,7 @@ describe('survey builder', () => {
 			anonymous: true,
 			closes_on: null,
 			questions: [
-				{ kind: 'choice', prompt: 'Ukuran baju', options: ['S', 'M', 'L'], required: true },
+				{ kind: 'choice', prompt: 'Ukuran baju', options: ['Ya, setuju', 'Tidak'], required: true },
 				{ kind: 'scale', prompt: 'Nyaman?', options: [], required: false }
 			]
 		});

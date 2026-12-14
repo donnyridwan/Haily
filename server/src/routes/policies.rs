@@ -1,11 +1,11 @@
 //! Company policies: standing rules employees can read any time. Editing the
 //! title or body makes a new version; employees confirm they read each version.
 
-use axum::extract::{Multipart, Path, State};
+use axum::extract::{Multipart, Path, Query, State};
 use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::AppState;
@@ -72,23 +72,39 @@ fn shape(p: Policy, admin: bool) -> Value {
     v
 }
 
-async fn list(State(state): State<AppState>, user: CurrentUser) -> ApiResult<Json<Vec<Value>>> {
+/// `?mine=1`: an admin who is also an employee reads as that employee (`/me` screens).
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct Mine {
+    mine: Option<String>,
+}
+
+impl Mine {
+    pub fn admin(&self, user: &CurrentUser) -> bool {
+        user.is_admin && self.mine.as_deref() != Some("1")
+    }
+}
+
+async fn list(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Query(q): Query<Mine>,
+) -> ApiResult<Json<Vec<Value>>> {
+    let admin = q.admin(&user);
     let rows: Vec<Policy> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{SELECT} ORDER BY p.updated_at DESC, p.id DESC"
     )))
     .bind(user.id)
-    .bind(user.is_admin)
+    .bind(admin)
     .fetch_all(&state.db)
     .await?;
-    Ok(Json(
-        rows.into_iter().map(|p| shape(p, user.is_admin)).collect(),
-    ))
+    Ok(Json(rows.into_iter().map(|p| shape(p, admin)).collect()))
 }
 
-async fn find(state: &AppState, user: &CurrentUser, id: i64) -> ApiResult<Policy> {
+async fn find(state: &AppState, user: &CurrentUser, admin: bool, id: i64) -> ApiResult<Policy> {
     sqlx::query_as(sqlx::AssertSqlSafe(format!("{SELECT} AND p.id = ?3")))
         .bind(user.id)
-        .bind(user.is_admin)
+        .bind(admin)
         .bind(id)
         .fetch_optional(&state.db)
         .await?
@@ -99,8 +115,10 @@ async fn read_one(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(id): Path<i64>,
+    Query(q): Query<Mine>,
 ) -> ApiResult<Json<Value>> {
-    Ok(Json(shape(find(&state, &user, id).await?, user.is_admin)))
+    let admin = q.admin(&user);
+    Ok(Json(shape(find(&state, &user, admin, id).await?, admin)))
 }
 
 struct Fields {
@@ -233,8 +251,12 @@ async fn update(
             .fetch_optional(&state.db)
             .await?;
     let (old_title, old_body, old_path) = old.ok_or_else(ApiError::not_found)?;
-    let changed = old_title != f.title || old_body != f.body;
     let drop_file = form.file.is_some() || form.text("remove_attachment") == Some("1");
+    // A new or removed attachment is new content too: everyone confirms again.
+    let changed = old_title != f.title
+        || old_body != f.body
+        || form.file.is_some()
+        || (drop_file && old_path.is_some());
     let new_file = match form.file {
         Some(file) => Some((
             files::store(&state.files_dir(), "policies", file.kind.ext(), &file.bytes).await?,
@@ -323,7 +345,7 @@ async fn attachment(
     user: CurrentUser,
     Path(id): Path<i64>,
 ) -> ApiResult<Response> {
-    find(&state, &user, id).await?;
+    find(&state, &user, user.is_admin, id).await?;
     let (path, name): (Option<String>, Option<String>) =
         sqlx::query_as("SELECT attachment_path, attachment_name FROM policies WHERE id = ?")
             .bind(id)
@@ -342,7 +364,7 @@ async fn ack(
     user: CurrentUser,
     Path(id): Path<i64>,
 ) -> ApiResult<Json<Value>> {
-    let p = find(&state, &user, id).await?;
+    let p = find(&state, &user, user.is_admin, id).await?;
     sqlx::query(
         "INSERT INTO policy_acks (policy_id, user_id, version, acked_at) VALUES (?, ?, ?, ?)
          ON CONFLICT (policy_id, user_id) DO UPDATE SET version = excluded.version, acked_at = excluded.acked_at",

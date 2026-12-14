@@ -766,3 +766,61 @@ async fn profile_change_phone_taken_keeps_pending() {
     let d = app.get(&admin, &format!("/requests/{id}")).await.json();
     assert_eq!(d["status"], "pending");
 }
+
+#[tokio::test]
+async fn correction_approval_keeps_later_admin_fix() {
+    let app = TestApp::new().await;
+    let (admin, emp_id, sari) = forgot_clock_out(&app).await;
+    let id = correction(&app, &sari, "2026-12-11", "out", "17:05")
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    // The admin fixes the clock-in before deciding the employee's request.
+    let r = app
+        .post(&admin, "/attendance/correct", json!({ "employee_id": emp_id, "work_date": "2026-12-11", "in_time": "07:30", "reason": "Salah catat" }))
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    app.post(&admin, &format!("/requests/{id}/approve"), json!({}))
+        .await;
+    let rec = record_of(&app, &admin, emp_id, "2026-12-11").await;
+    assert_eq!(
+        rec["in_at"], "2026-12-11T00:30:00Z",
+        "the admin's 07:30 stays"
+    );
+    assert_eq!(rec["out_at"], "2026-12-11T10:05:00Z");
+}
+
+#[tokio::test]
+async fn profile_change_cannot_remove_the_only_login() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    assert_eq!(
+        profile_change(&app, &sari, &[("phone", "")]).await.code(),
+        "validation.required"
+    );
+}
+
+#[tokio::test]
+async fn approving_twice_applies_once() {
+    let app = TestApp::new().await;
+    let (admin, _emp_id, sari) = forgot_clock_out(&app).await;
+    let id = correction(&app, &sari, "2026-12-11", "out", "17:05")
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(
+        app.post(&admin, &format!("/requests/{id}/approve"), json!({}))
+            .await
+            .status,
+        StatusCode::OK
+    );
+    assert_eq!(
+        app.post(&admin, &format!("/requests/{id}/approve"), json!({}))
+            .await
+            .code(),
+        "request.not_pending"
+    );
+}

@@ -139,3 +139,60 @@ async fn title_only_whitespace_rejected() {
         "validation.required"
     );
 }
+
+#[tokio::test]
+async fn new_attachment_is_a_new_version() {
+    let app = TestApp::new().await;
+    let (admin, _) = app.setup_with_location().await;
+    let id = create(
+        &app,
+        &admin,
+        &[("title", "Peraturan"), ("body", "Lihat lampiran.")],
+    )
+    .await
+    .json()["id"]
+        .as_i64()
+        .unwrap();
+    let pdf = b"%PDF-1.4\n%%EOF\n".to_vec();
+    let r = app
+        .upload(
+            &admin,
+            &format!("/policies/{id}"),
+            &[("title", "Peraturan"), ("body", "Lihat lampiran.")],
+            Some(("peraturan.pdf", &pdf)),
+        )
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert_eq!(app.get(&admin, "/policies").await.json()[0]["version"], 2);
+}
+
+#[tokio::test]
+async fn admin_who_is_an_employee_sees_own_ack() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    app.post(&admin, "/employees", json!({ "user_id": 1, "position": "Pemilik", "location_id": loc, "employment_type": "permanent" }))
+        .await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let id = create(&app, &admin, &[("title", "Jam kerja"), ("body", "x")])
+        .await
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    app.post(&sari, &format!("/policies/{id}/ack"), json!({}))
+        .await;
+    assert_eq!(
+        app.get(&admin, "/policies?mine=1").await.json()[0]["acked"],
+        false
+    );
+    assert_eq!(
+        app.get(&admin, &format!("/policies/{id}?mine=1"))
+            .await
+            .json()["acked"],
+        false
+    );
+}

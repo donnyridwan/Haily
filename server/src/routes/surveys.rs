@@ -2,7 +2,7 @@
 //! show who answered what; anonymous ones keep no link between a person and
 //! their answers (who answered is kept apart, only to stop double answers).
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -15,6 +15,7 @@ use crate::activity;
 use crate::auth::{AdminUser, CurrentUser};
 use crate::error::{ApiError, ApiResult};
 use crate::extract::{JsonBody, optional_text, required_text};
+use crate::routes::policies::Mine;
 use crate::routes::{business, ok};
 use crate::rules::survey::{self, Kind};
 use crate::timeutil::{fmt_date, fmt_ts, local_date, parse_date};
@@ -107,7 +108,12 @@ async fn in_scope(db: &SqlitePool, user_id: i64, location_id: Option<i64>) -> Ap
     Ok(loc.is_some() && (location_id.is_none() || location_id == loc))
 }
 
-async fn list(State(state): State<AppState>, user: CurrentUser) -> ApiResult<Json<Vec<Value>>> {
+async fn list(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Query(q): Query<Mine>,
+) -> ApiResult<Json<Vec<Value>>> {
+    let admin = q.admin(&user);
     let today = today(&state).await?;
     let rows: Vec<Survey> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{SELECT} ORDER BY s.created_at DESC, s.id DESC"
@@ -117,7 +123,7 @@ async fn list(State(state): State<AppState>, user: CurrentUser) -> ApiResult<Jso
     .await?;
     let mut out = Vec::new();
     for s in rows.into_iter().map(|s| effective(s, &today)) {
-        if user.is_admin {
+        if admin {
             out.push(shape(s, true));
         } else if s.status == "open" && in_scope(&state.db, user.id, s.location_id).await? {
             out.push(shape(s, false));
@@ -126,7 +132,7 @@ async fn list(State(state): State<AppState>, user: CurrentUser) -> ApiResult<Jso
     Ok(Json(out))
 }
 
-async fn find(state: &AppState, user: &CurrentUser, id: i64) -> ApiResult<Survey> {
+async fn find(state: &AppState, user: &CurrentUser, admin: bool, id: i64) -> ApiResult<Survey> {
     let s: Survey = sqlx::query_as(sqlx::AssertSqlSafe(format!("{SELECT} WHERE s.id = ?2")))
         .bind(user.id)
         .bind(id)
@@ -134,9 +140,7 @@ async fn find(state: &AppState, user: &CurrentUser, id: i64) -> ApiResult<Survey
         .await?
         .ok_or_else(ApiError::not_found)?;
     let s = effective(s, &today(state).await?);
-    if !user.is_admin
-        && (s.status == "draft" || !in_scope(&state.db, user.id, s.location_id).await?)
-    {
+    if !admin && (s.status == "draft" || !in_scope(&state.db, user.id, s.location_id).await?) {
         return Err(ApiError::not_found());
     }
     Ok(s)
@@ -153,9 +157,11 @@ async fn read_one(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(id): Path<i64>,
+    Query(q): Query<Mine>,
 ) -> ApiResult<Json<Value>> {
-    let s = find(&state, &user, id).await?;
-    let mut v = shape(s, user.is_admin);
+    let admin = q.admin(&user);
+    let s = find(&state, &user, admin, id).await?;
+    let mut v = shape(s, admin);
     v["questions"] = json!(questions(&state.db, id).await?);
     Ok(Json(v))
 }
@@ -463,7 +469,7 @@ async fn respond(
     Path(id): Path<i64>,
     JsonBody(b): JsonBody<ResponseBody>,
 ) -> ApiResult<Json<Value>> {
-    let s = find(&state, &user, id).await?;
+    let s = find(&state, &user, user.is_admin, id).await?;
     if s.status != "open" {
         return Err(ApiError::conflict("survey.closed"));
     }
@@ -498,12 +504,12 @@ async fn respond(
     }
     let now = fmt_ts(state.clock.now());
     let mut tx = state.db.begin().await?;
-    let first = sqlx::query("INSERT OR IGNORE INTO survey_participants (survey_id, user_id, submitted_at) VALUES (?, ?, ?)")
-        .bind(id)
-        .bind(user.id)
-        .bind(&now)
-        .execute(&mut *tx)
-        .await?;
+    let first =
+        sqlx::query("INSERT OR IGNORE INTO survey_participants (survey_id, user_id) VALUES (?, ?)")
+            .bind(id)
+            .bind(user.id)
+            .execute(&mut *tx)
+            .await?;
     if first.rows_affected() == 0 {
         return Err(ApiError::conflict("survey.already_answered"));
     }
@@ -540,15 +546,12 @@ async fn answer_rows(db: &SqlitePool, id: i64) -> ApiResult<Vec<(i64, String, Op
     .await?)
 }
 
-async fn results(
-    State(state): State<AppState>,
-    AdminUser(admin): AdminUser,
-    Path(id): Path<i64>,
-) -> ApiResult<Json<Value>> {
-    let s = find(&state, &admin, id).await?;
-    let qs = questions(&state.db, id).await?;
-    let rows = answer_rows(&state.db, id).await?;
-    let out: Vec<Value> = qs
+/// Per question: count, tally/average, and for named surveys the written answers.
+/// Anonymous surveys show totals only (PRD: "hanya menampilkan rekap").
+async fn summary(db: &SqlitePool, s: &Survey) -> ApiResult<Vec<Value>> {
+    let qs = questions(db, s.id).await?;
+    let rows = answer_rows(db, s.id).await?;
+    Ok(qs
         .iter()
         .map(|q| {
             let mine: Vec<&(i64, String, Option<String>)> =
@@ -563,21 +566,27 @@ async fn results(
                     v["tally"] = json!(survey::tally(&opts, &values));
                     v["average"] = json!(survey::average(&values));
                 }
-                _ => {
+                _ if !s.anonymous => {
                     v["answers"] = json!(
                         mine.iter()
-                            .map(|r| if s.anonymous {
-                                json!({ "value": r.1 })
-                            } else {
-                                json!({ "name": r.2, "value": r.1 })
-                            })
+                            .map(|r| json!({ "name": r.2, "value": r.1 }))
                             .collect::<Vec<_>>()
                     );
                 }
+                _ => {}
             }
             v
         })
-        .collect();
+        .collect())
+}
+
+async fn results(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<i64>,
+) -> ApiResult<Json<Value>> {
+    let s = find(&state, &admin, true, id).await?;
+    let out = summary(&state.db, &s).await?;
     let mut res =
         json!({ "survey": shape(s, true), "answered": 0, "audience": 0, "questions": out });
     res["answered"] = res["survey"]["answered"].clone();
@@ -608,8 +617,31 @@ async fn export(
     AdminUser(admin): AdminUser,
     Path(id): Path<i64>,
 ) -> ApiResult<Response> {
-    use crate::xlsx::Cell::T;
-    let s = find(&state, &admin, id).await?;
+    use crate::xlsx::Cell::{N, T};
+    let s = find(&state, &admin, true, id).await?;
+    if s.anonymous {
+        // Totals only: one row per answer option (written answers are counted, not listed).
+        let mut rows = Vec::new();
+        for q in summary(&state.db, &s).await? {
+            let prompt = q["prompt"].as_str().unwrap_or_default().to_string();
+            match q["tally"].as_array() {
+                Some(tally) => rows.extend(tally.iter().map(|t| {
+                    vec![
+                        T(prompt.clone()),
+                        T(t[0].as_str().unwrap_or_default().to_string()),
+                        N(t[1].as_i64().unwrap_or(0)),
+                    ]
+                })),
+                None => rows.push(vec![
+                    T(prompt),
+                    T(String::new()),
+                    N(q["count"].as_i64().unwrap_or(0)),
+                ]),
+            }
+        }
+        let bytes = crate::xlsx::build("Survei", &["Pertanyaan", "Jawaban", "Jumlah"], &rows)?;
+        return Ok(crate::xlsx::response(bytes, &format!("survei-{id}.xlsx")));
+    }
     let qs = questions(&state.db, id).await?;
     let responses: Vec<(i64, Option<String>)> = sqlx::query_as(
         "SELECT r.id, u.name FROM survey_responses r LEFT JOIN users u ON u.id = r.user_id WHERE r.survey_id = ? ORDER BY r.submitted_at, r.id",
@@ -623,18 +655,12 @@ async fn export(
     .bind(id)
     .fetch_all(&state.db)
     .await?;
-    let mut headers: Vec<&str> = Vec::new();
-    if !s.anonymous {
-        headers.push("Nama");
-    }
+    let mut headers: Vec<&str> = vec!["Nama"];
     headers.extend(qs.iter().map(|q| q.prompt.as_str()));
     let rows: Vec<Vec<crate::xlsx::Cell>> = responses
         .iter()
         .map(|(r, name)| {
-            let mut row = Vec::new();
-            if !s.anonymous {
-                row.push(T(name.clone().unwrap_or_default()));
-            }
+            let mut row = vec![T(name.clone().unwrap_or_default())];
             for q in &qs {
                 let v = answers
                     .iter()

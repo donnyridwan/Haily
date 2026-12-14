@@ -77,6 +77,8 @@
 							<li>{#if a.name}<span class="muted who">{a.name}</span>{/if}<span>{a.value}</span></li>
 						{/each}
 					</ul>
+				{:else if q.kind === 'text'}
+					<p class="small muted">{t('surveys.anon_text_hidden')}</p>
 				{/if}
 			</section>
 		{/each}

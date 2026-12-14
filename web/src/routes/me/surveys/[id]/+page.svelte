@@ -18,7 +18,7 @@
 	let busy = $state(false);
 
 	$effect(() => {
-		get<SurveyDetail<MySurvey>>(`/surveys/${id}`)
+		get<SurveyDetail<MySurvey>>(`/surveys/${id}?mine=1`)
 			.then((v) => (s = v))
 			.catch((e) => (error = tError(e instanceof ApiError ? e.code : null)));
 	});

@@ -993,6 +993,28 @@ fn snapshot(r: Option<&Record>) -> Value {
     })
 }
 
+/// The recorded clock-in / clock-out of one day, in local minutes.
+pub async fn recorded_minutes(
+    db: &SqlitePool,
+    tz: &str,
+    employee_id: i64,
+    date: Date,
+) -> ApiResult<(Option<i32>, Option<i32>)> {
+    let row: Option<(Option<String>, Option<String>)> = sqlx::query_as(
+        "SELECT in_at, out_at FROM attendance WHERE employee_id = ? AND work_date = ?",
+    )
+    .bind(employee_id)
+    .bind(fmt_date(date))
+    .fetch_optional(db)
+    .await?;
+    let minutes = |ts: Option<String>| {
+        ts.as_deref()
+            .and_then(parse_ts)
+            .map(|t| local_minutes(t, tz))
+    };
+    Ok(row.map_or((None, None), |(i, o)| (minutes(i), minutes(o))))
+}
+
 /// A correction ready to be written: computed outside the transaction.
 pub struct Correction {
     employee_id: i64,

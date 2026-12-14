@@ -540,6 +540,10 @@ async fn validate_profile(
             continue;
         };
         let to = clean_profile_value(field, *max, raw)?;
+        // The phone may be the only way to sign in; only an admin can remove it.
+        if *field == "phone" && to.is_none() {
+            return Err(ApiError::required("phone"));
+        }
         if to != from {
             changes.insert(field.to_string(), json!({ "from": from, "to": to }));
         }
@@ -585,19 +589,9 @@ async fn validate_correction(
     let minute = parse_hm(field(form, "time").ok_or(ApiError::required("time"))?)
         .ok_or(ApiError::invalid("time"))?;
     let reason = required_text(form.text("reason").unwrap_or_default(), "reason", 1000)?;
-    let recorded: Option<(Option<String>, Option<String>)> = sqlx::query_as(
-        "SELECT in_at, out_at FROM attendance WHERE employee_id = ? AND work_date = ?",
-    )
-    .bind(employee_id)
-    .bind(fmt_date(date))
-    .fetch_optional(&state.db)
-    .await?;
-    let minutes = |ts: Option<String>| {
-        ts.as_deref()
-            .and_then(crate::timeutil::parse_ts)
-            .map(|t| crate::timeutil::local_minutes(t, &biz.timezone))
-    };
-    let (rec_in, rec_out) = recorded.map_or((None, None), |(i, o)| (minutes(i), minutes(o)));
+    let (rec_in, rec_out) =
+        crate::routes::attendance::recorded_minutes(&state.db, &biz.timezone, employee_id, date)
+            .await?;
     let (in_min, out_min) = if which == "in" {
         (Some(minute), rec_out)
     } else {
@@ -766,15 +760,32 @@ async fn decide(
     let correction = if approve && row.kind == "correction" {
         let biz = business(&state.db).await?;
         let date = parse_date(&row.start_date).ok_or_else(ApiError::internal)?;
-        let m = |v: Option<i64>| v.map(|v| v as i32);
+        // Only the side the employee asked about changes; the other side is
+        // read now, so an admin fix made after the request is kept.
+        let (rec_in, rec_out) = crate::routes::attendance::recorded_minutes(
+            &state.db,
+            &biz.timezone,
+            row.employee_id,
+            date,
+        )
+        .await?;
+        let which = row
+            .payload
+            .as_ref()
+            .and_then(|p| p.0["which"].as_str().map(String::from));
+        let (in_min, out_min) = match which.as_deref() {
+            Some("in") => (row.start_min.map(|v| v as i32), rec_out),
+            Some("out") => (rec_in, row.end_min.map(|v| v as i32)),
+            _ => return Err(ApiError::internal()),
+        };
         Some(
             crate::routes::attendance::prepare_correction(
                 &state.db,
                 &biz,
                 row.employee_id,
                 date,
-                m(row.start_min),
-                m(row.end_min),
+                in_min,
+                out_min,
             )
             .await?,
         )
@@ -803,7 +814,7 @@ async fn decide(
         )
         .await?;
     }
-    sqlx::query("UPDATE requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
+    let done = sqlx::query("UPDATE requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
         .bind(status)
         .bind(admin.id)
         .bind(fmt_ts(now))
@@ -812,6 +823,10 @@ async fn decide(
         .bind(id)
         .execute(&mut *tx)
         .await?;
+    if done.rows_affected() != 1 {
+        // Another admin decided it meanwhile; drop everything this call wrote.
+        return Err(ApiError::conflict("request.not_pending"));
+    }
     activity::log(&mut tx, now, Some(admin.id), if approve { "request.approved" } else { "request.rejected" },
         Some(("request", id)), json!({ "employee_id": row.employee_id, "kind": row.kind, "note": note, "over_quota": row.over_quota })).await?;
     activity::notify(

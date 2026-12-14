@@ -9,7 +9,7 @@
 	let rows = $state<MyPolicy[] | null>(null);
 	let error = $state<string | null>(null);
 	$effect(() => {
-		get<MyPolicy[]>('/policies')
+		get<MyPolicy[]>('/policies?mine=1')
 			.then((p) => (rows = [...p].sort((a, b) => Number(a.acked) - Number(b.acked))))
 			.catch((e) => (error = tError(e instanceof ApiError ? e.code : null)));
 	});

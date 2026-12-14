@@ -51,7 +51,7 @@
 		get<{ unread: number }>('/announcements')
 			.then((a) => (unread = a.unread))
 			.catch(() => {});
-		get<{ acked: boolean }[]>('/policies')
+		get<{ acked: boolean }[]>('/policies?mine=1')
 			.then((p) => (policiesNew = p.filter((x) => !x.acked).length))
 			.catch(() => {});
 		get<{ returned_on: string | null }[]>('/me/assets')

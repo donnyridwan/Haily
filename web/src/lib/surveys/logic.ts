@@ -1,7 +1,7 @@
 /** Survey form helpers. The server validates everything again. */
 import type { Draft, Question } from './types.js';
 
-/** Builder draft -> POST/PUT /surveys body. Choice options are typed comma-separated. */
+/** Builder draft -> POST/PUT /surveys body. Choice options are typed one per line. */
 export function toBody(d: Draft) {
 	return {
 		title: d.title.trim(),
@@ -15,7 +15,7 @@ export function toBody(d: Draft) {
 			options:
 				q.kind === 'choice'
 					? q.options
-							.split(',')
+							.split('\n')
 							.map((o) => o.trim())
 							.filter(Boolean)
 					: [],

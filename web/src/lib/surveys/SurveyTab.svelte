@@ -46,7 +46,7 @@
 			location_id: d.location_id ? String(d.location_id) : '',
 			anonymous: d.anonymous,
 			closes_on: d.closes_on ?? '',
-			questions: d.questions.map((q) => ({ kind: q.kind, prompt: q.prompt, options: q.options.join(', '), required: q.required }))
+			questions: d.questions.map((q) => ({ kind: q.kind, prompt: q.prompt, options: q.options.join('\n'), required: q.required }))
 		};
 		editId = s.id;
 		writeOpen = true;
@@ -153,7 +153,7 @@
 						</div>
 						<input class="input" bind:value={q.prompt} maxlength="300" placeholder={t('surveys.q_prompt')} aria-label={t('surveys.q_prompt')} />
 						{#if q.kind === 'choice'}
-							<input class="input" bind:value={q.options} placeholder={t('surveys.q_options')} aria-label={t('surveys.q_options')} />
+							<textarea class="textarea" rows="3" bind:value={q.options} placeholder={t('surveys.q_options')} aria-label={t('surveys.q_options')}></textarea>
 						{:else if q.kind === 'scale'}
 							<span class="small muted">{t('surveys.scale_hint')}</span>
 						{/if}

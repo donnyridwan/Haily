@@ -16,7 +16,7 @@
 	let busy = $state(false);
 
 	$effect(() => {
-		get<MyPolicy>(`/policies/${id}`)
+		get<MyPolicy>(`/policies/${id}?mine=1`)
 			.then((p) => (item = p))
 			.catch((e) => (error = tError(e instanceof ApiError ? e.code : null)));
 	});

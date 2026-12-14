@@ -76,7 +76,7 @@
 		get<{ rows: Announcement[]; unread: number }>('/announcements')
 			.then((r) => (news = r))
 			.catch(() => (news = null));
-		get<MySurvey[]>('/surveys')
+		get<MySurvey[]>('/surveys?mine=1')
 			.then((r) => (surveys = r.filter((x) => !x.answered)))
 			.catch(() => (surveys = []));
 		const stop = clock.start();

@@ -108,10 +108,7 @@ async fn survey_anonymous_has_no_names() {
     let text = String::from_utf8_lossy(&res.body).to_string();
     assert!(!text.contains("Sari"), "{text}");
     assert!(res.json().get("pending").is_none());
-    assert_eq!(
-        res.json()["questions"][1]["answers"][0]["value"],
-        "Ukuran 34 ya"
-    );
+    assert!(!text.contains("Ukuran 34 ya"), "totals only: {text}");
     let user_id: Option<i64> = sqlx::query_scalar("SELECT user_id FROM survey_responses")
         .fetch_one(&app.state.db)
         .await
@@ -203,5 +200,75 @@ async fn survey_needs_valid_questions() {
     assert_eq!(
         app.post(&admin, "/surveys", b).await.code(),
         "survey.choice_options"
+    );
+}
+
+#[tokio::test]
+async fn anonymous_answers_cannot_be_joined_to_people() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let (id, qs) = open_survey(&app, &admin, true).await;
+    answer(&app, &sari, id, &qs, ["L", "Gaji telat", "5"]).await;
+    // Who answered is kept with no time and no insertion order, so it cannot
+    // be lined up with the responses.
+    let cols: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM pragma_table_info('survey_participants') ORDER BY name",
+    )
+    .fetch_all(&app.state.db)
+    .await
+    .unwrap();
+    assert_eq!(cols, ["survey_id", "user_id"]);
+    assert!(
+        sqlx::query("SELECT rowid FROM survey_participants")
+            .fetch_all(&app.state.db)
+            .await
+            .is_err(),
+        "WITHOUT ROWID"
+    );
+    // The spreadsheet holds totals only, never a written answer.
+    let xlsx = app.get(&admin, &format!("/surveys/{id}/export")).await.body;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(xlsx)).unwrap();
+    let mut text = String::new();
+    for i in 0..zip.len() {
+        std::io::Read::read_to_string(&mut zip.by_index(i).unwrap(), &mut text).unwrap();
+    }
+    assert!(!text.contains("Gaji telat"));
+    assert!(text.contains("Jumlah"));
+    // Spec: anonymous surveys show totals only, no list of text answers.
+    let res = app
+        .get(&admin, &format!("/surveys/{id}/results"))
+        .await
+        .json();
+    assert!(res["questions"][1].get("answers").is_none());
+    assert_eq!(res["questions"][1]["count"], 1);
+}
+
+#[tokio::test]
+async fn admin_who_is_an_employee_answers_from_me() {
+    let app = TestApp::new().await;
+    let (admin, loc) = app.setup_with_location().await;
+    let r = app
+        .post(&admin, "/employees", json!({ "user_id": 1, "position": "Pemilik", "location_id": loc, "employment_type": "permanent" }))
+        .await;
+    assert_eq!(
+        r.status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    let (_, sari) = app.add_employee(&admin, loc, "Sari", "081355556666").await;
+    let (id, qs) = open_survey(&app, &admin, false).await;
+    answer(&app, &sari, id, &qs, ["M", "30", ""]).await;
+    let mine = app.get(&admin, "/surveys?mine=1").await.json();
+    assert_eq!(
+        mine[0]["answered"], false,
+        "someone else answering does not count for me"
+    );
+    assert_eq!(
+        app.get(&admin, &format!("/surveys/{id}?mine=1"))
+            .await
+            .json()["answered"],
+        false
     );
 }
