@@ -1,0 +1,1 @@
+[{ "path": "/", "role": "admin" }, { "path": "/announcements", "role": "admin" }, { "path": "/announcements?tab=policies", "role": "admin" }, { "path": "/announcements?tab=surveys", "role": "admin" }, { "path": "/announcements/surveys/1", "role": "admin" }, { "path": "/more", "role": "admin" }]
