@@ -7,7 +7,8 @@
 	import { page } from '$app/state';
 	import { del, get, patch, post, qs, upload } from '#lib/api/client.js';
 	import { Avatar, Badge, Button, Dialog, Empty, Icon, toast } from '#lib/components/index.js';
-	import DeactivateDialog from '#lib/employees/DeactivateDialog.svelte';
+	import AssetsCard from '#lib/employees/AssetsCard.svelte';
+	import OffboardDialog from '#lib/employees/OffboardDialog.svelte';
 	import EditEmployeePanel from '#lib/employees/EditEmployeePanel.svelte';
 	import IssueWarningDialog from '#lib/employees/IssueWarningDialog.svelte';
 	import { accountBadge, createLink, docTypeLabel, errorOf, formatMoment, monthName, today, tsDate, typeLabel, typeTone } from '#lib/employees/labels.js';
@@ -160,12 +161,23 @@
 		const items: MenuItem[] = [{ label: t('employees.menu.photo'), icon: 'camera', onclick: () => photoInput?.click() }];
 		if (emp.active) {
 			items.push({ label: t(emp.has_password ? 'employees.menu.reset' : 'employees.menu.invite'), icon: emp.has_password ? 'key' : 'link', onclick: showLink });
-			items.push({ label: t('employees.menu.deactivate'), icon: 'userX', danger: true, onclick: () => (deactivateOpen = true) });
+			if (emp.exit_date) items.push({ label: t('employees.menu.cancel_offboard'), icon: 'x', onclick: cancelOffboard });
+			else items.push({ label: t('employees.menu.offboard'), icon: 'userX', danger: true, onclick: () => (deactivateOpen = true) });
 		} else {
 			items.push({ label: t('employees.menu.reactivate'), icon: 'refresh', onclick: reactivate });
 		}
 		return items;
 	});
+
+	async function cancelOffboard() {
+		try {
+			await post(`/employees/${id}/offboard/cancel`, {});
+			toast.show(t('employees.offboard.cancelled'));
+			loadEmployee();
+		} catch (err) {
+			toast.show(tError(errorOf(err).code), 'error');
+		}
+	}
 
 	function validity(d: DocumentRow): string {
 		if (d.contract_start && d.contract_end) return formatRange(d.contract_start, d.contract_end);
@@ -209,6 +221,15 @@
 		</div>
 	</div>
 
+	{#if emp.active && emp.exit_date}
+		<div class="inactive">
+			<p class="note">
+				<Icon name="userX" size={15} />
+				<span>{t('employees.offboard.banner', { date: formatDate(emp.exit_date), reason: emp.exit_reason ? t(`employees.exit_reason.${emp.exit_reason}`) : '' })}</span>
+			</p>
+			<Button variant="secondary" size="md" icon="x" onclick={cancelOffboard}>{t('employees.menu.cancel_offboard')}</Button>
+		</div>
+	{/if}
 	{#if !emp.active}
 		<div class="inactive">
 			<p class="note">
@@ -230,11 +251,14 @@
 		<a class="segment" href={tabHref('warnings')} aria-current={tab === 'warnings' ? 'page' : undefined}
 			><Icon name="flag" size={14} />{t('employees.detail.tab_warnings')}<span class="seg-count">{warnings.length}</span></a
 		>
+		<a class="segment" href={tabHref('assets')} aria-current={tab === 'assets' ? 'page' : undefined}><Icon name="layers" size={14} />{t('employees.detail.tab_assets')}</a>
 	</nav>
 
 	<div class="cols">
 		<div class="main-col" class:fill={tab === 'data'}>
-			{#if tab === 'docs'}
+			{#if tab === 'assets'}
+				<AssetsCard employeeId={emp.id} />
+			{:else if tab === 'docs'}
 				{#if emp.active && contract && (contract.ended || contract.days <= 60)}
 					<p class="note" data-tone="yellow">
 						<Icon name="triangle" size={15} />
@@ -403,7 +427,7 @@
 	</div>
 
 	<EditEmployeePanel bind:open={editOpen} employee={emp} {locations} onsaved={loadEmployee} />
-	<DeactivateDialog bind:open={deactivateOpen} employee={emp} ondone={loadEmployee} />
+	<OffboardDialog bind:open={deactivateOpen} employee={emp} ondone={loadEmployee} />
 	<UploadDocumentDialog bind:open={uploadOpen} employee={emp} onuploaded={loadDocs} />
 	<IssueWarningDialog bind:open={warnOpen} employee={emp} level={nextWarningLevel(warnings)} onissued={loadWarnings} />
 	<LinkDialog bind:open={linkOpen} {link} name={emp.name} />

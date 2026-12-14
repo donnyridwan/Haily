@@ -28,6 +28,7 @@ pub async fn hourly(state: &AppState) {
     }
     report("contract reminders", contract_reminders(state).await);
     report("probation reminders", probation_reminders(state).await);
+    report("finished exits", finish_exits(state).await);
     match crate::routes::attendance::purge_photos(state).await {
         Ok(removed) if removed > 0 => tracing::info!(removed, "old attendance photos deleted"),
         r => report("photo retention", r.map(|_| ())),
@@ -102,6 +103,46 @@ pub async fn probation_reminders(state: &AppState) -> crate::error::ApiResult<()
             Some(&format!("/employees/{emp}")),
         )
         .await?;
+    }
+    Ok(())
+}
+
+/// Close the accounts of employees whose last day has passed (offboarding).
+pub async fn finish_exits(state: &AppState) -> crate::error::ApiResult<()> {
+    let Ok(biz) = crate::routes::business(&state.db).await else {
+        return Ok(());
+    };
+    let now = state.clock.now();
+    let today = crate::timeutil::fmt_date(crate::timeutil::local_date(now, &biz.timezone));
+    let due: Vec<(i64, i64, bool, String, Option<String>)> = sqlx::query_as(
+        "SELECT e.id, e.user_id, u.is_owner, e.exit_date, e.exit_reason FROM employees e JOIN users u ON u.id = e.user_id
+         WHERE e.active = 1 AND e.exit_date < ?",
+    )
+    .bind(&today)
+    .fetch_all(&state.db)
+    .await?;
+    for (id, user_id, is_owner, last_day, reason) in due {
+        let mut tx = state.db.begin().await?;
+        crate::routes::employees::deactivate_now(
+            &mut tx,
+            id,
+            user_id,
+            is_owner,
+            &last_day,
+            reason.as_deref(),
+            now,
+        )
+        .await?;
+        crate::activity::log(
+            &mut tx,
+            now,
+            None,
+            "employee.deactivated",
+            Some(("employee", id)),
+            serde_json::json!({ "reason": reason, "date": last_day, "offboarding": true }),
+        )
+        .await?;
+        tx.commit().await?;
     }
     Ok(())
 }

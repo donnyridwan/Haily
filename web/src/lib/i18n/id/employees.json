@@ -50,7 +50,9 @@
 		"reset": "Atur ulang kata sandi",
 		"deactivate": "Nonaktifkan",
 		"reactivate": "Aktifkan lagi",
-		"photo": "Ganti foto"
+		"photo": "Ganti foto",
+		"offboard": "Proses keluar",
+		"cancel_offboard": "Batalkan proses keluar"
 	},
 	"form": {
 		"full_name": "Nama lengkap",
@@ -140,7 +142,8 @@
 		"photo_saved": "Foto disimpan",
 		"saved": "Data disimpan",
 		"not_found": "Karyawan tidak ditemukan",
-		"probation_end": "Masa percobaan sampai"
+		"probation_end": "Masa percobaan sampai",
+		"tab_assets": "Barang"
 	},
 	"doc_type": {
 		"contract": "Kontrak kerja",
@@ -216,5 +219,49 @@
 		"reason": "Alasan",
 		"confirm": "Nonaktifkan",
 		"done": "Karyawan dinonaktifkan"
+	},
+	"exit_reason": {
+		"resigned": "Mengundurkan diri",
+		"contract_end": "Kontrak selesai",
+		"dismissed": "Diberhentikan",
+		"other": "Lainnya"
+	},
+	"offboard": {
+		"title": "Proses keluar · {name}",
+		"text": "Akun {name} tetap bisa dipakai sampai hari terakhir kerja, lalu nonaktif otomatis.",
+		"last_day": "Hari terakhir kerja",
+		"reason": "Alasan keluar",
+		"note": "Catatan",
+		"assets": "Barang yang harus kembali",
+		"assets_help": "Centang yang sudah diserahkan. Yang belum kembali tetap muncul di Beranda sampai ditandai kembali.",
+		"c1": "Hari terakhir tetap masuk rekap kehadiran dan periode gaji bulan itu",
+		"c2": "Setelah itu akun nonaktif; data, slip, dan riwayatnya tetap tersimpan",
+		"c3": "Bisa dibatalkan sebelum hari terakhir, atau diaktifkan lagi nanti",
+		"confirm": "Proses keluar",
+		"scheduled": "Akun nonaktif setelah {date}",
+		"done": "Karyawan dinonaktifkan",
+		"cancelled": "Proses keluar dibatalkan",
+		"banner": "Keluar setelah {date} · {reason}"
+	},
+	"assets": {
+		"title": "Barang yang dipegang",
+		"add": "Catat barang",
+		"add_title": "Catat barang",
+		"edit_title": "Ubah barang",
+		"empty": "Belum ada barang",
+		"empty_text": "Catat seragam, kunci, atau HP kantor yang dipegang karyawan ini.",
+		"col_name": "Barang",
+		"col_note": "Kode / catatan",
+		"col_handed": "Diserahkan",
+		"col_status": "Status",
+		"held": "Dipegang",
+		"returned": "Dikembalikan",
+		"returned_on": "Kembali {date}",
+		"mark_returned": "Tandai dikembalikan",
+		"mark_held": "Tandai masih dipegang",
+		"menu": "Aksi untuk {name}",
+		"deleted": "Barang dihapus",
+		"name_ph": "Seragam kasir · 2 stel",
+		"note_ph": "Ukuran M, nomor seri…"
 	}
 }

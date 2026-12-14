@@ -71,5 +71,7 @@
 	"empty_requests_text": "Leave, time off, overtime and reimbursement requests from employees will land in the inbox.",
 	"probation_title": "Probation ending soon",
 	"probation_ends": "{name} · probation ends {date} (in {n} days)",
-	"probation_today": "{name} · probation ends today"
+	"probation_today": "{name} · probation ends today",
+	"assets_title": "Assets not returned",
+	"assets_sub": "{name} · {items}"
 }

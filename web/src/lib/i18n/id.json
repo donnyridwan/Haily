@@ -213,6 +213,9 @@
 		},
 		"holidays": {
 			"unknown_year": "Daftar libur nasional untuk tahun ini belum tersedia. Tambahkan manual."
+		},
+		"asset": {
+			"returned_before_handed": "Tanggal kembali tidak bisa sebelum tanggal diserahkan."
 		}
 	},
 	"gallery": {
@@ -271,7 +274,9 @@
 			"created": "menambah karyawan",
 			"deactivated": "menonaktifkan karyawan",
 			"reactivated": "mengaktifkan lagi karyawan",
-			"updated": "mengubah data karyawan"
+			"updated": "mengubah data karyawan",
+			"offboarded": "memproses karyawan keluar",
+			"offboard_cancelled": "membatalkan proses keluar"
 		},
 		"location": {
 			"created": "menambah lokasi",
@@ -324,6 +329,11 @@
 			"updated": "mengubah hari libur",
 			"deleted": "menghapus hari libur",
 			"filled": "mengisi libur nasional"
+		},
+		"asset": {
+			"created": "mencatat barang",
+			"updated": "mengubah catatan barang",
+			"deleted": "menghapus catatan barang"
 		}
 	},
 	"weekday": {

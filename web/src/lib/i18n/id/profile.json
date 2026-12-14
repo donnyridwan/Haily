@@ -43,5 +43,8 @@
 		"note": "Data berubah setelah disetujui Admin. Nama, jabatan, dan gaji hanya bisa diubah Admin.",
 		"reason": "Keterangan",
 		"proof": "Bukti"
-	}
+	},
+	"assets": "Barang saya",
+	"assets_count": "{n} barang",
+	"assets_empty": "Tidak ada barang yang kamu pegang."
 }

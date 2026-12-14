@@ -51,7 +51,11 @@
 		get<{ unread: number }>('/announcements')
 			.then((a) => (unread = a.unread))
 			.catch(() => {});
+		get<{ returned_on: string | null }[]>('/me/assets')
+			.then((a) => (assetsHeld = a.filter((x) => !x.returned_on).length))
+			.catch(() => {});
 	});
+	let assetsHeld = $state<number | null>(null);
 
 	const contractEnd = $derived(docs ? latestContractEnd(docs) : null);
 	const activeWarnings = $derived(warnings?.filter((w) => w.active).length ?? 0);
@@ -66,6 +70,7 @@
 			label: t('profile.warnings'),
 			meta: !warnings ? '' : activeWarnings ? t('profile.warnings_active', { n: activeWarnings }) : warnings.length ? '' : t('profile.none')
 		},
+		{ href: '/me/profile/assets', icon: 'layers', label: t('profile.assets'), meta: assetsHeld ? t('profile.assets_count', { n: assetsHeld }) : '' },
 		{ href: '/me/info', icon: 'megaphone', label: t('profile.announcements'), meta: unread ? t('profile.new_count', { n: unread }) : '' },
 		{ onclick: () => ((pwOpen = true), (pwError = null)), icon: 'key', label: t('profile.change_password') }
 	]);

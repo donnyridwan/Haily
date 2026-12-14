@@ -71,5 +71,7 @@
 	"empty_requests_text": "Cuti, izin, lembur, dan reimbursement dari karyawan akan masuk ke kotak masuk.",
 	"probation_title": "Masa percobaan segera berakhir",
 	"probation_ends": "{name} · percobaan selesai {date} ({n} hari lagi)",
-	"probation_today": "{name} · percobaan selesai hari ini"
+	"probation_today": "{name} · percobaan selesai hari ini",
+	"assets_title": "Barang belum kembali",
+	"assets_sub": "{name} · {items}"
 }

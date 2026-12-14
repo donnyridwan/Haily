@@ -54,6 +54,10 @@
 	get<Expiring[]>('/contracts/expiring?days=30')
 		.then((e) => (expiring = e))
 		.catch(() => {});
+	let outstanding = $state<{ asset_id: number; name: string; employee_id: number; employee_name: string }[]>([]);
+	get<typeof outstanding>('/assets/outstanding')
+		.then((o) => (outstanding = o))
+		.catch(() => {});
 	let probation = $state<{ employee_id: number; name: string; probation_end: string }[]>([]);
 	get<typeof probation>('/employees/probation-ending?days=14')
 		.then((p) => (probation = p))
@@ -156,6 +160,11 @@
 						? t('home.contract_today', { name: c.name })
 						: t('home.contract_ends', { name: c.name, date, n });
 			out.push({ key: 'contract', icon: 'file', title: t('home.contract_title'), sub, count: String(expiring.length), href: `/employees/${c.employee_id}` });
+		}
+		if (outstanding.length) {
+			const first = outstanding[0];
+			const items = outstanding.filter((o) => o.employee_id === first.employee_id).map((o) => o.name);
+			out.push({ key: 'assets', icon: 'layers', title: t('home.assets_title'), sub: t('home.assets_sub', { name: first.employee_name, items: items.join(', ') }), count: String(outstanding.length), href: `/employees/${first.employee_id}?tab=assets` });
 		}
 		if (probation.length) {
 			const p = probation[0];

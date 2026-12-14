@@ -39,6 +39,9 @@ export type EmployeeDetail = Omit<EmployeeRow, 'contract_end' | 'active_warning'
 	bank_holder: string | null;
 	leave_quota: number | null;
 	probation_end: string | null;
+	exit_date: string | null;
+	exit_reason: 'resigned' | 'contract_end' | 'dismissed' | 'other' | null;
+	exit_note: string | null;
 	leave_quota_effective: number;
 	deactivated_at: string | null;
 	deactivation_reason: string | null;
@@ -86,3 +89,12 @@ export type MonthView = {
 };
 
 export type OvertimeRow = { start_date: string; start_min: number | null; end_min: number | null };
+
+export type Asset = {
+	id: number;
+	employee_id: number;
+	name: string;
+	note: string;
+	handed_on: string;
+	returned_on: string | null;
+};

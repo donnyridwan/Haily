@@ -4,7 +4,7 @@
 	import { get, post } from '#lib/api/client.js';
 	import { Avatar, Badge, Button, Empty, Icon, toast } from '#lib/components/index.js';
 	import AddEmployeePanel from '#lib/employees/AddEmployeePanel.svelte';
-	import DeactivateDialog from '#lib/employees/DeactivateDialog.svelte';
+	import OffboardDialog from '#lib/employees/OffboardDialog.svelte';
 	import { accountBadge, createLink, errorOf, today, typeLabel, typeTone } from '#lib/employees/labels.js';
 	import LinkDialog from '#lib/employees/LinkDialog.svelte';
 	import { contractState, filterEmployees, groupByLocation, type ListFilter } from '#lib/employees/logic.js';
@@ -79,7 +79,7 @@
 		const items: MenuItem[] = [{ label: t('employees.menu.view'), icon: 'user', onclick: () => goto(`/employees/${r.id}`) }];
 		if (r.active) {
 			items.push({ label: t(r.has_password ? 'employees.menu.reset' : 'employees.menu.invite'), icon: r.has_password ? 'key' : 'link', onclick: () => makeLink(r) });
-			items.push({ label: t('employees.menu.deactivate'), icon: 'userX', danger: true, onclick: () => ((target = r), (deactivateOpen = true)) });
+			items.push({ label: t('employees.menu.offboard'), icon: 'userX', danger: true, onclick: () => ((target = r), (deactivateOpen = true)) });
 		} else {
 			items.push({ label: t('employees.menu.reactivate'), icon: 'refresh', onclick: () => reactivate(r) });
 		}
@@ -248,7 +248,7 @@
 
 <AddEmployeePanel bind:open={addOpen} {locations} oncreated={(r) => (load(), r.invite && showLink(r.name, r.invite))} />
 <LinkDialog bind:open={linkOpen} {link} name={linkName} />
-<DeactivateDialog bind:open={deactivateOpen} employee={target} ondone={load} />
+<OffboardDialog bind:open={deactivateOpen} employee={target} ondone={load} />
 
 <style>
 	.bars {

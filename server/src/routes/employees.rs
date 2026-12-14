@@ -26,6 +26,8 @@ pub fn router() -> Router<AppState> {
         .route("/employees/{id}", get(detail).patch(update))
         .route("/employees/{id}/deactivate", post(deactivate))
         .route("/employees/{id}/reactivate", post(reactivate))
+        .route("/employees/{id}/offboard", post(offboard))
+        .route("/employees/{id}/offboard/cancel", post(cancel_offboard))
         .route("/employees/{id}/photo", get(photo).post(upload_photo))
         .route(
             "/employees/{id}/documents",
@@ -461,6 +463,9 @@ struct EmployeeDetail {
     bank_holder: Option<String>,
     leave_quota: Option<i64>,
     probation_end: Option<String>,
+    exit_date: Option<String>,
+    exit_reason: Option<String>,
+    exit_note: Option<String>,
     active: bool,
     deactivated_at: Option<String>,
     deactivation_reason: Option<String>,
@@ -489,7 +494,7 @@ async fn detail(
         "SELECT e.id, e.user_id, u.name, u.phone, u.email, e.employee_no, e.position, e.location_id,
                 l.name AS location_name, e.employment_type, e.join_date, e.birth_date, e.address,
                 e.emergency_name, e.emergency_phone, e.bank_name, e.bank_account, e.bank_holder,
-                e.leave_quota, e.probation_end, e.active, e.deactivated_at, e.deactivation_reason,
+                e.leave_quota, e.probation_end, e.exit_date, e.exit_reason, e.exit_note, e.active, e.deactivated_at, e.deactivation_reason,
                 e.photo_path IS NOT NULL AS has_photo, u.password_hash IS NOT NULL AS has_password,
                 u.is_admin, u.is_owner
          FROM employees e JOIN users u ON u.id = e.user_id JOIN locations l ON l.id = e.location_id
@@ -711,28 +716,20 @@ struct DeactivateBody {
     date: Option<String>,
 }
 
-async fn deactivate(
-    State(state): State<AppState>,
-    AdminUser(admin): AdminUser,
-    Path(id): Path<i64>,
-    JsonBody(b): JsonBody<DeactivateBody>,
-) -> ApiResult<Json<Value>> {
-    let (user_id, is_owner): (i64, bool) = sqlx::query_as(
-        "SELECT e.user_id, u.is_owner FROM employees e JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.active = 1",
-    )
-    .bind(id)
-    .fetch_optional(&state.db)
-    .await?
-    .ok_or_else(ApiError::not_found)?;
-    let reason = optional_text(b.reason.as_deref(), "reason", 300)?;
-    let now = state.clock.now();
-    let biz = business(&state.db).await?;
-    let date = check_date(b.date.as_deref(), "date")?
-        .unwrap_or_else(|| fmt_date(local_date(now, &biz.timezone)));
-    let mut tx = state.db.begin().await?;
+/// Close an employee record and, unless it is the owner, the account (sessions,
+/// unused links and admin rights go too). Shared by deactivate and offboarding.
+pub async fn deactivate_now(
+    tx: &mut sqlx::SqliteConnection,
+    id: i64,
+    user_id: i64,
+    is_owner: bool,
+    date: &str,
+    reason: Option<&str>,
+    now: time::OffsetDateTime,
+) -> ApiResult<()> {
     sqlx::query("UPDATE employees SET active = 0, deactivated_at = ?, deactivation_reason = ?, updated_at = ? WHERE id = ?")
-        .bind(&date)
-        .bind(&reason)
+        .bind(date)
+        .bind(reason)
         .bind(fmt_ts(now))
         .bind(id)
         .execute(&mut *tx)
@@ -753,6 +750,129 @@ async fn deactivate(
             .execute(&mut *tx)
             .await?;
     }
+    Ok(())
+}
+
+pub const EXIT_REASONS: [&str; 4] = ["resigned", "contract_end", "dismissed", "other"];
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct OffboardBody {
+    last_day: Option<String>,
+    reason: Option<String>,
+    note: Option<String>,
+    /// Assets handed back on the last day.
+    returned: Vec<i64>,
+}
+
+/// Plan an employee's exit (11.5). A last day before today closes the account now;
+/// otherwise it stays open and `tasks::finish_exits` closes it the day after.
+async fn offboard(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<i64>,
+    JsonBody(b): JsonBody<OffboardBody>,
+) -> ApiResult<Json<Value>> {
+    let (user_id, is_owner): (i64, bool) = sqlx::query_as(
+        "SELECT e.user_id, u.is_owner FROM employees e JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.active = 1",
+    )
+    .bind(id)
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or_else(ApiError::not_found)?;
+    let last_day =
+        check_date(b.last_day.as_deref(), "last_day")?.ok_or(ApiError::required("last_day"))?;
+    let reason = b.reason.as_deref().unwrap_or_default();
+    if !EXIT_REASONS.contains(&reason) {
+        return Err(ApiError::invalid("reason"));
+    }
+    let note = optional_text(b.note.as_deref(), "note", 300)?;
+    let now = state.clock.now();
+    let today = fmt_date(local_date(now, &business(&state.db).await?.timezone));
+    let scheduled = last_day >= today;
+    let mut tx = state.db.begin().await?;
+    sqlx::query("UPDATE employees SET exit_date = ?, exit_reason = ?, exit_note = ?, updated_at = ? WHERE id = ?")
+        .bind(&last_day)
+        .bind(reason)
+        .bind(&note)
+        .bind(fmt_ts(now))
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    for asset in &b.returned {
+        sqlx::query("UPDATE assets SET returned_on = ? WHERE id = ? AND employee_id = ? AND returned_on IS NULL")
+            .bind(&last_day)
+            .bind(asset)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
+    }
+    if !scheduled {
+        deactivate_now(&mut tx, id, user_id, is_owner, &last_day, Some(reason), now).await?;
+    }
+    activity::log(&mut tx, now, Some(admin.id), "employee.offboarded", Some(("employee", id)),
+        json!({ "last_day": last_day, "reason": reason, "note": note, "returned": b.returned, "scheduled": scheduled })).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "scheduled": scheduled })))
+}
+
+async fn cancel_offboard(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<i64>,
+) -> ApiResult<Json<Value>> {
+    let now = state.clock.now();
+    let mut tx = state.db.begin().await?;
+    let r = sqlx::query("UPDATE employees SET exit_date = NULL, exit_reason = NULL, exit_note = NULL, updated_at = ? WHERE id = ? AND active = 1 AND exit_date IS NOT NULL")
+        .bind(fmt_ts(now))
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    if r.rows_affected() == 0 {
+        return Err(ApiError::not_found());
+    }
+    activity::log(
+        &mut tx,
+        now,
+        Some(admin.id),
+        "employee.offboard_cancelled",
+        Some(("employee", id)),
+        json!({}),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(ok())
+}
+
+async fn deactivate(
+    State(state): State<AppState>,
+    AdminUser(admin): AdminUser,
+    Path(id): Path<i64>,
+    JsonBody(b): JsonBody<DeactivateBody>,
+) -> ApiResult<Json<Value>> {
+    let (user_id, is_owner): (i64, bool) = sqlx::query_as(
+        "SELECT e.user_id, u.is_owner FROM employees e JOIN users u ON u.id = e.user_id WHERE e.id = ? AND e.active = 1",
+    )
+    .bind(id)
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or_else(ApiError::not_found)?;
+    let reason = optional_text(b.reason.as_deref(), "reason", 300)?;
+    let now = state.clock.now();
+    let biz = business(&state.db).await?;
+    let date = check_date(b.date.as_deref(), "date")?
+        .unwrap_or_else(|| fmt_date(local_date(now, &biz.timezone)));
+    let mut tx = state.db.begin().await?;
+    deactivate_now(
+        &mut tx,
+        id,
+        user_id,
+        is_owner,
+        &date,
+        reason.as_deref(),
+        now,
+    )
+    .await?;
     activity::log(
         &mut tx,
         now,
@@ -779,7 +899,7 @@ async fn reactivate(
             .ok_or_else(ApiError::not_found)?;
     let now = state.clock.now();
     let mut tx = state.db.begin().await?;
-    sqlx::query("UPDATE employees SET active = 1, deactivated_at = NULL, deactivation_reason = NULL, updated_at = ? WHERE id = ?")
+    sqlx::query("UPDATE employees SET active = 1, deactivated_at = NULL, deactivation_reason = NULL, exit_date = NULL, exit_reason = NULL, exit_note = NULL, updated_at = ? WHERE id = ?")
         .bind(fmt_ts(now))
         .bind(id)
         .execute(&mut *tx)

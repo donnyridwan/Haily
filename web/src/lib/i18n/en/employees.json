@@ -50,7 +50,9 @@
 		"reset": "Reset password",
 		"deactivate": "Deactivate",
 		"reactivate": "Reactivate",
-		"photo": "Change photo"
+		"photo": "Change photo",
+		"offboard": "Offboard",
+		"cancel_offboard": "Cancel offboarding"
 	},
 	"form": {
 		"full_name": "Full name",
@@ -140,7 +142,8 @@
 		"photo_saved": "Photo saved",
 		"saved": "Details saved",
 		"not_found": "Employee not found",
-		"probation_end": "Probation ends"
+		"probation_end": "Probation ends",
+		"tab_assets": "Assets"
 	},
 	"doc_type": {
 		"contract": "Employment contract",
@@ -216,5 +219,49 @@
 		"reason": "Reason",
 		"confirm": "Deactivate",
 		"done": "Employee deactivated"
+	},
+	"exit_reason": {
+		"resigned": "Resigned",
+		"contract_end": "Contract ended",
+		"dismissed": "Dismissed",
+		"other": "Other"
+	},
+	"offboard": {
+		"title": "Offboard {name}",
+		"text": "{name} can keep using the account until the last day; it closes automatically after that.",
+		"last_day": "Last working day",
+		"reason": "Reason",
+		"note": "Note",
+		"assets": "Assets to hand back",
+		"assets_help": "Tick what has been handed back. Anything else stays on Home until it is marked returned.",
+		"c1": "The last day still counts in attendance and that month's payroll",
+		"c2": "After that the account closes; data, payslips and history are kept",
+		"c3": "Can be cancelled before the last day, or reactivated later",
+		"confirm": "Offboard",
+		"scheduled": "The account closes after {date}",
+		"done": "Employee deactivated",
+		"cancelled": "Offboarding cancelled",
+		"banner": "Leaving after {date} · {reason}"
+	},
+	"assets": {
+		"title": "Assets held",
+		"add": "Add asset",
+		"add_title": "Add asset",
+		"edit_title": "Edit asset",
+		"empty": "No assets yet",
+		"empty_text": "Record uniforms, keys or work phones this employee holds.",
+		"col_name": "Item",
+		"col_note": "Code / note",
+		"col_handed": "Handed over",
+		"col_status": "Status",
+		"held": "Held",
+		"returned": "Returned",
+		"returned_on": "Returned {date}",
+		"mark_returned": "Mark returned",
+		"mark_held": "Mark as held",
+		"menu": "Actions for {name}",
+		"deleted": "Asset deleted",
+		"name_ph": "Cashier uniform · 2 sets",
+		"note_ph": "Size M, serial number…"
 	}
 }

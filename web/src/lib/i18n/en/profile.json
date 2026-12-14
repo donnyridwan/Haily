@@ -43,5 +43,8 @@
 		"note": "Your data changes once an admin approves. Only an admin can change your name, position and pay.",
 		"reason": "Note",
 		"proof": "Proof"
-	}
+	},
+	"assets": "My assets",
+	"assets_count": "{n} items",
+	"assets_empty": "You hold no assets."
 }

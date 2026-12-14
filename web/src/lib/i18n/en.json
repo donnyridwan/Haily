@@ -213,6 +213,9 @@
 		},
 		"holidays": {
 			"unknown_year": "The national holiday list for this year is not available yet. Add the days by hand."
+		},
+		"asset": {
+			"returned_before_handed": "The return date cannot be before the hand-over date."
 		}
 	},
 	"gallery": {
@@ -271,7 +274,9 @@
 			"created": "added an employee",
 			"deactivated": "deactivated an employee",
 			"reactivated": "reactivated an employee",
-			"updated": "updated an employee"
+			"updated": "updated an employee",
+			"offboarded": "offboarded an employee",
+			"offboard_cancelled": "cancelled offboarding"
 		},
 		"location": {
 			"created": "added a location",
@@ -324,6 +329,11 @@
 			"updated": "changed a holiday",
 			"deleted": "deleted a holiday",
 			"filled": "added national holidays"
+		},
+		"asset": {
+			"created": "recorded an asset",
+			"updated": "changed an asset",
+			"deleted": "deleted an asset"
 		}
 	},
 	"weekday": {
