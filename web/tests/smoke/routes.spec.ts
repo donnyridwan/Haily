@@ -85,3 +85,18 @@ test('admin opens a decided request from its link', async ({ page }) => {
 	await page.waitForTimeout(300);
 	expect(new URL(page.url()).hash).toBe('#/requests?id=7');
 });
+
+// A toast floats over the page; it must not push the app down.
+test('a toast does not move the page', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 844 });
+	await page.clock.setFixedTime(NOW);
+	await page.addInitScript(() => localStorage.setItem('haily.demo.role', 'admin'));
+	await serveDemo(page);
+	await page.goto(`${ORIGIN}${BASE}#/`);
+	await page.waitForLoadState('networkidle');
+	const top = () => page.locator('nav[data-slot="sidebar"]').evaluate((el) => el.getBoundingClientRect().top);
+	const before = await top();
+	await page.locator('main button:has(.lucide-check)').first().click();
+	await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
+	expect(await top()).toBe(before);
+});

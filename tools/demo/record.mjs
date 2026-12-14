@@ -342,6 +342,7 @@ await crawl(
 		'/announcements?tab=surveys',
 		`/announcements/surveys/${survey.id}`,
 		'/requests?id=1',
+		'/requests?id=7',
 		'/settings',
 		'/settings/business',
 		'/settings/locations',

@@ -45,3 +45,30 @@ import { t } from '#lib/i18n/index.js';
 
 onMounted(showEarlyToasts);
 </script>
+<style>
+@import 'vue-sonner/style.css';
+
+/* --initial-height is measured on mount (loading state). After the promise
+   resolves the toast grows (action button), so clamp to auto instead of the
+   stale measured value. */
+[data-sonner-toast][data-mounted='true'][data-expanded='true'] {
+  height: auto;
+}
+
+/* In the collapsed stack vue-sonner clamps every non-front toast to the front
+   toast's height (--front-toast-height) and hides their content. The content is
+   hidden only on [data-styled='true'] toasts, which `unstyled` strips — so a
+   multiline toast behind a single-line one spills its extra lines out the top.
+   Replicate sonner's intended behavior and fade the collapsed back toasts out. */
+[data-sonner-toast][data-expanded='false'][data-front='false'] > * {
+  opacity: 0;
+}
+
+.sonner-loading-wrapper {
+  position: static;
+}
+
+.sonner-loading-bar {
+  background-color: var(--surface-gray-1);
+}
+</style>
