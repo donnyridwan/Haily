@@ -1,10 +1,10 @@
 <!-- Employee · announcement detail. Opening it marks it read (and its notification). -->
 <template>
 	<PageHeader :title="t('announcements.title')" back="/me/info" :bell="false" />
-	<div class="flex flex-col gap-3 p-4">
+	<Page size="narrow">
 		<ErrorMessage v-if="error" :message="tError(error)" />
 		<p v-else-if="!item" class="text-p-sm text-ink-gray-5">{{ t('common.loading') }}</p>
-		<template v-else>
+		<article v-else class="flex flex-col gap-3">
 			<h2 class="text-2xl-semibold text-ink-gray-8">{{ item.title }}</h2>
 			<p class="flex items-center gap-2 text-sm text-ink-gray-5">
 				<Avatar :name="item.author_name ?? '?'" size="sm" />
@@ -17,8 +17,8 @@
 				<span class="min-w-0 flex-1 truncate">{{ item.attachment_name }}</span>
 				<Icon name="download" :size="16" class="text-ink-gray-5" />
 			</a>
-		</template>
-	</div>
+		</article>
+	</Page>
 </template>
 
 <script setup lang="ts">
@@ -30,6 +30,7 @@ import { detailWhen } from '#lib/announcements/when.js';
 import { useGet } from '#lib/api/useGet.js';
 import { Avatar, Icon } from '#lib/components/index.js';
 import { t, tError } from '#lib/i18n/index.js';
+import { Page } from '#lib/layout/index.js';
 import { session } from '#lib/session.js';
 import { notifications } from '#lib/shell/notifications.js';
 import PageHeader from '#lib/shell/PageHeader.vue';
