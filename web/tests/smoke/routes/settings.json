@@ -1,0 +1,12 @@
+[
+{"path": "/settings", "role": "admin"},
+{"path": "/settings/business", "role": "admin"},
+{"path": "/settings/locations", "role": "admin"},
+{"path": "/settings/work-hours", "role": "admin"},
+{"path": "/settings/attendance", "role": "admin"},
+{"path": "/settings/leave", "role": "admin"},
+{"path": "/settings/holidays", "role": "admin"},
+{"path": "/settings/admins", "role": "admin"},
+{"path": "/settings/activity", "role": "admin"},
+{"path": "/settings/backup", "role": "admin"}
+]
